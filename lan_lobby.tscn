@@ -1,0 +1,4 @@
+[gd_scene load_steps=2 format=3 uid="uid://lanlobby01"]
+[ext_resource type="Script" path="res://lan_lobby.gd" id="1_ll"]
+[node name="LanLobby" type="Node2D"]
+script = ExtResource("1_ll")
