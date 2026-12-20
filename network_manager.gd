@@ -125,9 +125,18 @@ func stop_broadcast() -> void:
 
 func _send_room_beacon() -> void:
 	if not _udp_broadcaster: return
-	var data: PackedByteArray = ("SWL|%s|%d|%d|%s" % [room_name, active_port, local_statue, get_local_ip()]).to_utf8_buffer()
+	var my_ip: String = get_local_ip()
+	var data: PackedByteArray = ("SWL|%s|%d|%d|%s" % [room_name, active_port, local_statue, my_ip]).to_utf8_buffer()
 	_udp_broadcaster.set_dest_address("255.255.255.255", DISCOVERY_PORT); _udp_broadcaster.put_packet(data)
 	_udp_broadcaster.set_dest_address("127.0.0.1", DISCOVERY_PORT); _udp_broadcaster.put_packet(data)
+	# Send directly to the current subnet broadcast (helps Android Hotspot)
+	var parts: PackedStringArray = my_ip.split(".")
+	if parts.size() == 4:
+		var subnet_bcast: String = "%s.%s.%s.255" % [parts[0], parts[1], parts[2]]
+		_udp_broadcaster.set_dest_address(subnet_bcast, DISCOVERY_PORT); _udp_broadcaster.put_packet(data)
+	# Common Android/iOS Hotspot broadcast ranges
+	for hb in ["192.168.43.255", "192.168.49.255", "172.20.10.255"]:
+		_udp_broadcaster.set_dest_address(hb, DISCOVERY_PORT); _udp_broadcaster.put_packet(data)
 
 func start_discovery() -> void:
 	stop_discovery(); _discovered_rooms.clear(); _udp_listener = PacketPeerUDP.new()
@@ -154,9 +163,21 @@ func _prune_old_rooms() -> void:
 		if now - _discovered_rooms[k]["last_seen"] > 3500: _discovered_rooms.erase(k); changed = true
 	if changed: rooms_updated.emit(_discovered_rooms.values())
 
+# Returns the real LAN / Hotspot IPv4 address (prioritizes Hotspot & Wi-Fi ranges over loopback/IPv6)
 func get_local_ip() -> String:
-	for addr in IP.get_local_addresses():
-		if addr.begins_with("192.168.") or addr.begins_with("10.") or addr.begins_with("172."): return addr
+	var all_ips: PackedStringArray = IP.get_local_addresses()
+	# 1. Prioritize common Hotspot host IPs
+	for addr in all_ips:
+		if addr == "192.168.43.1" or addr == "192.168.49.1" or addr == "172.20.10.1":
+			return addr
+	# 2. Then any Wi-Fi / LAN 192.168.x.x IPv4
+	for addr in all_ips:
+		if addr.begins_with("192.168.") and ":" not in addr:
+			return addr
+	# 3. Then 172.x.x.x or 10.x.x.x private IPv4
+	for addr in all_ips:
+		if (addr.begins_with("172.") or addr.begins_with("10.")) and ":" not in addr:
+			return addr
 	return "127.0.0.1"
 
 func is_lan() -> bool:
