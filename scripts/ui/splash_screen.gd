@@ -1,7 +1,5 @@
 extends Node2D
 
-const VIEW_W: float = 1152.0
-const VIEW_H: float = 648.0
 var elapsed: float = 0.0
 var duration: float = 2.6
 var transitioned: bool = false
@@ -15,50 +13,50 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	var vp: Vector2 = get_viewport_rect().size
+	var w: float = vp.x
+	var h: float = vp.y
+	var horizon_y: float = h * 0.725
+	var grass_top: float = h * 0.686
+
 	var t: float = clampf(elapsed / duration, 0.0, 1.0)
 	var fade: float = clampf(elapsed / 0.35, 0.0, 1.0)
 	var out_col: Color = Color(0.04, 0.04, 0.06, fade)
 
-	# Sunny Sky Gradient
-	var sky_pts := PackedVector2Array([Vector2(0, 0), Vector2(VIEW_W, 0), Vector2(VIEW_W, 470), Vector2(0, 470)])
+	var sky_pts := PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, horizon_y), Vector2(0, horizon_y)])
 	var sky_cols := PackedColorArray([
 		Color(0.16, 0.46, 0.86), Color(0.16, 0.46, 0.86),
 		Color(0.66, 0.86, 0.99), Color(0.66, 0.86, 0.99)
 	])
 	draw_polygon(sky_pts, sky_cols)
 
-	# Soft Mountains
-	draw_colored_polygon(PackedVector2Array([Vector2(-40, 470), Vector2(180, 260), Vector2(440, 470)]), Color(0.28, 0.52, 0.42))
-	draw_colored_polygon(PackedVector2Array([Vector2(280, 470), Vector2(560, 220), Vector2(860, 470)]), Color(0.24, 0.48, 0.36))
-	draw_colored_polygon(PackedVector2Array([Vector2(700, 470), Vector2(960, 265), Vector2(1220, 470)]), Color(0.28, 0.52, 0.42))
+	draw_colored_polygon(PackedVector2Array([Vector2(-40, horizon_y), Vector2(w * 0.16, h * 0.40), Vector2(w * 0.38, horizon_y)]), Color(0.28, 0.52, 0.42))
+	draw_colored_polygon(PackedVector2Array([Vector2(w * 0.24, horizon_y), Vector2(w * 0.49, h * 0.34), Vector2(w * 0.75, horizon_y)]), Color(0.24, 0.48, 0.36))
+	draw_colored_polygon(PackedVector2Array([Vector2(w * 0.61, horizon_y), Vector2(w * 0.83, h * 0.41), Vector2(w + 60, horizon_y)]), Color(0.28, 0.52, 0.42))
 
-	# Seamless Green Grass Ground
-	var g_pts := PackedVector2Array([Vector2(0, 445), Vector2(VIEW_W, 445), Vector2(VIEW_W, VIEW_H), Vector2(0, VIEW_H)])
+	var g_pts := PackedVector2Array([Vector2(0, grass_top), Vector2(w, grass_top), Vector2(w, h), Vector2(0, h)])
 	var g_cols := PackedColorArray([
 		Color(0.24, 0.64, 0.25), Color(0.24, 0.64, 0.25),
 		Color(0.11, 0.38, 0.15), Color(0.11, 0.38, 0.15)
 	])
 	draw_polygon(g_pts, g_cols)
 
-	# Title
 	var font: Font = ThemeDB.fallback_font
 	if font:
-		draw_string(font, Vector2(0, 204), "STICK WAR", HORIZONTAL_ALIGNMENT_CENTER, VIEW_W, 64, Color(0.05, 0.05, 0.08, fade))
-		draw_string(font, Vector2(0, 198), "STICK WAR", HORIZONTAL_ALIGNMENT_CENTER, VIEW_W, 64, Color(1.0, 0.96, 0.88, fade))
-		draw_string(font, Vector2(0, 248), "L  E  G  A  C  Y   //   LAN", HORIZONTAL_ALIGNMENT_CENTER, VIEW_W, 24, Color(0.98, 0.84, 0.20, fade))
+		draw_string(font, Vector2(0, h * 0.315), "STICK WAR", HORIZONTAL_ALIGNMENT_CENTER, w, 64, Color(0.05, 0.05, 0.08, fade))
+		draw_string(font, Vector2(0, h * 0.305), "STICK WAR", HORIZONTAL_ALIGNMENT_CENTER, w, 64, Color(1.0, 0.96, 0.88, fade))
+		draw_string(font, Vector2(0, h * 0.382), "L  E  G  A  C  Y   //   LAN", HORIZONTAL_ALIGNMENT_CENTER, w, 24, Color(0.98, 0.84, 0.20, fade))
 
-	# Wooden / Golden Loading Bar
-	var bar_w: float = 640.0
+	var bar_w: float = clampf(w * 0.56, 320.0, 760.0)
 	var bar_h: float = 28.0
-	var bx: float = (VIEW_W - bar_w) * 0.5
-	var by: float = 492.0
+	var bx: float = (w - bar_w) * 0.5
+	var by: float = h * 0.76
 
 	draw_rect(Rect2(bx - 4, by - 4, bar_w + 8, bar_h + 8), Color(0.12, 0.09, 0.05, 0.95))
 	draw_rect(Rect2(bx, by, bar_w, bar_h), Color(0.22, 0.18, 0.14, 0.95))
 	draw_rect(Rect2(bx, by, bar_w * t, bar_h), Color(0.96, 0.78, 0.16))
 	draw_rect(Rect2(bx, by, bar_w * t, 8.0), Color(1.0, 0.92, 0.45, 0.75))
 
-	# Marching Vector Characters above the loading bar
 	var walk_y: float = by - 6.0
 	var types: Array = ["miner", "sword", "archer", "spear"]
 	for i in range(types.size()):
@@ -67,7 +65,7 @@ func _draw() -> void:
 			_draw_mini_unit(Vector2(cx, walk_y), types[i], elapsed * 9.0 + float(i) * 1.4, out_col)
 
 	if font:
-		draw_string(font, Vector2(0, by + 58), "LOADING  %d%%" % int(t * 100.0), HORIZONTAL_ALIGNMENT_CENTER, VIEW_W, 18, Color(1.0, 0.98, 0.92, 0.95))
+		draw_string(font, Vector2(0, by + 58), "LOADING  %d%%" % int(t * 100.0), HORIZONTAL_ALIGNMENT_CENTER, w, 18, Color(1.0, 0.98, 0.92, 0.95))
 
 func _draw_mini_unit(pos: Vector2, ut: String, cyc: float, out_col: Color) -> void:
 	var wp: float = sin(cyc)

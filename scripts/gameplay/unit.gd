@@ -7,6 +7,7 @@ const UNIT_DATA: Dictionary = {
 	"spear":    {"cost": 500,  "hp": 280, "damage": 30, "speed": 58.0, "range": 56.0,  "cooldown": 1.12, "pop": 2, "scale": 1.14, "row": "front", "train_time": 7.2},
 	"magikill": {"cost": 1200, "hp": 140, "damage": 34, "speed": 48.0, "range": 320.0, "cooldown": 2.50, "pop": 3, "scale": 1.10, "row": "back",  "train_time": 10.5},
 	"giant":    {"cost": 1500, "hp": 820, "damage": 70, "speed": 38.0, "range": 74.0,  "cooldown": 1.85, "pop": 4, "scale": 1.78, "row": "front", "train_time": 13.5},
+	"trapper":  {"cost": 950,  "hp": 160, "damage": 0,  "speed": 68.0, "range": 32.0,  "cooldown": 1.00, "pop": 2, "scale": 1.04, "row": "front", "train_time": 6.5},
 	"minion":   {"cost": 0,    "hp": 60,  "damage": 13, "speed": 74.0, "range": 36.0,  "cooldown": 0.95, "pop": 0, "scale": 0.74, "row": "front", "train_time": 0.5},
 }
 
@@ -41,6 +42,18 @@ var has_leapt_to_target: bool = false
 var combo_step: int = 0
 var hit_flash: float = 0.0
 var knockback_vx: float = 0.0
+var z_height: float = 0.0
+var z_vel: float = 0.0
+var knock_rot: float = 0.0
+var knockdown_timer: float = 0.0
+var is_knocked_down: bool = false
+var slow_timer: float = 0.0
+
+var trap_state: String = "EXIT_TO_SPOT"
+var trap_plant_timer: float = 0.0
+var trap_target_x: float = 1320.0
+var carried_spikes: bool = true
+
 var battlefield: Node2D = null
 
 var smooth_arm_angle: float = 1.25
@@ -52,12 +65,12 @@ var smooth_bob: float = 0.0
 var is_dying: bool = false
 var death_timer: float = 5.0
 
-var shield_mode: String = "none" # "none", "up", "front", "sword_block"
+var shield_mode: String = "none"
 var has_spear: bool = true
 var spear_regen_timer: float = 0.0
 var squad_sub_row: int = 0
 
-var lane_y: float = 498.0
+var lane_y: float = 528.0
 var slot_offset_x: float = 0.0
 var is_moving: bool = false
 var _dust_timer: float = 0.0
@@ -70,14 +83,14 @@ var idle_cooldown: float = 2.0
 var is_garrisoned: bool = false
 var is_inside_fort: bool = false
 var _shelter_x: float = 120.0
-var _shelter_y: float = 490.0
+var _shelter_y: float = 510.0
 var _door_x: float = 215.0
 var _garrison_stage: int = 0
 
 var mining_state: String = "to_mine"
 var mining_timer: float = 0.0
 var carried_gold: int = 0
-var target_mine: Vector2 = Vector2(475.0, 480.0)
+var target_mine: Vector2 = Vector2(500.0, 505.0)
 var mine_side: float = -1.0
 
 var stuck_arrows: Array = []
@@ -86,9 +99,12 @@ var _cycle: float = 0.0
 var _mine_hit_phase: float = 0.0
 var _hit_triggered: bool = false
 
-var _projectile_script = preload("res://scripts/gameplay/projectile.gd")
+func _get_projectile_script():
+	if battlefield and battlefield.projectile_script != null:
+		return battlefield.projectile_script
+	return load("res://scripts/gameplay/projectile.gd")
 
-func setup(p_team: int, p_type: String, p_bf: Node2D, p_lane_y: float = 498.0, p_slot_x: float = 0.0, p_upgrades: Dictionary = {}, p_leader: bool = false) -> void:
+func setup(p_team: int, p_type: String, p_bf: Node2D, p_lane_y: float = 528.0, p_slot_x: float = 0.0, p_upgrades: Dictionary = {}, p_leader: bool = false) -> void:
 	team = p_team; unit_type = p_type; battlefield = p_bf; lane_y = p_lane_y; slot_offset_x = p_slot_x; is_leader = p_leader
 	facing_dir = 1.0 if team == 0 else -1.0
 	weapon_lvl = int(p_upgrades.get("weapon", 0)); armor_lvl = int(p_upgrades.get("armor", 0)); miner_lvl = int(p_upgrades.get("miner", 0))
@@ -112,6 +128,68 @@ func setup(p_team: int, p_type: String, p_bf: Node2D, p_lane_y: float = 498.0, p
 		var slot: Dictionary = battlefield.get_mine_slot(team, self)
 		target_mine = slot["mine"]
 		mine_side = slot["side"]
+
+func apply_knockdown(force_x: float, lift_z: float = 190.0) -> void:
+	if unit_type == "giant" or is_dying:
+		return
+	knockback_vx = force_x
+	z_vel = lift_z
+	is_knocked_down = true
+	knockdown_timer = 0.45
+
+func _update_knockdown(delta: float) -> bool:
+	if not is_knocked_down and z_height <= 0.0 and absf(knockback_vx) < 2.0:
+		knock_rot = move_toward(knock_rot, 0.0, delta * 10.0)
+		return false
+
+	position.x = clampf(position.x + knockback_vx * delta, 35.0, battlefield.WORLD_WIDTH - 35.0)
+	knockback_vx = move_toward(knockback_vx, 0.0, delta * 420.0)
+
+	z_vel -= 680.0 * delta
+	z_height += z_vel * delta
+	if z_height <= 0.0:
+		z_height = 0.0
+		if absf(z_vel) > 90.0:
+			z_vel = -z_vel * 0.25
+		else:
+			z_vel = 0.0
+
+	if z_height > 2.0:
+		knock_rot = move_toward(knock_rot, PI * 0.5 * (-1.0 if facing_dir < 0.0 else 1.0), delta * 14.0)
+	elif knockdown_timer > 0.0:
+		knockdown_timer -= delta
+		knock_rot = PI * 0.5 * (-1.0 if facing_dir < 0.0 else 1.0)
+	else:
+		knock_rot = move_toward(knock_rot, 0.0, delta * 12.0)
+		if absf(knock_rot) < 0.08:
+			is_knocked_down = false
+	return true
+
+func _process_trapper_ai(delta: float) -> void:
+	if trap_state == "EXIT_TO_SPOT":
+		carried_spikes = true
+		facing_dir = 1.0 if trap_target_x >= position.x else -1.0
+		if absf(position.x - trap_target_x) <= 14.0:
+			trap_state = "PLANTING"
+			trap_plant_timer = 1.25
+			is_moving = false
+		else:
+			_move_towards(trap_target_x, battlefield.LANE_BASE_Y, delta)
+	elif trap_state == "PLANTING":
+		trap_plant_timer -= delta
+		swing_timer = 0.25 if fmod(anim_time, 0.45) < 0.22 else 0.0
+		if trap_plant_timer <= 0.0:
+			carried_spikes = false
+			battlefield.spawn_spike_trap(team, Vector2(position.x, position.y))
+			trap_state = "RETURN_TO_FORT"
+	elif trap_state == "RETURN_TO_FORT":
+		var base_x: float = battlefield.PLAYER_BASE_X if team == 0 else battlefield.ENEMY_BASE_X
+		facing_dir = 1.0 if base_x >= position.x else -1.0
+		if absf(position.x - base_x) <= 28.0:
+			battlefield.on_trapper_returned(team, self)
+			queue_free()
+		else:
+			_move_towards(base_x, battlefield.LANE_BASE_Y, delta * 1.15)
 
 func _process(delta: float) -> void:
 	if not battlefield or not battlefield.match_started: return
@@ -137,7 +215,12 @@ func _process(delta: float) -> void:
 	attack_timer = maxf(0.0, attack_timer - delta)
 	swing_timer = maxf(0.0, swing_timer - delta)
 	hit_flash = maxf(0.0, hit_flash - delta)
+	slow_timer = maxf(0.0, slow_timer - delta)
 	is_moving = false
+
+	if _update_knockdown(delta):
+		queue_redraw()
+		return
 
 	if leap_timer > 0.0:
 		_was_leaping = true
@@ -158,25 +241,28 @@ func _process(delta: float) -> void:
 		position.x = clampf(position.x + knockback_vx * delta, 35.0, battlefield.WORLD_WIDTH - 35.0)
 		knockback_vx = lerpf(knockback_vx, 0.0, delta * 9.0)
 
-	if unit_type != "miner" and not is_player_controlled:
+	# فصل الجنود بلطف بدون التسبب في اهتزاز عند الوقوف في الرصة
+	if unit_type != "miner" and unit_type != "trapper" and not is_player_controlled:
 		var push_y: float = 0.0
 		var push_x: float = 0.0
 		for other in battlefield.units:
 			if not is_instance_valid(other) or other == self or other.is_dying or other.is_inside_fort: continue
-			if other.unit_type == "miner": continue
+			if other.unit_type == "miner" or other.unit_type == "trapper": continue
 			var diff: Vector2 = position - other.position
 			var dist_sq: float = diff.length_squared()
-			if dist_sq > 0.1 and dist_sq < 1450.0:
+			if dist_sq > 0.1 and dist_sq < 900.0:
 				var d: float = sqrt(dist_sq)
-				var strength: float = (38.0 - d) / 38.0
-				push_x += (diff.x / d) * strength * 46.0
-				push_y += (diff.y / d) * strength * 58.0
-		if absf(push_x) > 0.5:
+				var strength: float = (30.0 - d) / 30.0
+				push_x += (diff.x / d) * strength * 28.0
+				push_y += (diff.y / d) * strength * 36.0
+		if absf(push_x) > 1.2:
 			position.x = clampf(position.x + push_x * delta, 35.0, battlefield.WORLD_WIDTH - 35.0)
-		if absf(push_y) > 0.5:
+		if absf(push_y) > 1.2:
 			position.y = clampf(position.y + push_y * delta, battlefield.LANE_MIN_Y, battlefield.LANE_MAX_Y)
 
-	if is_player_controlled:
+	if unit_type == "trapper":
+		_process_trapper_ai(delta)
+	elif is_player_controlled:
 		visible = true; is_inside_fort = false; is_garrisoned = false; idle_action = "none"
 		_process_direct_control(delta)
 	else:
@@ -248,6 +334,10 @@ func _update_pendulum_pose(delta: float, walk_phase: float, moving: bool) -> voi
 			target_lean = 0.12
 			target_arm = 1.02
 			target_wrot = -0.15
+	elif unit_type == "trapper" and trap_state == "PLANTING":
+		target_lean = 0.55
+		target_arm = 0.55 + sin(anim_time * 12.0) * 0.45
+		target_wrot = 0.35
 	else:
 		if unit_type == "giant": target_lean = 0.24
 		elif unit_type == "sword": target_lean = 0.20 if moving else 0.10
@@ -313,7 +403,7 @@ func trigger_spear_throw() -> void:
 	has_spear = false; spear_regen_timer = 5.0; swing_timer = 0.34
 	var t_unit = _find_nearest_enemy_unit()
 	var end_p: Vector2 = t_unit.position + Vector2(0, -30.0) if t_unit else position + Vector2(facing_dir * 320.0, -20.0)
-	var p: Node2D = Node2D.new(); p.set_script(_projectile_script); battlefield.add_child(p)
+	var p: Node2D = Node2D.new(); p.set_script(_get_projectile_script()); battlefield.add_child(p)
 	p.setup(team, position + Vector2(facing_dir * 16.0, -40.0 * unit_scale), end_p, int(damage * 1.4), battlefield, "thrown_spear")
 	battlefield.play_sfx_at("sword", position.x)
 
@@ -334,6 +424,7 @@ func _process_direct_control(delta: float) -> void:
 	if unit_type == "spear": shield_mode = battlefield.direct_shield_mode
 
 	var spd_mult: float = 1.15
+	if slow_timer > 0.0: spd_mult *= 0.55
 	if unit_type == "miner" and carried_gold > 0: spd_mult = 0.68
 	if unit_type == "spear" and shield_mode != "none": spd_mult = 0.42
 	var move_spd: float = speed * spd_mult
@@ -373,7 +464,7 @@ func fire_aimed_arrow(launch_vel: Vector2) -> void:
 	if attack_timer > 0.0 or is_dying: return
 	attack_timer = 0.55; swing_timer = 0.24
 	facing_dir = 1.0 if launch_vel.x >= 0.0 else -1.0
-	var p: Node2D = Node2D.new(); p.set_script(_projectile_script); battlefield.add_child(p)
+	var p: Node2D = Node2D.new(); p.set_script(_get_projectile_script()); battlefield.add_child(p)
 	p.setup(team, position + Vector2(facing_dir * 16.0, -40.0 * unit_scale), Vector2.ZERO, int(damage * 1.45), battlefield, "arrow", launch_vel)
 	battlefield.last_player_arrow = p
 	battlefield.play_sfx_at("arrow", position.x)
@@ -407,7 +498,7 @@ func _manual_miner_fight() -> void:
 
 func _process_garrison(delta: float) -> void:
 	if _garrison_stage == 0:
-		_move_towards(_door_x, 488.0, delta)
+		_move_towards(_door_x, 512.0, delta)
 		if absf(position.x - _door_x) <= 18.0: _garrison_stage = 1
 	elif _garrison_stage == 1:
 		_move_towards(_shelter_x, _shelter_y, delta)
@@ -468,7 +559,7 @@ func _process_combat(delta: float, cmd: String) -> void:
 			else: _move_towards(target_unit.position.x, target_unit.position.y, delta)
 		else:
 			has_leapt_to_target = false
-			if absf(position.x - fpos.x) > 8.0 or absf(position.y - fpos.y) > 4.0:
+			if absf(position.x - fpos.x) > 10.0 or absf(position.y - fpos.y) > 8.0:
 				idle_action = "none"; _move_towards(fpos.x, fpos.y, delta)
 			else:
 				facing_dir = 1.0 if team == 0 else -1.0
@@ -513,16 +604,21 @@ func _update_idle_exercise(delta: float) -> void:
 
 func _move_towards(tx: float, ty: float, delta: float) -> void:
 	var dx: float = tx - position.x; var dy: float = ty - position.y
+	# Deadzone لمنع الاهتزاز السريع في الرصة
+	if absf(dx) <= 8.0 and absf(dy) <= 6.0:
+		is_moving = false
+		return
 	var spd_mult: float = 1.0
+	if slow_timer > 0.0: spd_mult *= 0.55
 	if unit_type == "miner" and carried_gold > 0: spd_mult = 0.62
 	if unit_type == "spear" and shield_mode != "none": spd_mult = 0.42
 	if unit_type == "sword" and shield_mode == "sword_block": spd_mult = 0.78
 	var move_spd: float = speed * spd_mult
-	if absf(dx) > 4.0:
+	if absf(dx) > 8.0:
 		facing_dir = 1.0 if dx > 0.0 else -1.0
-		position.x = clampf(position.x + signf(dx) * move_spd * delta, 35.0, battlefield.WORLD_WIDTH - 35.0); is_moving = true
-	if absf(dy) > 2.0:
-		position.y = clampf(position.y + signf(dy) * move_spd * 0.45 * delta, battlefield.LANE_MIN_Y, battlefield.LANE_MAX_Y); is_moving = true
+		position.x = clampf(position.x + signf(dx) * minf(absf(dx), move_spd * delta), 35.0, battlefield.WORLD_WIDTH - 35.0); is_moving = true
+	if absf(dy) > 6.0:
+		position.y = clampf(position.y + signf(dy) * minf(absf(dy), move_spd * 0.45 * delta), battlefield.LANE_MIN_Y, battlefield.LANE_MAX_Y); is_moving = true
 
 func _find_nearest_enemy_unit():
 	var closest = null; var best_dist: float = 99999.0
@@ -545,13 +641,14 @@ func _try_attack_unit(target_unit, bonus: bool = false) -> void:
 		target_unit.take_damage(dmg)
 		var kb_dir: float = facing_dir
 		if unit_type == "giant":
-			target_unit.knockback_vx = kb_dir * 200.0
+			target_unit.apply_knockdown(kb_dir * 240.0, 220.0)
 			battlefield.shake_camera(6.5)
 			battlefield.spawn_dust(target_unit.position)
 			battlefield.spawn_ground_crack(position + Vector2(facing_dir * 42.0, 2.0))
 			battlefield.play_sfx_at("giant", position.x)
 		elif is_shield_bash:
-			target_unit.knockback_vx = kb_dir * 135.0; battlefield.shake_camera(2.5); battlefield.spawn_spark(target_unit.position + Vector2(0, -30), Color(0.95, 0.90, 0.65), 6); battlefield.play_sfx_at("giant", position.x)
+			target_unit.apply_knockdown(kb_dir * 220.0, 195.0)
+			battlefield.shake_camera(3.5); battlefield.spawn_spark(target_unit.position + Vector2(0, -30), Color(0.95, 0.90, 0.65), 6); battlefield.play_sfx_at("giant", position.x)
 		else:
 			target_unit.knockback_vx = kb_dir * 48.0; battlefield.spawn_spark(target_unit.position + Vector2(0, -30), Color(1.0, 0.92, 0.65), 4); battlefield.play_sfx_at("sword", position.x)
 
@@ -572,7 +669,7 @@ func _try_attack_base(enemy_base_x: float, bonus: bool = false) -> void:
 		battlefield.play_sfx_at("giant" if unit_type == "giant" else "sword", position.x)
 
 func _fire_projectile(target_pos: Vector2, p_type: String, bonus: bool = false) -> void:
-	var p: Node2D = Node2D.new(); p.set_script(_projectile_script); battlefield.add_child(p)
+	var p: Node2D = Node2D.new(); p.set_script(_get_projectile_script()); battlefield.add_child(p)
 	p.setup(team, position + Vector2(facing_dir * 14.0, -42.0 * unit_scale), target_pos, int(damage * (1.35 if bonus else 1.0)), battlefield, p_type)
 
 func add_stuck_arrow(rel_pos: Vector2, angle: float, on_shield: bool, is_fire: bool) -> void:
@@ -826,6 +923,7 @@ func _draw() -> void:
 	var is_hit: bool = (hit_flash > 0.0 and not is_dying)
 	var team_col: Color = Color(0.20, 0.62, 1.0) if team == 0 else Color(0.96, 0.24, 0.24)
 	if unit_type == "minion": team_col = Color(0.56, 0.44, 0.96) if team == 0 else Color(0.88, 0.34, 0.66)
+	elif unit_type == "trapper": team_col = Color(0.96, 0.72, 0.16) if team == 0 else Color(0.96, 0.34, 0.18)
 
 	var fill: Color = Color.WHITE if is_hit else (Color(0.11, 0.12, 0.16) if team == 0 else Color(0.44, 0.08, 0.10))
 	var back: Color = Color.WHITE if is_hit else (Color(0.06, 0.07, 0.10) if team == 0 else Color(0.28, 0.04, 0.05))
@@ -836,6 +934,8 @@ func _draw() -> void:
 	if is_dying:
 		var fp: float = clampf((5.0 - death_timer) / 0.35, 0.0, 1.0)
 		draw_set_transform(Vector2(0, -6.0 * s), -dir * fp * 1.48, Vector2.ONE)
+	elif absf(knock_rot) > 0.01 or z_height > 0.5:
+		draw_set_transform(Vector2(0, -z_height), knock_rot, Vector2.ONE)
 
 	var celeb_y: float = -absf(sin(anim_time * 7.5 + float(get_instance_id() % 7))) * 22.0 * s if (not is_dying and battlefield and battlefield.game_over and battlefield.winner_team == team) else 0.0
 	var leap_y: float = -sin((leap_timer / 0.30) * PI) * 20.0 * s if leap_timer > 0.0 else 0.0
@@ -892,6 +992,14 @@ func _draw() -> void:
 		var strap_ctrl: Vector2 = (sh + strap_target) * 0.5 + Vector2(-4.0 * dir * s, 8.0 * s)
 		_draw_bezier_strap(sh + Vector2(-1.5 * dir * s, 2.0 * s), strap_ctrl, strap_target, Color(0.50, 0.30, 0.13), Color(0.76, 0.50, 0.24), out_col, 2.8 * s)
 		_draw_giant_3d_sack(sack_pos, s, out_col, dir)
+	elif unit_type == "trapper" and carried_spikes:
+		var sp_p: Vector2 = sh + Vector2(-14.0 * dir * s, 4.0 * s)
+		for k in range(-1, 2):
+			draw_colored_polygon(PackedVector2Array([
+				sp_p + Vector2(float(k) * 5.0 - 3.0, 6.0),
+				sp_p + Vector2(float(k) * 5.0, -10.0),
+				sp_p + Vector2(float(k) * 5.0 + 3.0, 6.0)
+			]), Color(0.78, 0.80, 0.84))
 
 	if unit_type == "archer":
 		_draw_vector_quiver(sh, s, out_col, team_col, dir)
@@ -941,6 +1049,9 @@ func _draw() -> void:
 		var lamp: Vector2 = head + Vector2(8.2 * dir * s, -6.5 * s)
 		draw_circle(lamp, 7.0 * s, Color(1.0, 0.96, 0.58, 0.22))
 		draw_circle(lamp, 3.4 * s, Color(1.0, 0.98, 0.76))
+	elif unit_type == "trapper":
+		draw_arc(head + Vector2(0, -1.5 * s), 9.2 * s, PI, TAU, 20, out_col, 6.2 * s, true)
+		draw_arc(head + Vector2(0, -1.5 * s), 9.2 * s, PI, TAU, 20, team_col, 4.2 * s, true)
 	elif unit_type == "sword":
 		var w1: float = sin(anim_time * 9.5) * 3.0 * s
 		var w2: float = cos(anim_time * 8.2) * 2.5 * s
@@ -1049,7 +1160,7 @@ func _draw() -> void:
 		draw_line(Vector2(start_x, 2.5), Vector2(start_x + 4.0, 0), Color.WHITE, 1.5, true)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	if is_dying or idle_action == "backflip":
+	if is_dying or idle_action == "backflip" or absf(knock_rot) > 0.01 or z_height > 0.5:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	if not is_dying and (hp < max_hp or is_player_controlled):

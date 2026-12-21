@@ -13,17 +13,32 @@ var follow_target: Node2D = null
 
 func _ready() -> void:
 	enabled = true
-	limit_left = 0; limit_top = 0
-	limit_right = int(world_width); limit_bottom = int(view_height)
+	_sync_viewport_limits()
+	if not get_viewport().size_changed.is_connected(_on_viewport_resized):
+		get_viewport().size_changed.connect(_on_viewport_resized)
 	var half_w: float = view_width * 0.5
-	position = Vector2(clampf(start_x, half_w, world_width - half_w), view_height * 0.5)
+	position = Vector2(clampf(start_x, half_w, maxf(half_w, world_width - half_w)), view_height * 0.5)
+
+func _on_viewport_resized() -> void:
+	_sync_viewport_limits()
+	jump_to_x(position.x)
+
+func _sync_viewport_limits() -> void:
+	var vp_size: Vector2 = get_viewport_rect().size
+	if vp_size.x > 1.0 and vp_size.y > 1.0:
+		view_width = vp_size.x
+		view_height = vp_size.y
+	limit_left = 0
+	limit_top = 0
+	limit_right = int(world_width)
+	limit_bottom = int(view_height)
 
 func add_shake(strength: float) -> void:
 	_shake_amount = maxf(_shake_amount, strength)
 
 func jump_to_x(tx: float) -> void:
 	var half_w: float = view_width * 0.5
-	position.x = clampf(tx, half_w, world_width - half_w)
+	position.x = clampf(tx, half_w, maxf(half_w, world_width - half_w))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if is_instance_valid(follow_target):
@@ -41,7 +56,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	var half_w: float = view_width * 0.5
 	if is_instance_valid(follow_target):
-		position.x = lerpf(position.x, clampf(follow_target.position.x, half_w, world_width - half_w), delta * 6.0)
+		position.x = lerpf(position.x, clampf(follow_target.position.x, half_w, maxf(half_w, world_width - half_w)), delta * 6.0)
 	else:
 		var dir: float = 0.0
 		if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D): dir += 1.0
@@ -56,4 +71,4 @@ func _process(delta: float) -> void:
 
 func _move_camera(delta_x: float) -> void:
 	var half_w: float = view_width * 0.5
-	position.x = clampf(position.x + delta_x, half_w, world_width - half_w)
+	position.x = clampf(position.x + delta_x, half_w, maxf(half_w, world_width - half_w))

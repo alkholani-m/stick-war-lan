@@ -4,9 +4,9 @@ const WORLD_WIDTH: float = 3600.0
 const VIEW_WIDTH: float = 1152.0
 const VIEW_HEIGHT: float = 648.0
 
-const LANE_MIN_Y: float = 458.0
-const LANE_MAX_Y: float = 544.0
-const LANE_BASE_Y: float = 504.0
+const LANE_MIN_Y: float = 472.0
+const LANE_MAX_Y: float = 588.0
+const LANE_BASE_Y: float = 528.0
 
 const PLAYER_FORT_DOOR_X: float = 215.0
 const PLAYER_BASE_X: float = 355.0
@@ -14,12 +14,12 @@ const ENEMY_BASE_X: float = 3245.0
 const ENEMY_FORT_DOOR_X: float = 3385.0
 
 const PLAYER_MINES: Array = [
-	Vector2(475, 472), Vector2(525, 530),
-	Vector2(620, 464), Vector2(670, 504), Vector2(628, 540)
+	Vector2(500, 505), Vector2(590, 512), Vector2(685, 518),
+	Vector2(545, 566), Vector2(648, 574)
 ]
 const ENEMY_MINES: Array = [
-	Vector2(3125, 472), Vector2(3075, 530),
-	Vector2(2980, 464), Vector2(2930, 504), Vector2(2972, 540)
+	Vector2(3100, 505), Vector2(3010, 512), Vector2(2915, 518),
+	Vector2(3055, 566), Vector2(2952, 574)
 ]
 
 const MAX_POP: int = 50
@@ -42,6 +42,9 @@ var enemy_cmd: String = "defend"
 var train_queue: Array = []
 var train_timer: float = 0.0
 var train_duration: float = 1.0
+
+var active_trappers: Dictionary = {0: null, 1: null}
+var traps: Array = [] # [{team, pos, hp, triggered}]
 
 var controlled_unit: Node2D = null
 var direct_move_x: float = 0.0
@@ -85,11 +88,17 @@ var castle_archer_anim_p: float = 0.0
 var castle_archer_anim_e: float = 0.0
 var spawn_counter: int = 0
 
-var unit_script = preload("res://scripts/gameplay/unit.gd")
-var camera_script = preload("res://scripts/core/camera_controller.gd")
-var hud_script = preload("res://scripts/ui/hud.gd")
-var projectile_script = preload("res://scripts/gameplay/projectile.gd")
+var unit_script = null
+var camera_script = null
+var hud_script = null
+var projectile_script = null
 var hud: CanvasLayer = null
+
+func _ensure_scripts() -> void:
+	if unit_script == null: unit_script = load("res://scripts/gameplay/unit.gd")
+	if camera_script == null: camera_script = load("res://scripts/core/camera_controller.gd")
+	if hud_script == null: hud_script = load("res://scripts/ui/hud.gd")
+	if projectile_script == null: projectile_script = load("res://scripts/gameplay/projectile.gd")
 
 func _get_env_tex(path: String) -> Texture2D:
 	if _env_tex_cache.has(path): return _env_tex_cache[path]
@@ -101,6 +110,7 @@ func _get_env_tex(path: String) -> Texture2D:
 	return null
 
 func _ready() -> void:
+	_ensure_scripts()
 	local_team = Net.local_team
 	p0_statue = Net.get_team_statue_data(0); p1_statue = Net.get_team_statue_data(1)
 	p0_upgrades = Net.get_team_upgrades(0); p1_upgrades = Net.get_team_upgrades(1)
@@ -194,6 +204,37 @@ func has_enemy_archer_in_range(team: int, x: float, max_dist: float) -> bool:
 			if absf(u.position.x - x) <= max_dist: return true
 	return false
 
+func can_queue_trapper(team: int) -> bool:
+	return active_trappers.get(team) == null
+
+func spawn_spike_trap(team: int, pos: Vector2) -> void:
+	traps.append({"team": team, "pos": pos, "hp": 3, "triggered": false})
+	spawn_dust(pos, 6, false)
+	play_sfx_at("mine", pos.x)
+
+func on_trapper_returned(team: int, _u: Node2D) -> void:
+	active_trappers[team] = null
+	_sync_hud()
+
+func _update_traps() -> void:
+	for i in range(traps.size() - 1, -1, -1):
+		var tr: Dictionary = traps[i]
+		for u in units:
+			if not is_instance_valid(u) or u.is_dying or u.is_inside_fort or u.team == tr["team"]:
+				continue
+			if u.position.distance_to(tr["pos"]) < 28.0:
+				tr["triggered"] = true
+				tr["hp"] -= 1
+				u.take_damage(34)
+				u.slow_timer = 2.0
+				if u.has_method("apply_knockdown"):
+					u.apply_knockdown((1.0 if u.facing_dir < 0.0 else -1.0) * 145.0, 155.0)
+				spawn_spark(tr["pos"], Color(0.95, 0.90, 0.72), 5)
+				play_sfx_at("sword", tr["pos"].x)
+				if tr["hp"] <= 0:
+					traps.remove_at(i)
+					break
+
 func set_follow_arrow_held(held: bool) -> void:
 	is_following_arrow = held
 	if camera_node:
@@ -229,7 +270,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var world_pos: Vector2 = get_global_mouse_position()
 		for u in units:
-			if not is_instance_valid(u) or u.team != local_team or u.is_inside_fort or u.is_dying: continue
+			if not is_instance_valid(u) or u.team != local_team or u.is_inside_fort or u.is_dying or u.unit_type == "trapper": continue
 			if absf(world_pos.x - u.position.x) <= 28.0 and absf(world_pos.y - (u.position.y - 30.0)) <= 48.0:
 				_set_direct_control(u)
 				return
@@ -319,6 +360,7 @@ func _process(delta: float) -> void:
 			if _solo_prep_timer <= 0.0: _host_begin_match()
 		queue_redraw(); return
 
+	_update_traps()
 	_process_training_queue(delta)
 	if is_authority():
 		passive_gold_timer -= delta
@@ -337,13 +379,13 @@ func _run_tactical_ai() -> void:
 	var e_miner := 0; var e_sword := 0; var e_arch := 0; var e_spear := 0; var e_combat := 0
 	for u in units:
 		if not is_instance_valid(u) or u.is_dying: continue
-		if u.team == 0 and u.unit_type != "minion":
+		if u.team == 0 and u.unit_type != "minion" and u.unit_type != "trapper":
 			if u.unit_type != "miner": p_combat += 1
 			if u.unit_type == "sword": p_sword += 1
 			elif u.unit_type == "archer": p_arch += 1
 			elif u.unit_type == "spear": p_spear += 1
 			if u.position.x > 2150.0: p_near_ai_base += 1
-		elif u.team == 1 and u.unit_type != "minion":
+		elif u.team == 1 and u.unit_type != "minion" and u.unit_type != "trapper":
 			if u.unit_type == "miner": e_miner += 1
 			else:
 				e_combat += 1
@@ -378,7 +420,7 @@ func _run_tactical_ai() -> void:
 		request_set_command(1, "defend")
 
 func get_shelter_positions(team: int) -> Array:
-	return [Vector2(64, 480), Vector2(118, 492), Vector2(168, 484)] if team == 0 else [Vector2(3432, 484), Vector2(3482, 492), Vector2(3536, 480)]
+	return [Vector2(64, 504), Vector2(118, 516), Vector2(168, 508)] if team == 0 else [Vector2(3432, 508), Vector2(3482, 516), Vector2(3536, 504)]
 
 func get_castle_archer_count(team: int) -> int:
 	var garrisoned: int = 0
@@ -403,6 +445,7 @@ func _process_castle_archers(delta: float) -> void:
 			_fire_castle_arrow(1, 3335.0, 680.0, 34 + int(p1_upgrades.get("castle", 0)) * 8)
 
 func _fire_castle_arrow(team: int, fort_edge_x: float, max_range: float, dmg: int) -> void:
+	_ensure_scripts()
 	var closest = null; var best_dist: float = max_range
 	for u in units:
 		if is_instance_valid(u) and not u.is_dying and u.team != team and not u.is_inside_fort:
@@ -410,11 +453,15 @@ func _fire_castle_arrow(team: int, fort_edge_x: float, max_range: float, dmg: in
 			if d < best_dist: best_dist = d; closest = u
 	if not closest: return
 	var p: Node2D = Node2D.new(); p.set_script(projectile_script); add_child(p)
-	p.setup(team, Vector2(fort_edge_x, 456.0), closest.position + Vector2(0, -28.0), dmg, self, "fire_arrow")
+	p.setup(team, Vector2(fort_edge_x, 466.0), closest.position + Vector2(0, -28.0), dmg, self, "fire_arrow")
 	play_sfx_at("arrow", fort_edge_x)
 
 func request_queue_unit(team: int, unit_type: String) -> void:
 	if game_over or not match_started: return
+	_ensure_scripts()
+	if unit_type == "trapper":
+		if not can_queue_trapper(team) or train_queue.has("trapper"):
+			return
 	var data: Dictionary = unit_script.UNIT_DATA[unit_type]; var cost: int = data["cost"]
 	var cur_gold: int = player_gold if team == 0 else enemy_gold; var queued_pop: int = 0
 	for qt in train_queue: queued_pop += int(unit_script.UNIT_DATA[qt]["pop"])
@@ -429,6 +476,7 @@ func request_queue_unit(team: int, unit_type: String) -> void:
 func cancel_queued_unit(team: int, unit_type: String) -> void:
 	var idx: int = train_queue.rfind(unit_type)
 	if idx == -1: return
+	_ensure_scripts()
 	train_queue.remove_at(idx)
 	if train_queue.size() == 0: train_timer = 0.0
 	elif idx == 0: train_duration = float(unit_script.UNIT_DATA[train_queue[0]]["train_time"]); train_timer = 0.0
@@ -463,12 +511,14 @@ func rpc_request_spawn(team: int, unit_type: String) -> void:
 	if is_authority(): _host_handle_spawn(team, unit_type, true)
 
 func _host_handle_spawn(team: int, unit_type: String, pay_cost: bool) -> void:
+	_ensure_scripts()
 	var data: Dictionary = unit_script.UNIT_DATA[unit_type]
+	if unit_type == "trapper" and not can_queue_trapper(team): return
 	if data["pop"] > 0 and get_team_pop(team) + data["pop"] > MAX_POP: return
 	if pay_cost and ((team == 0 and player_gold < data["cost"]) or (team == 1 and enemy_gold < data["cost"])): return
 	spawn_counter += 1
-	var lane_slots: Array = [462.0, 488.0, 514.0, 538.0]
-	var lane_y: float = lane_slots[spawn_counter % lane_slots.size()]
+	var lane_slots: Array = [496.0, 518.0, 540.0, 562.0]
+	var lane_y: float = LANE_BASE_Y if unit_type == "trapper" else lane_slots[spawn_counter % lane_slots.size()]
 	var slot_x: float = float((spawn_counter % 3) - 1) * 32.0
 	_spawn_unit_internal(team, unit_type, lane_y, slot_x, pay_cost)
 	if Net.is_lan():
@@ -480,6 +530,7 @@ func rpc_spawn_unit(team: int, unit_type: String, lane_y: float, slot_x: float, 
 	_spawn_unit_internal(team, unit_type, lane_y, slot_x, pay_cost)
 
 func _spawn_unit_internal(team: int, unit_type: String, lane_y: float, slot_x: float, pay_cost: bool) -> void:
+	_ensure_scripts()
 	if pay_cost:
 		var cost: int = unit_script.UNIT_DATA[unit_type]["cost"]
 		if team == 0: player_gold = maxi(0, player_gold - cost)
@@ -487,11 +538,14 @@ func _spawn_unit_internal(team: int, unit_type: String, lane_y: float, slot_x: f
 	var has_leader: bool = false
 	for ex in units:
 		if is_instance_valid(ex) and not ex.is_dying and ex.team == team and ex.is_leader: has_leader = true
-	var make_leader: bool = (unit_type != "miner" and unit_type != "minion" and not has_leader)
+	var make_leader: bool = (unit_type != "miner" and unit_type != "minion" and unit_type != "trapper" and not has_leader)
 	var u = Node2D.new(); u.set_script(unit_script)
-	u.position = Vector2(PLAYER_BASE_X + 35.0 if team == 0 else ENEMY_BASE_X - 35.0, 498.0 if make_leader else lane_y)
+	u.position = Vector2(PLAYER_BASE_X + 35.0 if team == 0 else ENEMY_BASE_X - 35.0, LANE_BASE_Y if (make_leader or unit_type == "trapper") else lane_y)
 	unit_layer.add_child(u)
-	u.setup(team, unit_type, self, 498.0 if make_leader else lane_y, 0.0 if make_leader else slot_x, p0_upgrades if team == 0 else p1_upgrades, make_leader)
+	u.setup(team, unit_type, self, LANE_BASE_Y if (make_leader or unit_type == "trapper") else lane_y, 0.0 if make_leader else slot_x, p0_upgrades if team == 0 else p1_upgrades, make_leader)
+	if unit_type == "trapper":
+		active_trappers[team] = u
+		u.trap_target_x = 1320.0 if team == 0 else (WORLD_WIDTH - 1320.0)
 	units.append(u); _sync_hud()
 
 func request_set_command(team: int, cmd: String) -> void:
@@ -528,10 +582,15 @@ func try_summon_minion(caster: Node2D) -> bool:
 @rpc("authority", "reliable")
 func rpc_spawn_minion(team: int, x: float, lane_y: float) -> void: _spawn_minion_at(team, x, lane_y)
 func _spawn_minion_at(team: int, x: float, lane_y: float) -> void:
+	_ensure_scripts()
 	var m = Node2D.new(); m.set_script(unit_script); m.position = Vector2(x, lane_y); unit_layer.add_child(m)
 	m.setup(team, "minion", self, lane_y, 0.0, p0_upgrades if team == 0 else p1_upgrades, false); units.append(m)
 
-func on_unit_died(u: Node2D) -> void: units.erase(u); _sync_hud()
+func on_unit_died(u: Node2D) -> void:
+	if active_trappers.get(u.team) == u:
+		active_trappers[u.team] = null
+	units.erase(u); _sync_hud()
+
 func get_team_pop(team: int) -> int:
 	var total: int = 0
 	for u in units:
@@ -570,20 +629,23 @@ func get_mine_slot(team: int, miner: Node2D) -> Dictionary:
 
 func get_army_command(team: int) -> String: return player_cmd if team == 0 else enemy_cmd
 
+# الترتيب التلقائي للرصة: واحد بالمنتصف، اثنان يتوزعان أعلى/أسفل... وهكذا
 func get_formation_pos(u: Node2D) -> Vector2:
 	var is_p0: bool = (u.team == 0)
 	var dir_back: float = -1.0 if is_p0 else 1.0
 	if u.is_leader:
 		u.squad_sub_row = 0
-		return Vector2(1060.0 if is_p0 else 2540.0, 498.0)
+		return Vector2(1060.0 if is_p0 else 2540.0, LANE_BASE_Y)
 
-	var idx: int = 0
+	var group: Array = []
 	for other in units:
-		if not is_instance_valid(other) or other.is_dying or other.team != u.team or other.unit_type == "miner" or other.is_leader:
+		if not is_instance_valid(other) or other.is_dying or other.team != u.team or other.unit_type == "miner" or other.unit_type == "trapper" or other.is_leader:
 			continue
-		if other == u: break
-		if other.row_role == u.row_role: idx += 1
+		if other.row_role == u.row_role:
+			group.append(other)
 
+	var idx: int = group.find(u)
+	var count: int = maxi(1, group.size())
 	var row_x_base: float = 985.0 if is_p0 else 2615.0
 	if u.row_role == "mid": row_x_base = 885.0 if is_p0 else 2715.0
 	elif u.row_role == "back": row_x_base = 775.0 if is_p0 else 2825.0
@@ -591,9 +653,12 @@ func get_formation_pos(u: Node2D) -> Vector2:
 	var sub_row: int = int(idx / 4)
 	u.squad_sub_row = sub_row
 	var col_in_row: int = idx % 4
-	var lane_ys: Array = [462.0, 488.0, 514.0, 538.0]
+	var cols_in_this_row: int = mini(4, count - sub_row * 4)
+	var center_offset: float = float(col_in_row) - float(cols_in_this_row - 1) * 0.5
+	var y_spacing: float = 28.0
 	var fx: float = row_x_base + float(sub_row) * 48.0 * dir_back
-	return Vector2(fx, lane_ys[col_in_row])
+	var fy: float = clampf(LANE_BASE_Y + center_offset * y_spacing, LANE_MIN_Y, LANE_MAX_Y)
+	return Vector2(fx, fy)
 
 func damage_base(team: int, amount: int) -> void:
 	if game_over: return
@@ -617,7 +682,9 @@ func _sync_hud() -> void:
 	hud.update_resources(player_gold if local_team == 0 else enemy_gold, get_team_pop(local_team), MAX_POP, get_castle_archer_count(local_team))
 
 func _draw() -> void:
-	# --- 1. Smooth Gradient Sunny Sky ---
+	var vp_h: float = get_viewport_rect().size.y
+	var ground_bottom_y: float = maxf(VIEW_HEIGHT, vp_h) + 220.0
+
 	var sky_pts := PackedVector2Array([
 		Vector2(0, 0), Vector2(WORLD_WIDTH, 0),
 		Vector2(WORLD_WIDTH, LANE_MIN_Y + 30.0), Vector2(0, LANE_MIN_Y + 30.0)
@@ -644,7 +711,6 @@ func _draw() -> void:
 		])
 		draw_colored_polygon(c_pts, Color(0.98, 0.99, 1.0, 0.92))
 
-	# --- 2. Natural Mountains ---
 	var mx: float = -120.0
 	while mx < WORLD_WIDTH + 200.0:
 		draw_colored_polygon(PackedVector2Array([
@@ -657,7 +723,6 @@ func _draw() -> void:
 		]), Color(0.24, 0.52, 0.30))
 		mx += 480.0
 
-	# --- 3. One Seamless Continuous Grass Ground (extended downward to hide any black bars) ---
 	var g_pts := PackedVector2Array()
 	var g_cols := PackedColorArray()
 	var step_x: float = 0.0
@@ -666,11 +731,16 @@ func _draw() -> void:
 		g_pts.append(Vector2(step_x, hill_y))
 		g_cols.append(Color(0.24, 0.64, 0.25))
 		step_x += 90.0
-	g_pts.append(Vector2(WORLD_WIDTH + 80.0, VIEW_HEIGHT + 160.0))
+	g_pts.append(Vector2(WORLD_WIDTH + 80.0, ground_bottom_y))
 	g_cols.append(Color(0.11, 0.38, 0.15))
-	g_pts.append(Vector2(0, VIEW_HEIGHT + 160.0))
+	g_pts.append(Vector2(0, ground_bottom_y))
 	g_cols.append(Color(0.11, 0.38, 0.15))
 	draw_polygon(g_pts, g_cols)
+
+	# الطريق الترابي الموسّع
+	draw_rect(Rect2(-120, LANE_MIN_Y, WORLD_WIDTH + 240, LANE_MAX_Y - LANE_MIN_Y), Color(0.56, 0.44, 0.26, 0.30))
+	draw_rect(Rect2(-120, LANE_MIN_Y, WORLD_WIDTH + 240, 4), Color(0.42, 0.32, 0.18, 0.28))
+	draw_rect(Rect2(-120, LANE_MAX_Y - 4, WORLD_WIDTH + 240, 4), Color(0.42, 0.32, 0.18, 0.28))
 
 	for g in grass_tufts:
 		var gp: Vector2 = Vector2(g["x"], g["y"])
@@ -694,6 +764,19 @@ func _draw() -> void:
 		draw_line(p + Vector2(0, 0), p + Vector2(-14 * sc, 10 * sc), col, 2.0)
 		draw_line(p + Vector2(6 * sc, -1), p + Vector2(22 * sc, 11 * sc), col, 1.8)
 
+	# رسم الفخاخ (تظهر بوضوح لصاحبها، وشبه مخفية للخصم حتى تتفعل)
+	for tr in traps:
+		var is_mine: bool = (tr["team"] == local_team)
+		var alpha: float = 0.95 if (is_mine or tr["triggered"]) else 0.18
+		var p: Vector2 = tr["pos"]
+		for k in range(-2, 3):
+			var sx: float = p.x + float(k) * 8.0
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(sx - 4, p.y + 4),
+				Vector2(sx, p.y - (14.0 if tr["triggered"] else 8.0)),
+				Vector2(sx + 4, p.y + 4)
+			]), Color(0.75, 0.78, 0.82, alpha))
+
 	for bs in blood_stains:
 		var a: float = clampf(bs["life"] / 2.0, 0.0, 0.85)
 		draw_set_transform(bs["pos"], 0.0, Vector2(1.0, 0.35))
@@ -708,7 +791,6 @@ func _draw() -> void:
 		draw_line(Vector2(-18, 2), Vector2(-14, 0), Color(0.95, 0.95, 0.95, alpha), 1.6, true)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	# Draw Fort first, then the full Village (5 large tents + 5 villagers) behind the statue & mines!
 	_draw_fort_and_bridge(0, int(p0_upgrades.get("castle", 0)), get_castle_archer_count(0))
 	_draw_fort_and_bridge(1, int(p1_upgrades.get("castle", 0)), get_castle_archer_count(1))
 
@@ -744,7 +826,7 @@ func _draw() -> void:
 			for step in range(1, 16):
 				var t: float = float(step) * 0.065
 				var pt_pos: Vector2 = start_p + vel * t + Vector2(0.0, 0.5 * 480.0 * t * t)
-				if pt_pos.y > 544.0: break
+				if pt_pos.y > LANE_MAX_Y: break
 				draw_circle(pt_pos, 3.6 - float(step) * 0.14, Color(1.0, 0.88, 0.25, 0.90 - float(step) * 0.045))
 
 	var font: Font = ThemeDB.fallback_font
@@ -761,7 +843,6 @@ func _draw_village_and_villagers(team: int) -> void:
 	var fill: Color = Color(0.11, 0.12, 0.16) if is_p0 else Color(0.44, 0.08, 0.10)
 	var hi: Color = Color(0.32, 0.36, 0.44) if is_p0 else Color(0.76, 0.24, 0.26)
 
-	# 5 Large spaced-out tents behind the statue & mines (forming a real village!)
 	var tent_offsets: Array = [
 		Vector2(430.0, 456.0),
 		Vector2(560.0, 444.0),
@@ -776,35 +857,28 @@ func _draw_village_and_villagers(team: int) -> void:
 		var ty: float = off.y
 		var sc: float = 1.05 if (ti % 2 == 0) else 0.92
 
-		# Ground contact shadow
 		draw_set_transform(Vector2(tx, ty + 3.0), 0.0, Vector2(1.0, 0.26))
 		draw_circle(Vector2.ZERO, 44.0 * sc, Color(0, 0, 0, 0.28))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-		# Guy ropes
 		draw_line(Vector2(tx - 38 * sc, ty - 2 * sc), Vector2(tx - 52 * sc, ty + 4 * sc), Color(0.26, 0.18, 0.10), 1.6, true)
 		draw_line(Vector2(tx + 38 * sc, ty - 2 * sc), Vector2(tx + 52 * sc, ty + 4 * sc), Color(0.26, 0.18, 0.10), 1.6, true)
 
-		# Main large tent canvas
 		var tent_pts := PackedVector2Array([
 			Vector2(tx - 42 * sc, ty), Vector2(tx, ty - 56 * sc), Vector2(tx + 42 * sc, ty)
 		])
 		draw_colored_polygon(tent_pts, Color(0.88, 0.82, 0.68))
-		# Shaded right side for 3D depth
 		draw_colored_polygon(PackedVector2Array([
 			Vector2(tx, ty - 56 * sc), Vector2(tx + 42 * sc, ty), Vector2(tx + 10 * sc, ty)
 		]), Color(0.70, 0.62, 0.48))
-		# Team-colored stripe near peak
 		draw_colored_polygon(PackedVector2Array([
 			Vector2(tx - 16 * sc, ty - 34 * sc), Vector2(tx, ty - 56 * sc), Vector2(tx + 16 * sc, ty - 34 * sc)
 		]), team_col.darkened(0.15))
-		# Tent door opening
 		draw_colored_polygon(PackedVector2Array([
 			Vector2(tx - 11 * sc, ty), Vector2(tx, ty - 22 * sc), Vector2(tx + 11 * sc, ty)
 		]), Color(0.15, 0.12, 0.09))
 		draw_polyline(PackedVector2Array([tent_pts[0], tent_pts[1], tent_pts[2], tent_pts[0]]), out_col, 2.2, true)
 
-		# Wooden pole & fluttering flag
 		draw_line(Vector2(tx, ty - 56 * sc), Vector2(tx, ty - 74 * sc), Color(0.32, 0.22, 0.12), 2.4)
 		draw_colored_polygon(PackedVector2Array([
 			Vector2(tx, ty - 74 * sc),
@@ -812,16 +886,14 @@ func _draw_village_and_villagers(team: int) -> void:
 			Vector2(tx, ty - 60 * sc)
 		]), team_col)
 
-	# Hide villagers inside tents when garrisoning
 	if get_army_command(team) == "garrison":
 		return
 
-	# 5 Normal Stickman Villagers (3 adults + 2 children) in the exact game style & size!
 	var villager_defs: Array = [
 		{"cx": 495.0, "y": 462.0, "s": 0.92, "spd": 0.55, "range": 52.0},
-		{"cx": 625.0, "y": 456.0, "s": 0.62, "spd": 0.85, "range": 44.0}, # Child
+		{"cx": 625.0, "y": 456.0, "s": 0.62, "spd": 0.85, "range": 44.0},
 		{"cx": 765.0, "y": 464.0, "s": 0.94, "spd": 0.48, "range": 58.0},
-		{"cx": 885.0, "y": 458.0, "s": 0.60, "spd": 0.90, "range": 42.0}, # Child
+		{"cx": 885.0, "y": 458.0, "s": 0.60, "spd": 0.90, "range": 42.0},
 		{"cx": 935.0, "y": 466.0, "s": 0.90, "spd": 0.52, "range": 46.0},
 	]
 
@@ -842,32 +914,25 @@ func _draw_village_and_villagers(team: int) -> void:
 		var sh := hip + Vector2(1.8 * v_dir * s, -20.0 * s)
 		var hd := sh + Vector2(2.0 * v_dir * s, -9.5 * s)
 
-		# Shadow
 		draw_set_transform(Vector2(vx, vy + 1.0), 0.0, Vector2(1.0, 0.28))
 		draw_circle(Vector2.ZERO, 12.0 * s, Color(0, 0, 0, 0.28))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-		# Back leg
 		var bf := Vector2(vx - wp * 11.0 * v_dir * s, vy)
 		draw_line(hip, bf, out_col, 7.6 * s, true)
 		draw_line(hip, bf, fill.darkened(0.25), 4.8 * s, true)
-		# Front leg
 		var ff := Vector2(vx + wp * 11.0 * v_dir * s, vy)
 		draw_line(hip, ff, out_col, 7.8 * s, true)
 		draw_line(hip, ff, fill, 5.0 * s, true)
-		# Torso
 		draw_line(hip, sh, out_col, 10.6 * s, true)
 		draw_line(hip, sh, fill, 7.4 * s, true)
-		# Simple team sash/belt
 		draw_line(hip + Vector2(-4.5 * s, -2.0 * s), hip + Vector2(4.5 * s, -2.0 * s), team_col, 3.0 * s, true)
-		# Arms
 		var fa := sh + Vector2(wp * 8.0 * v_dir * s, 14.0 * s)
 		var ba := sh + Vector2(-wp * 8.0 * v_dir * s, 14.0 * s)
 		draw_line(sh, ba, out_col, 6.0 * s, true)
 		draw_line(sh, ba, fill.darkened(0.25), 3.6 * s, true)
 		draw_line(sh, fa, out_col, 6.2 * s, true)
 		draw_line(sh, fa, fill, 3.8 * s, true)
-		# Head (matching unit.gd style & highlight!)
 		draw_circle(hd, 9.2 * s, out_col)
 		draw_circle(hd, 7.8 * s, fill)
 		draw_circle(hd + Vector2(2.0 * v_dir * s, -2.2 * s), 3.2 * s, Color(hi.r, hi.g, hi.b, 0.38))
@@ -904,22 +969,22 @@ func _draw_vector_castle_archer(pos: Vector2, is_p0: bool, anim_t: float) -> voi
 
 func _draw_fort_and_bridge(team: int, fort_lvl: int, archers: int) -> void:
 	var is_p0: bool = (team == 0)
-	var bridge_x0: float = 200.0 if is_p0 else 3260.0
-	var bridge_w: float = 140.0
+	var bridge_x0: float = 195.0 if is_p0 else 3255.0
+	var bridge_w: float = 150.0
 
 	var fort_tex: Texture2D = _get_env_tex("res://assets/env/fort_blue.png" if is_p0 else "res://assets/env/fort_red.png")
 	if fort_tex:
 		var fw: float = 290.0; var fh: float = 156.0
 		var fx: float = -8.0 if is_p0 else WORLD_WIDTH - fw + 8.0
-		var fy: float = 486.0 - fh
+		var fy: float = 492.0 - fh
 		draw_texture_rect(fort_tex, Rect2(fx, fy, fw, fh), false, Color.WHITE)
 
 	var bridge_tex: Texture2D = _get_env_tex("res://assets/env/bridge_wood.png")
 	if bridge_tex:
-		draw_texture_rect(bridge_tex, Rect2(bridge_x0, 444.0, bridge_w, 54.0), false, Color.WHITE)
+		draw_texture_rect(bridge_tex, Rect2(bridge_x0, 456.0, bridge_w, 60.0), false, Color.WHITE)
 	else:
 		var b_col: Color = Color(0.46, 0.31, 0.17) if fort_lvl < 2 else Color(0.44, 0.48, 0.54)
-		draw_rect(Rect2(bridge_x0, 474, bridge_w, 22), b_col)
+		draw_rect(Rect2(bridge_x0, 480, bridge_w, 26), b_col)
 
 	var archer_slots_x: Array = [248.0, 286.0, 322.0] if is_p0 else [3352.0, 3314.0, 3278.0]
 	var archer_slots_y: Array = [468.0, 488.0, 474.0]

@@ -3,14 +3,19 @@ extends CanvasLayer
 var battlefield: Node2D = null
 var local_team: int = 0
 var root_ctrl: Control = null
+var res_bg: Control = null
 var gold_label: Label = null
 var pop_label: Label = null
 var archer_label: Label = null
+var home_btn: Button = null
 var result_label: Label = null
 var result_sub_label: Label = null
 var menu_btn: Button = null
 var rematch_btn: Button = null
 var pause_overlay: ColorRect = null
+var pause_title: Label = null
+var pause_resume_btn: Button = null
+var pause_exit_btn: Button = null
 var loading_overlay: ColorRect = null
 var loading_label: Label = null
 var minimap: Control = null
@@ -24,6 +29,7 @@ var btn_throw: Button = null
 var btn_summon: Button = null
 var btn_follow_arrow: Button = null
 var archer_hint_lbl: Label = null
+var exit_direct_btn: Button = null
 
 var unit_buttons: Dictionary = {}
 var queue_overlays: Dictionary = {}
@@ -31,7 +37,34 @@ var queue_badges: Dictionary = {}
 var queue_cancel_btns: Dictionary = {}
 var cmd_buttons: Dictionary = {}
 
-const UNIT_COSTS: Dictionary = {"miner": 150, "sword": 125, "archer": 300, "spear": 500, "magikill": 1200, "giant": 1500}
+const UNIT_COSTS: Dictionary = {
+	"miner": 150, "sword": 125, "archer": 300,
+	"spear": 500, "magikill": 1200, "giant": 1500, "trapper": 950
+}
+
+class HudStatIcon extends Control:
+	var kind: String = ""
+	func _init(p_kind: String) -> void:
+		kind = p_kind
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		var c: Vector2 = size * 0.5
+		match kind:
+			"gold":
+				draw_circle(c, 9.5, Color(0.98, 0.80, 0.16))
+				draw_arc(c, 9.5, 0, TAU, 20, Color(0.45, 0.28, 0.04), 2.0)
+				draw_circle(c + Vector2(-2, -2), 3.0, Color(1.0, 0.96, 0.65, 0.85))
+			"pop":
+				draw_circle(c + Vector2(0, -4), 4.5, Color(0.92, 0.96, 1.0))
+				draw_colored_polygon(PackedVector2Array([
+					c + Vector2(-7, 8), c + Vector2(-5, 1),
+					c + Vector2(5, 1), c + Vector2(7, 8)
+				]), Color(0.92, 0.96, 1.0))
+			"archer":
+				draw_line(c + Vector2(-8, 8), c + Vector2(8, -8), Color(0.48, 0.86, 1.0), 2.6, true)
+				draw_colored_polygon(PackedVector2Array([
+					c + Vector2(3, -8), c + Vector2(9, -9), c + Vector2(8, -3)
+				]), Color(0.48, 0.86, 1.0))
 
 class VectorUnitIcon extends Control:
 	var icon_type: String = ""
@@ -69,6 +102,15 @@ class VectorUnitIcon extends Control:
 				draw_line(c + Vector2(-2, 2) * s, c + Vector2(11, -11) * s, col, 9.5 * s, true)
 				draw_circle(c + Vector2(10, -13) * s, 2.8 * s, col)
 				draw_circle(c + Vector2(13, -6) * s, 2.8 * s, col)
+			"trapper":
+				for k in range(-1, 2):
+					var ox: float = float(k) * 8.0 * s
+					draw_colored_polygon(PackedVector2Array([
+						c + Vector2(ox - 4.0 * s, 10.0 * s),
+						c + Vector2(ox, -10.0 * s),
+						c + Vector2(ox + 4.0 * s, 10.0 * s)
+					]), col)
+				draw_line(c + Vector2(-13, 10) * s, c + Vector2(13, 10) * s, col, 3.6 * s, true)
 			"garrison":
 				draw_rect(Rect2(c.x - 10 * s, c.y - 6 * s, 20 * s, 16 * s), col)
 				draw_rect(Rect2(c.x - 10 * s, c.y - 12 * s, 5 * s, 6 * s), col)
@@ -189,34 +231,53 @@ func setup(p_bf: Node2D, p_local_team: int = 0) -> void:
 	root_ctrl = Control.new()
 	root_ctrl.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	root_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root_ctrl.offset_left = 0; root_ctrl.offset_top = 0; root_ctrl.offset_right = 1152; root_ctrl.offset_bottom = 648
+	root_ctrl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(root_ctrl)
 
-	var x: float = 16.0
-	for ut in ["miner", "sword", "archer", "spear", "magikill", "giant"]:
-		var btn = _make_circle_unit_button(x, 12, 74, ut, str(UNIT_COSTS[ut]))
+	var x: float = 12.0
+	for ut in ["miner", "sword", "archer", "spear", "magikill", "giant", "trapper"]:
+		var btn = _make_circle_unit_button(x, 12, 68, ut, str(UNIT_COSTS[ut]))
 		btn.pressed.connect(func(): battlefield.request_queue_unit(local_team, ut))
-		root_ctrl.add_child(btn); unit_buttons[ut] = btn; x += 84.0
+		root_ctrl.add_child(btn); unit_buttons[ut] = btn; x += 74.0
 
-	var cx: float = 790.0
 	for cm in ["garrison", "defend", "attack"]:
-		var btn = _make_circle_cmd_button(cx, 12, 66, cm)
+		var btn = _make_circle_cmd_button(0, 12, 62, cm)
 		btn.pressed.connect(func(): Sfx.play("drum"); battlefield.request_set_command(local_team, cm); _refresh_cmd_styles())
-		root_ctrl.add_child(btn); cmd_buttons[cm] = btn; cx += 76.0
+		root_ctrl.add_child(btn); cmd_buttons[cm] = btn
 	_refresh_cmd_styles()
 
-	var res_bg = ColorRect.new()
-	res_bg.offset_left = 540; res_bg.offset_top = 12; res_bg.offset_right = 770; res_bg.offset_bottom = 58
-	res_bg.color = Color(0.08, 0.10, 0.14, 0.85); root_ctrl.add_child(res_bg)
+	res_bg = Panel.new()
+	var rsb = StyleBoxFlat.new()
+	rsb.bg_color = Color(0.08, 0.10, 0.14, 0.90)
+	rsb.set_corner_radius_all(23)
+	rsb.set_border_width_all(2)
+	rsb.border_color = Color(0.92, 0.74, 0.24, 0.95)
+	res_bg.add_theme_stylebox_override("panel", rsb)
+	res_bg.offset_top = 14; res_bg.offset_bottom = 60
+	root_ctrl.add_child(res_bg)
 
-	gold_label = _make_hud_label(552, 14, 96, 40, "500", 22, Color(0.98, 0.85, 0.25)); root_ctrl.add_child(gold_label)
-	pop_label = _make_hud_label(656, 14, 76, 40, "0/50", 20, Color.WHITE); root_ctrl.add_child(pop_label)
-	archer_label = _make_hud_label(732, 14, 34, 40, "0", 16, Color(0.75, 0.88, 1.0)); root_ctrl.add_child(archer_label)
+	var ic_g = HudStatIcon.new("gold")
+	ic_g.offset_left = 10; ic_g.offset_top = 11; ic_g.offset_right = 34; ic_g.offset_bottom = 35
+	res_bg.add_child(ic_g)
+	gold_label = _make_hud_label(36, 2, 74, 42, "500", 19, Color(0.98, 0.85, 0.25))
+	res_bg.add_child(gold_label)
 
-	var home_btn = _make_circle_cmd_button(1070, 12, 58, "home")
+	var ic_p = HudStatIcon.new("pop")
+	ic_p.offset_left = 106; ic_p.offset_top = 11; ic_p.offset_right = 130; ic_p.offset_bottom = 35
+	res_bg.add_child(ic_p)
+	pop_label = _make_hud_label(132, 2, 62, 42, "0/50", 17, Color.WHITE)
+	res_bg.add_child(pop_label)
+
+	var ic_a = HudStatIcon.new("archer")
+	ic_a.offset_left = 194; ic_a.offset_top = 11; ic_a.offset_right = 218; ic_a.offset_bottom = 35
+	res_bg.add_child(ic_a)
+	archer_label = _make_hud_label(220, 2, 30, 42, "0", 16, Color(0.48, 0.86, 1.0))
+	res_bg.add_child(archer_label)
+
+	home_btn = _make_circle_cmd_button(0, 12, 56, "home")
 	var hsb = StyleBoxFlat.new()
 	hsb.bg_color = Color(0.98, 0.84, 0.16, 0.98)
-	hsb.set_corner_radius_all(29)
+	hsb.set_corner_radius_all(28)
 	hsb.set_border_width_all(3)
 	hsb.border_color = Color(0.28, 0.18, 0.04)
 	home_btn.add_theme_stylebox_override("normal", hsb)
@@ -226,58 +287,148 @@ func setup(p_bf: Node2D, p_local_team: int = 0) -> void:
 	root_ctrl.add_child(home_btn)
 
 	minimap = MinimapControl.new(battlefield)
-	minimap.offset_left = 356; minimap.offset_top = 602; minimap.offset_right = 796; minimap.offset_bottom = 638
 	root_ctrl.add_child(minimap)
 
 	_build_direct_control_pad()
 	_build_pause_menu()
 
-	result_label = _make_hud_label(326, 190, 500, 74, "", 48, Color.WHITE)
+	result_label = _make_hud_label(0, 0, 500, 74, "", 48, Color.WHITE)
 	result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; result_label.visible = false; root_ctrl.add_child(result_label)
-	result_sub_label = _make_hud_label(326, 258, 500, 36, "", 20, Color(0.98, 0.84, 0.28))
+	result_sub_label = _make_hud_label(0, 0, 500, 36, "", 20, Color(0.98, 0.84, 0.28))
 	result_sub_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; result_sub_label.visible = false; root_ctrl.add_child(result_sub_label)
 
-	menu_btn = Button.new(); menu_btn.offset_left = 476; menu_btn.offset_top = 318; menu_btn.offset_right = 676; menu_btn.offset_bottom = 370
+	menu_btn = Button.new()
 	menu_btn.text = "MENU"; menu_btn.visible = false; menu_btn.add_theme_font_size_override("font_size", 20)
 	menu_btn.pressed.connect(func(): get_tree().paused = false; Net.reset_network(); get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
 	root_ctrl.add_child(menu_btn)
 
-	rematch_btn = Button.new(); rematch_btn.offset_left = 476; rematch_btn.offset_top = 382; rematch_btn.offset_right = 676; rematch_btn.offset_bottom = 430
+	rematch_btn = Button.new()
 	rematch_btn.text = "REMATCH"; rematch_btn.visible = false; rematch_btn.add_theme_font_size_override("font_size", 18)
 	rematch_btn.pressed.connect(func(): get_tree().paused = false; get_tree().change_scene_to_file("res://scenes/battlefield.tscn"))
 	root_ctrl.add_child(rematch_btn)
 
 	loading_overlay = ColorRect.new()
-	loading_overlay.offset_left = 0; loading_overlay.offset_top = 0; loading_overlay.offset_right = 1152; loading_overlay.offset_bottom = 648
+	loading_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	loading_overlay.color = Color(0.035, 0.045, 0.075, 0.92); root_ctrl.add_child(loading_overlay)
-	loading_label = _make_hud_label(0, 290, 1152, 60, "PREPARING BATTLE...", 28, Color(0.28, 0.80, 0.98))
+	loading_label = _make_hud_label(0, 0, 1152, 60, "PREPARING BATTLE...", 28, Color(0.28, 0.80, 0.98))
 	loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; loading_overlay.add_child(loading_label)
+
+	get_viewport().size_changed.connect(_layout_hud)
+	_layout_hud()
+
+func _layout_hud() -> void:
+	if not root_ctrl:
+		return
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var w: float = vp.x
+	var h: float = vp.y
+
+	if home_btn:
+		home_btn.offset_left = w - 70.0
+		home_btn.offset_right = w - 14.0
+		home_btn.offset_top = 12.0
+		home_btn.offset_bottom = 68.0
+
+	var cmd_order: Array = ["garrison", "defend", "attack"]
+	var cx: float = w - 70.0 - 16.0 - 210.0
+	for cm in cmd_order:
+		if cmd_buttons.has(cm):
+			var b: Button = cmd_buttons[cm]
+			b.offset_left = cx
+			b.offset_right = cx + 62.0
+			b.offset_top = 12.0
+			b.offset_bottom = 74.0
+			cx += 70.0
+
+	if res_bg:
+		var rx: float = clampf(w * 0.5 - 128.0, 534.0, w - 310.0 - 256.0)
+		res_bg.offset_left = rx
+		res_bg.offset_right = rx + 256.0
+		res_bg.offset_top = 14.0
+		res_bg.offset_bottom = 60.0
+
+	if minimap:
+		var mw: float = clampf(w * 0.38, 320.0, 500.0)
+		minimap.offset_left = (w - mw) * 0.5
+		minimap.offset_right = minimap.offset_left + mw
+		minimap.offset_top = h - 46.0
+		minimap.offset_bottom = h - 10.0
+
+	if pause_title:
+		pause_title.offset_left = (w - 500.0) * 0.5
+		pause_title.offset_right = pause_title.offset_left + 500.0
+		pause_title.offset_top = h * 0.31
+		pause_title.offset_bottom = pause_title.offset_top + 64.0
+	if pause_resume_btn:
+		pause_resume_btn.offset_left = (w - 200.0) * 0.5
+		pause_resume_btn.offset_right = pause_resume_btn.offset_left + 200.0
+		pause_resume_btn.offset_top = h * 0.44
+		pause_resume_btn.offset_bottom = pause_resume_btn.offset_top + 52.0
+	if pause_exit_btn:
+		pause_exit_btn.offset_left = (w - 200.0) * 0.5
+		pause_exit_btn.offset_right = pause_exit_btn.offset_left + 200.0
+		pause_exit_btn.offset_top = h * 0.545
+		pause_exit_btn.offset_bottom = pause_exit_btn.offset_top + 52.0
+
+	if loading_label:
+		loading_label.offset_left = 0; loading_label.offset_right = w
+		loading_label.offset_top = h * 0.45; loading_label.offset_bottom = loading_label.offset_top + 60.0
+	if result_label:
+		result_label.offset_left = (w - 500.0) * 0.5; result_label.offset_right = result_label.offset_left + 500.0
+		result_label.offset_top = h * 0.29; result_label.offset_bottom = result_label.offset_top + 74.0
+	if result_sub_label:
+		result_sub_label.offset_left = (w - 500.0) * 0.5; result_sub_label.offset_right = result_sub_label.offset_left + 500.0
+		result_sub_label.offset_top = h * 0.40; result_sub_label.offset_bottom = result_sub_label.offset_top + 36.0
+	if menu_btn:
+		menu_btn.offset_left = (w - 200.0) * 0.5; menu_btn.offset_right = menu_btn.offset_left + 200.0
+		menu_btn.offset_top = h * 0.49; menu_btn.offset_bottom = menu_btn.offset_top + 52.0
+	if rematch_btn:
+		rematch_btn.offset_left = (w - 200.0) * 0.5; rematch_btn.offset_right = rematch_btn.offset_left + 200.0
+		rematch_btn.offset_top = h * 0.59; rematch_btn.offset_bottom = rematch_btn.offset_top + 48.0
+
+	if direct_pad:
+		direct_pad.offset_left = 0; direct_pad.offset_right = w
+		direct_pad.offset_top = h - 228.0; direct_pad.offset_bottom = h
+	if exit_direct_btn:
+		exit_direct_btn.offset_left = w - 98.0; exit_direct_btn.offset_right = w - 20.0
+	if btn_atk:
+		btn_atk.offset_left = w - 218.0; btn_atk.offset_right = w - 114.0
+	if btn_follow_arrow:
+		btn_follow_arrow.offset_left = w - 218.0; btn_follow_arrow.offset_right = w - 120.0
+	if btn_throw:
+		btn_throw.offset_left = w - 210.0; btn_throw.offset_right = w - 124.0
+	if btn_mine:
+		btn_mine.offset_left = w - 332.0; btn_mine.offset_right = w - 236.0
+	if btn_summon:
+		btn_summon.offset_left = w - 332.0; btn_summon.offset_right = w - 240.0
+	if btn_shield_fwd:
+		btn_shield_fwd.offset_left = w - 332.0; btn_shield_fwd.offset_right = w - 244.0
+	if btn_shield_up:
+		btn_shield_up.offset_left = w - 438.0; btn_shield_up.offset_right = w - 350.0
 
 func _build_pause_menu() -> void:
 	pause_overlay = ColorRect.new()
 	pause_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
-	pause_overlay.offset_left = 0; pause_overlay.offset_top = 0; pause_overlay.offset_right = 1152; pause_overlay.offset_bottom = 648
+	pause_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pause_overlay.color = Color(0.02, 0.03, 0.06, 0.78)
 	pause_overlay.visible = false
 	root_ctrl.add_child(pause_overlay)
 
-	var title = _make_hud_label(326, 200, 500, 64, "PAUSED", 42, Color.WHITE)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pause_overlay.add_child(title)
+	pause_title = _make_hud_label(0, 0, 500, 64, "PAUSED", 42, Color.WHITE)
+	pause_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pause_overlay.add_child(pause_title)
 
-	var resume_btn = Button.new()
-	resume_btn.process_mode = Node.PROCESS_MODE_ALWAYS
-	resume_btn.offset_left = 476; resume_btn.offset_top = 286; resume_btn.offset_right = 676; resume_btn.offset_bottom = 338
-	resume_btn.text = "RESUME"; resume_btn.add_theme_font_size_override("font_size", 20)
-	resume_btn.pressed.connect(func(): _set_paused(false))
-	pause_overlay.add_child(resume_btn)
+	pause_resume_btn = Button.new()
+	pause_resume_btn.process_mode = Node.PROCESS_MODE_ALWAYS
+	pause_resume_btn.text = "RESUME"; pause_resume_btn.add_theme_font_size_override("font_size", 20)
+	pause_resume_btn.pressed.connect(func(): _set_paused(false))
+	pause_overlay.add_child(pause_resume_btn)
 
-	var exit_btn = Button.new()
-	exit_btn.process_mode = Node.PROCESS_MODE_ALWAYS
-	exit_btn.offset_left = 476; exit_btn.offset_top = 354; exit_btn.offset_right = 676; exit_btn.offset_bottom = 406
-	exit_btn.text = "EXIT"; exit_btn.add_theme_font_size_override("font_size", 20)
-	exit_btn.pressed.connect(func(): get_tree().paused = false; Net.reset_network(); get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
-	pause_overlay.add_child(exit_btn)
+	pause_exit_btn = Button.new()
+	pause_exit_btn.process_mode = Node.PROCESS_MODE_ALWAYS
+	pause_exit_btn.text = "EXIT"; pause_exit_btn.add_theme_font_size_override("font_size", 20)
+	pause_exit_btn.pressed.connect(func(): get_tree().paused = false; Net.reset_network(); get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
+	pause_overlay.add_child(pause_exit_btn)
 
 func _set_paused(paused: bool) -> void:
 	if pause_overlay: pause_overlay.visible = paused
@@ -298,7 +449,6 @@ func _make_round_pad_btn(x: float, y: float, d: float, txt: String, fsize: int =
 
 func _build_direct_control_pad() -> void:
 	direct_pad = Control.new()
-	direct_pad.offset_left = 0; direct_pad.offset_top = 420; direct_pad.offset_right = 1152; direct_pad.offset_bottom = 648
 	direct_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	direct_pad.visible = false; root_ctrl.add_child(direct_pad)
 
@@ -370,12 +520,12 @@ func _build_direct_control_pad() -> void:
 	archer_hint_lbl.visible = false
 	direct_pad.add_child(archer_hint_lbl)
 
-	var exit_btn = _make_round_pad_btn(1054, 114, 78, "", 15)
+	exit_direct_btn = _make_round_pad_btn(1054, 114, 78, "", 15)
 	var ex_ic = VectorUnitIcon.new("exit", Color(0.98, 0.42, 0.42))
 	ex_ic.offset_left = 16; ex_ic.offset_top = 16; ex_ic.offset_right = 62; ex_ic.offset_bottom = 62
-	exit_btn.add_child(ex_ic)
-	exit_btn.pressed.connect(func(): battlefield.release_direct_control())
-	direct_pad.add_child(exit_btn)
+	exit_direct_btn.add_child(ex_ic)
+	exit_direct_btn.pressed.connect(func(): battlefield.release_direct_control())
+	direct_pad.add_child(exit_direct_btn)
 
 func set_direct_control_visible(vis: bool, unit_type: String = "") -> void:
 	if not direct_pad: return
@@ -424,30 +574,30 @@ func _make_circle_unit_button(x: float, y: float, d: float, ut: String, cost_txt
 	ic.offset_left = 10; ic.offset_top = 8; ic.offset_right = d - 10; ic.offset_bottom = d - 20
 	btn.add_child(ic)
 
-	var cost_lbl = _make_hud_label(0, d - 22, d, 20, cost_txt, 14, Color(0.10, 0.08, 0.04))
+	var cost_lbl = _make_hud_label(0, d - 21, d, 18, cost_txt, 13, Color(0.10, 0.08, 0.04))
 	cost_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; cost_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE; btn.add_child(cost_lbl)
 
 	var overlay = RadialQueueOverlay.new(); overlay.offset_left = 0; overlay.offset_top = 0; overlay.offset_right = d; overlay.offset_bottom = d; btn.add_child(overlay); queue_overlays[ut] = overlay
 
 	var badge = Label.new(); badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.offset_left = d - 24; badge.offset_top = -2; badge.offset_right = d + 2; badge.offset_bottom = 22
+	badge.offset_left = d - 22; badge.offset_top = -2; badge.offset_right = d + 2; badge.offset_bottom = 20
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	badge.add_theme_font_size_override("font_size", 13); badge.add_theme_color_override("font_color", Color.WHITE)
-	var bsb = StyleBoxFlat.new(); bsb.bg_color = Color(0.10, 0.58, 0.90, 0.98); bsb.set_corner_radius_all(12)
+	badge.add_theme_font_size_override("font_size", 12); badge.add_theme_color_override("font_color", Color.WHITE)
+	var bsb = StyleBoxFlat.new(); bsb.bg_color = Color(0.10, 0.58, 0.90, 0.98); bsb.set_corner_radius_all(11)
 	badge.add_theme_stylebox_override("normal", bsb); badge.visible = false; btn.add_child(badge); queue_badges[ut] = badge
 
 	var cancel_btn = Button.new()
-	cancel_btn.offset_left = d * 0.5 - 16
+	cancel_btn.offset_left = d * 0.5 - 15
 	cancel_btn.offset_top = d + 4
-	cancel_btn.offset_right = d * 0.5 + 16
-	cancel_btn.offset_bottom = d + 36
+	cancel_btn.offset_right = d * 0.5 + 15
+	cancel_btn.offset_bottom = d + 34
 	cancel_btn.text = "✕"
-	cancel_btn.add_theme_font_size_override("font_size", 16)
+	cancel_btn.add_theme_font_size_override("font_size", 15)
 	cancel_btn.add_theme_color_override("font_color", Color.WHITE)
 	cancel_btn.focus_mode = Control.FOCUS_NONE
 	var csb = StyleBoxFlat.new()
 	csb.bg_color = Color(0.90, 0.18, 0.18, 0.98)
-	csb.set_corner_radius_all(16)
+	csb.set_corner_radius_all(15)
 	csb.set_border_width_all(2)
 	csb.border_color = Color.WHITE
 	cancel_btn.add_theme_stylebox_override("normal", csb)
@@ -469,7 +619,7 @@ func _make_circle_cmd_button(x: float, y: float, d: float, icon_name: String) ->
 func _refresh_cmd_styles() -> void:
 	var current: String = battlefield.get_army_command(local_team)
 	for cm in cmd_buttons.keys():
-		var sb = StyleBoxFlat.new(); sb.set_corner_radius_all(33)
+		var sb = StyleBoxFlat.new(); sb.set_corner_radius_all(31)
 		if cm == current:
 			sb.bg_color = Color(0.98, 0.84, 0.16, 1.0); sb.set_border_width_all(3); sb.border_color = Color.WHITE
 		else:
@@ -483,7 +633,12 @@ func update_resources(gold: int, pop: int, max_pop: int, castle_archers: int = 0
 	if pop_label: pop_label.text = "%d/%d" % [pop, max_pop]
 	if archer_label: archer_label.text = str(castle_archers)
 	for ut in unit_buttons.keys():
-		unit_buttons[ut].modulate = Color(1, 1, 1, 1) if (gold >= UNIT_COSTS[ut] and pop < max_pop) else Color(0.65, 0.68, 0.72, 0.55)
+		if ut == "trapper" and battlefield.has_method("can_queue_trapper") and not battlefield.can_queue_trapper(local_team):
+			unit_buttons[ut].disabled = true
+			unit_buttons[ut].modulate = Color(0.50, 0.52, 0.56, 0.45)
+		else:
+			unit_buttons[ut].disabled = false
+			unit_buttons[ut].modulate = Color(1, 1, 1, 1) if (gold >= UNIT_COSTS[ut] and pop < max_pop) else Color(0.65, 0.68, 0.72, 0.55)
 
 func update_training_queue(counts: Dictionary, active_type: String, progress: float) -> void:
 	for ut in queue_overlays.keys():
