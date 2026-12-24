@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ci2555gfhhcpt"
-path="res://.godot/imported/statue_blue.png-2ab6c79ab00d4212d989ce6411ad478f.ctex"
+uid="uid://c3py45blmdhbn"
+path="res://.godot/imported/fence_left.png-869ffdf8df9673e950e757b82a78c049.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/env/statue_blue.png"
-dest_files=["res://.godot/imported/statue_blue.png-2ab6c79ab00d4212d989ce6411ad478f.ctex"]
+source_file="res://assets/fence_left.png"
+dest_files=["res://.godot/imported/fence_left.png-869ffdf8df9673e950e757b82a78c049.ctex"]
 
 [params]
 

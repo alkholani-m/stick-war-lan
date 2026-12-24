@@ -9,18 +9,204 @@ var active_tab: String = "upgrades"
 var panel_content: Control = null
 var anim_t: float = 0.0
 
-static var _statue_tex: Texture2D = null
+var selected_part: String = "castle"
+var info_panel: Panel = null
+var info_title: Label = null
+var info_lvl_lbl: Label = null
+var info_pips: Array = []
+var btn_upgrade: Button = null
+var btn_refund: Button = null
+var _part_buttons: Dictionary = {}
+var _flash_part: String = ""
+var _flash_timer: float = 0.0
 
-const UPGRADE_DEFS: Array = [
-	{"key": "weapon", "title": "WEAPONS", "col": Color(0.95, 0.38, 0.32)},
-	{"key": "armor",  "title": "ARMOR",   "col": Color(0.24, 0.72, 1.0)},
-	{"key": "miner",  "title": "MINERS",  "col": Color(0.96, 0.80, 0.24)},
-	{"key": "castle", "title": "FORT",    "col": Color(0.24, 0.88, 0.64)},
+const STATUE_TEX_PATHS: Array = [
+	"res://assets/statue_sword.png",
+	"res://assets/statue_spear.png",
+	"res://assets/statue_archer.png",
+	"res://assets/statue_giant.png",
+]
+var _statue_textures: Array = []
+
+# كائن خفيف لتمريره للـ Rigs الحقيقية
+class DummyUnit extends Node2D:
+	var team: int = 0
+	var facing_dir: float = 1.0
+	var unit_scale: float = 1.0
+	var z_height: float = 0.0
+	var knock_rot: float = 0.0
+	var hit_flash: float = 0.0
+	var is_dying: bool = false
+	var death_elapsed: float = 0.0
+	var swing_timer: float = 0.0
+	var _atk_elapsed: float = 0.0
+	var _atk_duration: float = 0.5
+	var _atk_anim_type: String = ""
+	var is_moving: bool = false
+	var walk_phase: float = 0.0
+	var run_blend: float = 0.0
+	var anim_time: float = 0.0
+	var shield_mode: String = "none"
+	var has_spear: bool = true
+	var mining_state: String = "idle"
+	var carried_gold: int = 0
+	var _mine_hit_phase: float = 0.0
+	var battlefield: Node2D = null
+
+class UnitShowcase extends Control:
+	var rig_type: String = "sword"
+	var dummy: DummyUnit = null
+	func _init(p_type: String, p_sc: float) -> void:
+		rig_type = p_type
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dummy = DummyUnit.new()
+		dummy.unit_scale = p_sc
+		dummy.facing_dir = 1.0
+		if rig_type == "spear":
+			dummy.shield_mode = "shield_wall"
+		add_child(dummy)
+	func _process(delta: float) -> void:
+		dummy.anim_time += delta
+		dummy.walk_phase = fmod(dummy.walk_phase + delta * 0.45, 1.0)
+		queue_redraw()
+	func _draw() -> void:
+		draw_set_transform(Vector2(size.x * 0.5, size.y - 10.0), 0.0, Vector2.ONE)
+		modulate = Color.WHITE
+		match rig_type:
+			"miner":    MinerRig.draw_unit(self, dummy)
+			"sword":    SwordRig.draw_unit(self, dummy)
+			"archer":   ArcherRig.draw_unit(self, dummy)
+			"spear":    SpearRig.draw_unit(self, dummy)
+			"magikill": MagikillRig.draw_unit(self, dummy)
+			"giant":    GiantRig.draw_unit(self, dummy)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+# زر مربع ترقية يمتلئ بسائل أخضر (ثلث 1/3 لكل مستوى)
+class LiquidUpgradeSlot extends Button:
+	var level: int = 0
+	var is_selected: bool = false
+	var wave_t: float = 0.0
+	func _init(p_level: int, p_sel: bool) -> void:
+		level = p_level
+		is_selected = p_sel
+		focus_mode = Control.FOCUS_NONE
+		flat = true
+	func _process(delta: float) -> void:
+		wave_t += delta
+		queue_redraw()
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		draw_rect(r, Color(0.10, 0.09, 0.07, 0.92), true)
+		if level > 0:
+			var frac: float = clampf(float(level) / 3.0, 0.0, 1.0)
+			var fill_h: float = (size.y - 6.0) * frac
+			var top_y: float = size.y - 3.0 - fill_h
+			var wave_off: float = sin(wave_t * 4.0) * 1.4 if frac < 1.0 else 0.0
+			var liq_pts := PackedVector2Array([
+				Vector2(3.0, size.y - 3.0),
+				Vector2(3.0, top_y + wave_off),
+				Vector2(size.x * 0.5, top_y - wave_off),
+				Vector2(size.x - 3.0, top_y + wave_off),
+				Vector2(size.x - 3.0, size.y - 3.0)
+			])
+			draw_colored_polygon(liq_pts, Color("#16a34a"))
+			draw_line(
+				Vector2(4.0, top_y + wave_off + 1.5),
+				Vector2(size.x - 4.0, top_y + wave_off + 1.5),
+				Color("#86efac"), 2.0, true
+			)
+		var border_col: Color = Color.WHITE if is_selected else Color("#d6a844")
+		draw_rect(r, border_col, false, 3.0 if is_selected else 2.0)
+		var font: Font = ThemeDB.fallback_font
+		if font:
+			var txt: String = "%d/3" % level
+			draw_string(font, Vector2(0, size.y * 0.5 + 5.0), txt, HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color.WHITE)
+
+class StatuePreview extends Control:
+	var idx: int = 0
+	var tex: Texture2D = null
+	func _init(p_idx: int, p_tex: Texture2D) -> void:
+		idx = p_idx
+		tex = p_tex
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		if tex != null:
+			var w: float = size.x * 0.86
+			var h: float = size.y * 0.94
+			draw_texture_rect(tex, Rect2((size.x - w) * 0.5, size.y - h, w, h), false)
+		else:
+			StatueRig.draw_statue(self, idx, Vector2(size.x * 0.5, size.y - 8.0), 0.48, 1.0)
+
+const STATUE_NAMES: Array = [
+	"SWORDWRATH STATUE", "SPEARTON STATUE", "ARCHIDON STATUE", "GIANT STATUE"
 ]
 
+const CAMP_SLOTS: Array = [
+	{
+		"rig": "miner", "sc": 0.96, "x_frac": 0.21,
+		"parts": [
+			{"key": "miner_bag",     "label": "حقيبة العامل", "dx": -84.0, "dy": -52.0},
+			{"key": "miner_pickaxe", "label": "فأس العامل",   "dx":  58.0, "dy": -78.0},
+		]
+	},
+	{
+		"rig": "sword", "sc": 1.00, "x_frac": 0.34,
+		"parts": [
+			{"key": "sword_blade", "label": "سيف السياف",   "dx":  58.0, "dy": -56.0},
+			{"key": "sword_helm",  "label": "عصابة السياف", "dx": -56.0, "dy": -108.0},
+		]
+	},
+	{
+		"rig": "archer", "sc": 0.98, "x_frac": 0.47,
+		"parts": [
+			{"key": "archer_bow",    "label": "قوس الرامي",   "dx":  60.0, "dy": -62.0},
+			{"key": "archer_quiver", "label": "جعبة السهام",  "dx": -62.0, "dy": -82.0},
+		]
+	},
+	{
+		"rig": "spear", "sc": 1.00, "x_frac": 0.61,
+		"parts": [
+			{"key": "spear_shield", "label": "درع الرماح",  "dx":  64.0, "dy": -46.0},
+			{"key": "spear_spear",  "label": "رمح الرماح",  "dx": -68.0, "dy": -52.0},
+			{"key": "spear_helm",   "label": "خوذة الرماح", "dx": -18.0, "dy": -128.0},
+		]
+	},
+	{
+		"rig": "magikill", "sc": 0.96, "x_frac": 0.74,
+		"parts": [
+			{"key": "magikill_staff", "label": "عصا الساحر",  "dx":  56.0, "dy": -66.0},
+			{"key": "magikill_hat",   "label": "قبعة الساحر", "dx": -54.0, "dy": -118.0},
+		]
+	},
+	{
+		"rig": "giant", "sc": 1.38, "x_frac": 0.88,
+		"parts": [
+			{"key": "giant_club", "label": "هراوة العملاق", "dx":  68.0, "dy": -96.0},
+			{"key": "giant_helm", "label": "خوذة العملاق",  "dx": -60.0, "dy": -146.0},
+		]
+	},
+]
+
+func _get_part_label(part_key: String) -> String:
+	if part_key == "castle":
+		return "حجم وقوة التمثال"
+	for s in CAMP_SLOTS:
+		for p in s["parts"]:
+			if p["key"] == part_key:
+				return p["label"]
+	return part_key
+
+func _get_castle_lvl() -> int:
+	return clampi(int(Net.get_team_upgrades(0).get("castle", 0)), 0, Net.MAX_UPGRADE_LVL)
+
 func _ready() -> void:
-	if _statue_tex == null and ResourceLoader.exists("res://assets/env/statue_blue.png"):
-		_statue_tex = load("res://assets/env/statue_blue.png")
+	_statue_textures.clear()
+	for spath in STATUE_TEX_PATHS:
+		if ResourceLoader.exists(spath):
+			_statue_textures.append(load(spath))
+		else:
+			_statue_textures.append(null)
+
 	ui_layer = CanvasLayer.new()
 	add_child(ui_layer)
 
@@ -30,14 +216,14 @@ func _ready() -> void:
 	root_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_layer.add_child(root_ctrl)
 
-	var back_btn = _make_wood_btn(24, 18, 118, 46, "<  BACK", 17)
+	var back_btn = _make_wood_btn(24, 18, 126, 46, "<  BACK", 17)
 	back_btn.pressed.connect(func():
 		Sfx.play("drum")
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 	)
 	root_ctrl.add_child(back_btn)
 
-	tab_upg = _make_wood_btn(0, 18, 198, 48, "UPGRADES", 20, Color(0.86, 0.42, 0.10))
+	tab_upg = _make_wood_btn(0, 18, 180, 46, "UPGRADES", 19, Color(0.86, 0.42, 0.10))
 	tab_upg.pressed.connect(func():
 		active_tab = "upgrades"
 		Sfx.play("coin")
@@ -45,7 +231,7 @@ func _ready() -> void:
 	)
 	root_ctrl.add_child(tab_upg)
 
-	tab_st = _make_wood_btn(0, 18, 198, 48, "STATUES", 20, Color(0.88, 0.68, 0.12))
+	tab_st = _make_wood_btn(0, 18, 180, 46, "STATUES", 19, Color(0.88, 0.68, 0.12))
 	tab_st.pressed.connect(func():
 		active_tab = "statues"
 		Sfx.play("horn")
@@ -53,7 +239,7 @@ func _ready() -> void:
 	)
 	root_ctrl.add_child(tab_st)
 
-	points_label = _make_label(0, 18, 240, 46, "PTS: %d" % Net.upgrade_points, 24, Color(1.0, 0.90, 0.25))
+	points_label = _make_label(0, 18, 220, 46, "PTS: %d" % Net.upgrade_points, 24, Color(1.0, 0.90, 0.25))
 	points_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	root_ctrl.add_child(points_label)
 
@@ -61,31 +247,106 @@ func _ready() -> void:
 	panel_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root_ctrl.add_child(panel_content)
 
+	_build_info_panel()
+
 	get_viewport().size_changed.connect(_layout_ui)
 	_layout_ui()
 	_rebuild_panel()
+
+func _build_info_panel() -> void:
+	info_panel = Panel.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.28, 0.17, 0.08, 0.95)
+	sb.set_corner_radius_all(12)
+	sb.set_border_width_all(3)
+	sb.border_color = Color(0.86, 0.68, 0.26)
+	info_panel.add_theme_stylebox_override("panel", sb)
+	root_ctrl.add_child(info_panel)
+
+	info_title = _make_label(14, 10, 290, 28, "", 19, Color(1.0, 0.94, 0.72))
+	info_panel.add_child(info_title)
+
+	info_lvl_lbl = _make_label(14, 38, 180, 22, "LEVEL 0 / 3", 13, Color(0.90, 0.88, 0.80))
+	info_panel.add_child(info_lvl_lbl)
+
+	info_pips.clear()
+	for i in range(4):
+		var pip := ColorRect.new()
+		pip.offset_left = 14.0 + float(i) * 32.0
+		pip.offset_top = 66.0
+		pip.offset_right = pip.offset_left + 26.0
+		pip.offset_bottom = 80.0
+		info_panel.add_child(pip)
+		info_pips.append(pip)
+
+	btn_upgrade = _make_wood_btn(14, 92, 138, 38, "ترقية (+1)", 15, Color(0.16, 0.62, 0.28))
+	btn_upgrade.pressed.connect(func():
+		var ok: bool = false
+		if selected_part == "castle":
+			ok = Net.buy_upgrade("castle")
+		else:
+			ok = Net.buy_part_upgrade(selected_part)
+		if ok:
+			_flash_part = selected_part
+			_flash_timer = 0.65
+			Sfx.play("coin")
+			_rebuild_panel()
+	)
+	info_panel.add_child(btn_upgrade)
+
+	btn_refund = _make_wood_btn(164, 92, 138, 38, "حذف (-1)", 15, Color(0.76, 0.20, 0.16))
+	btn_refund.pressed.connect(func():
+		var ok: bool = false
+		if selected_part == "castle":
+			ok = Net.refund_upgrade("castle")
+		else:
+			ok = Net.refund_part_upgrade(selected_part)
+		if ok:
+			Sfx.play("drum")
+			_rebuild_panel()
+	)
+	info_panel.add_child(btn_refund)
+
+func _refresh_info_panel() -> void:
+	if not info_panel:
+		return
+	info_panel.visible = (active_tab == "upgrades")
+	if active_tab != "upgrades":
+		return
+	var lvl: int = _get_castle_lvl() if selected_part == "castle" else Net.get_part_level(selected_part)
+	info_title.text = _get_part_label(selected_part)
+	info_lvl_lbl.text = "المستوى: %d / %d" % [lvl, Net.MAX_UPGRADE_LVL]
+	for i in range(4):
+		info_pips[i].color = Color("#16a34a") if i <= lvl and i > 0 else (Color("#475569") if i == 0 else Color(0.10, 0.10, 0.12, 0.78))
+	btn_upgrade.disabled = (Net.upgrade_points <= 0 or lvl >= Net.MAX_UPGRADE_LVL)
+	btn_refund.disabled = (lvl <= 0)
 
 func _layout_ui() -> void:
 	var vp: Vector2 = get_viewport_rect().size
 	var w: float = vp.x
 	var h: float = vp.y
 	if tab_upg:
-		tab_upg.offset_left = w * 0.5 - 206.0
-		tab_upg.offset_right = tab_upg.offset_left + 198.0
+		tab_upg.offset_left = w * 0.5 - 190.0
+		tab_upg.offset_right = tab_upg.offset_left + 180.0
 	if tab_st:
-		tab_st.offset_left = w * 0.5 + 8.0
-		tab_st.offset_right = tab_st.offset_left + 198.0
+		tab_st.offset_left = w * 0.5 + 10.0
+		tab_st.offset_right = tab_st.offset_left + 180.0
 	if points_label:
-		points_label.offset_left = w - 268.0
-		points_label.offset_right = w - 28.0
+		points_label.offset_left = w - 246.0
+		points_label.offset_right = w - 24.0
+	if info_panel:
+		info_panel.offset_left = w - 340.0
+		info_panel.offset_top = 74.0
+		info_panel.offset_right = w - 22.0
+		info_panel.offset_bottom = 216.0
 	if panel_content:
-		panel_content.offset_left = 0
-		panel_content.offset_right = w
-		panel_content.offset_top = 0
-		panel_content.offset_bottom = h
+		panel_content.offset_left = 0; panel_content.offset_right = w
+		panel_content.offset_top = 0; panel_content.offset_bottom = h
 
 func _process(delta: float) -> void:
 	anim_t += delta
+	if _flash_timer > 0.0:
+		_flash_timer = maxf(0.0, _flash_timer - delta)
 	queue_redraw()
 
 func _rebuild_panel() -> void:
@@ -93,111 +354,92 @@ func _rebuild_panel() -> void:
 		points_label.text = "PTS: %d" % Net.upgrade_points
 	for ch in panel_content.get_children():
 		ch.queue_free()
+	_part_buttons.clear()
 
 	var vp: Vector2 = get_viewport_rect().size
 	var w: float = vp.x
 	var h: float = vp.y
 
 	if active_tab == "upgrades":
-		# فقط أزرار الترقية الشفافة/الصغيرة أسفل كل جندي أو تمثال — بدون أي مربعات أو إطار خشبي!
-		var slot_xs: Array = [w * 0.34, w * 0.49, w * 0.64, w * 0.79]
-		var base_y: float = h * 0.66
+		var ground_y: float = h * 0.78
 
-		for i in range(UPGRADE_DEFS.size()):
-			var d: Dictionary = UPGRADE_DEFS[i]
-			var key: String = d["key"]
-			var lvl: int = int(Net.local_upgrades[key])
-			var tint: Color = Net.get_tier_tint(lvl)
-			var cx: float = slot_xs[i]
+		# زر ترقية التمثال (3 ترقيات تكبّر الحجم فقط دون تغيير اللون)
+		var c_lvl: int = _get_castle_lvl()
+		var c_btn := LiquidUpgradeSlot.new(c_lvl, selected_part == "castle")
+		c_btn.offset_left = w * 0.095 - 18.0
+		c_btn.offset_top = ground_y + 12.0
+		c_btn.offset_right = c_btn.offset_left + 36.0
+		c_btn.offset_bottom = c_btn.offset_top + 36.0
+		c_btn.pressed.connect(func():
+			selected_part = "castle"
+			Sfx.play("coin")
+			_rebuild_panel()
+		)
+		panel_content.add_child(c_btn)
+		_part_buttons["castle"] = c_btn
 
-			var tl = _make_label(cx - 75.0, base_y, 150.0, 26.0, d["title"], 17, Color(1.0, 0.98, 0.92))
-			tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			panel_content.add_child(tl)
+		for slot in CAMP_SLOTS:
+			var cx: float = w * float(slot["x_frac"])
+			var sc_box := UnitShowcase.new(slot["rig"], float(slot["sc"]))
+			sc_box.offset_left = cx - 72.0
+			sc_box.offset_top = ground_y - 178.0
+			sc_box.offset_right = cx + 72.0
+			sc_box.offset_bottom = ground_y + 2.0
+			panel_content.add_child(sc_box)
 
-			# المربعات/الشرطات الصغيرة التي تمتلئ عند الترقية (3 مستويات)
-			for p in range(3):
-				var pip = ColorRect.new()
-				pip.offset_left = cx - 42.0 + float(p) * 30.0
-				pip.offset_top = base_y + 28.0
-				pip.offset_right = pip.offset_left + 24.0
-				pip.offset_bottom = pip.offset_top + 14.0
-				pip.color = tint if p < lvl else Color(0.10, 0.14, 0.10, 0.75)
-				panel_content.add_child(pip)
-
-			var can_up: bool = Net.upgrade_points > 0 and lvl < Net.MAX_UPGRADE_LVL
-			var btn_txt: String = "MAX" if lvl >= Net.MAX_UPGRADE_LVL else "+ UPGRADE"
-			var up_btn = _make_wood_btn(cx - 60.0, base_y + 50.0, 120.0, 38.0, btn_txt, 14, d["col"].darkened(0.18) if can_up else Color(0.18, 0.22, 0.18, 0.80))
-			up_btn.disabled = not can_up
-			var ukey: String = key
-			up_btn.pressed.connect(func():
-				if Net.buy_upgrade(ukey):
+			for p in slot["parts"]:
+				var pkey: String = p["key"]
+				var plvl: int = Net.get_part_level(pkey)
+				var is_sel: bool = (pkey == selected_part)
+				var btn := LiquidUpgradeSlot.new(plvl, is_sel)
+				btn.offset_left = cx + float(p["dx"]) - 18.0
+				btn.offset_top = ground_y + float(p["dy"]) - 18.0
+				btn.offset_right = btn.offset_left + 36.0
+				btn.offset_bottom = btn.offset_top + 36.0
+				btn.pressed.connect(func():
+					selected_part = pkey
 					Sfx.play("coin")
 					_rebuild_panel()
-			)
-			panel_content.add_child(up_btn)
+				)
+				panel_content.add_child(btn)
+				_part_buttons[pkey] = btn
 	else:
-		# شاشة التماثيل تبقى مرتبة ونظيفة في المنتصف على التلة
-		var total_w: float = 3.0 * 252.0 + 2.0 * 32.0
-		var start_x: float = (w - total_w) * 0.5
-		var card_y: float = h * 0.42
-		for i in range(Net.STATUES.size()):
-			var st: Dictionary = Net.STATUES[i]
+		var count: int = STATUE_NAMES.size()
+		var card_w: float = 216.0; var gap: float = 22.0
+		var total_w: float = float(count) * card_w + float(count - 1) * gap
+		var start_x: float = (w - total_w) * 0.5; var card_y: float = h * 0.34
+		for i in range(count):
 			var is_sel: bool = (Net.local_statue == i)
 			var card = Button.new()
-			card.offset_left = start_x + float(i) * 284.0
-			card.offset_top = card_y
-			card.offset_right = card.offset_left + 252.0
-			card.offset_bottom = card_y + 250.0
+			card.offset_left = start_x + float(i) * (card_w + gap); card.offset_top = card_y
+			card.offset_right = card.offset_left + card_w; card.offset_bottom = card_y + 278.0
 			card.focus_mode = Control.FOCUS_NONE
 			var sb = StyleBoxFlat.new()
-			sb.bg_color = Color(0.28, 0.18, 0.09, 0.90) if is_sel else Color(0.18, 0.12, 0.06, 0.82)
-			sb.set_corner_radius_all(14)
-			sb.set_border_width_all(4 if is_sel else 2)
-			sb.border_color = st["accent"] if is_sel else Color(0.56, 0.42, 0.24)
-			card.add_theme_stylebox_override("normal", sb)
-			card.add_theme_stylebox_override("hover", sb)
-			card.add_theme_stylebox_override("pressed", sb)
+			sb.bg_color = Color(0.24, 0.15, 0.08, 0.94) if is_sel else Color(0.14, 0.09, 0.05, 0.86)
+			sb.set_corner_radius_all(14); sb.set_border_width_all(4 if is_sel else 2)
+			sb.border_color = Color(0.98, 0.82, 0.24) if is_sel else Color(0.56, 0.42, 0.24)
+			card.add_theme_stylebox_override("normal", sb); card.add_theme_stylebox_override("hover", sb); card.add_theme_stylebox_override("pressed", sb)
 			var idx: int = i
-			card.pressed.connect(func():
-				Net.local_statue = idx
-				Sfx.play("horn")
-				_rebuild_panel()
-			)
+			card.pressed.connect(func(): Net.local_statue = idx; Sfx.play("horn"); _rebuild_panel())
 			panel_content.add_child(card)
-
-			if _statue_tex:
-				var tr = TextureRect.new()
-				tr.texture = _statue_tex
-				tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				tr.offset_left = 76; tr.offset_top = 10; tr.offset_right = 176; tr.offset_bottom = 142
-				if i == 1: tr.self_modulate = Color(1.0, 0.84, 0.32)
-				elif i == 2: tr.self_modulate = Color(0.46, 0.96, 0.78)
-				card.add_child(tr)
-
-			var nl = _make_label(0, 148, 252, 28, st["code"], 22, st["accent"])
-			nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			card.add_child(nl)
-			var sl = _make_label(0, 178, 252, 22, "HP %d  |  G %d" % [st["hp"], st["gold"]], 14, Color(0.95, 0.92, 0.86))
-			sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			card.add_child(sl)
-			var eq = _make_label(0, 206, 252, 24, "✓ EQUIPPED" if is_sel else "SELECT", 15, Color(0.32, 0.96, 0.45) if is_sel else Color(0.84, 0.78, 0.66))
-			eq.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			card.add_child(eq)
+			var tex: Texture2D = _statue_textures[i] if i < _statue_textures.size() else null
+			var prev = StatuePreview.new(i, tex)
+			prev.offset_left = 10; prev.offset_top = 12; prev.offset_right = card_w - 10; prev.offset_bottom = 182
+			card.add_child(prev)
+			var nl = _make_label(6, 186, card_w - 12, 28, STATUE_NAMES[i], 15, Color(1.0, 0.90, 0.32) if is_sel else Color(0.95, 0.90, 0.80))
+			nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; card.add_child(nl)
+			var eq = _make_label(0, 222, card_w, 28, "✓ EQUIPPED" if is_sel else "SELECT", 15, Color(0.32, 0.96, 0.45) if is_sel else Color(0.84, 0.78, 0.66))
+			eq.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; card.add_child(eq)
+	_refresh_info_panel()
 
 func _make_wood_btn(x: float, y: float, w: float, h: float, txt: String, fsize: int, bg: Color = Color(0.46, 0.28, 0.12)) -> Button:
 	var btn = Button.new()
 	btn.offset_left = x; btn.offset_top = y; btn.offset_right = x + w; btn.offset_bottom = y + h
 	btn.text = txt; btn.focus_mode = Control.FOCUS_NONE
-	btn.add_theme_font_size_override("font_size", fsize)
-	btn.add_theme_color_override("font_color", Color.WHITE)
+	btn.add_theme_font_size_override("font_size", fsize); btn.add_theme_color_override("font_color", Color.WHITE)
 	var sb = StyleBoxFlat.new()
-	sb.bg_color = bg; sb.set_corner_radius_all(10)
-	sb.set_border_width_all(3); sb.border_color = Color(0.82, 0.64, 0.28)
-	btn.add_theme_stylebox_override("normal", sb)
-	btn.add_theme_stylebox_override("hover", sb)
-	btn.add_theme_stylebox_override("pressed", sb)
+	sb.bg_color = bg; sb.set_corner_radius_all(10); sb.set_border_width_all(3); sb.border_color = Color(0.82, 0.64, 0.28)
+	btn.add_theme_stylebox_override("normal", sb); btn.add_theme_stylebox_override("hover", sb); btn.add_theme_stylebox_override("pressed", sb)
 	return btn
 
 func _make_label(x: float, y: float, w: float, h: float, txt: String, fsize: int, col: Color) -> Label:
@@ -205,87 +447,92 @@ func _make_label(x: float, y: float, w: float, h: float, txt: String, fsize: int
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lbl.offset_left = x; lbl.offset_top = y; lbl.offset_right = x + w; lbl.offset_bottom = y + h
 	lbl.text = txt; lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_size_override("font_size", fsize)
-	lbl.add_theme_color_override("font_color", col)
+	lbl.add_theme_font_size_override("font_size", fsize); lbl.add_theme_color_override("font_color", col)
 	return lbl
 
 func _draw() -> void:
 	var vp: Vector2 = get_viewport_rect().size
-	var w: float = vp.x
-	var h: float = vp.y
+	var w: float = vp.x; var h: float = vp.y
 
-	# 1. سماء كاملة بعرض الشاشة
-	var sky_pts := PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h * 0.62), Vector2(0, h * 0.62)])
-	var sky_cols := PackedColorArray([
-		Color(0.18, 0.48, 0.88), Color(0.18, 0.48, 0.88),
-		Color(0.66, 0.86, 0.99), Color(0.66, 0.86, 0.99)
-	])
+	var sky_pts := PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h * 0.65), Vector2(0, h * 0.65)])
+	var sky_cols := PackedColorArray([Color(0.20, 0.48, 0.84), Color(0.20, 0.48, 0.84), Color(0.68, 0.86, 0.99), Color(0.68, 0.86, 0.99)])
 	draw_polygon(sky_pts, sky_cols)
 
-	# 2. تلة عشب خضراء واسعة بدون أي إطار خشبي يغطيها!
-	var g_pts := PackedVector2Array([
-		Vector2(0, h * 0.56), Vector2(w * 0.5, h * 0.48), Vector2(w, h * 0.56),
-		Vector2(w, h), Vector2(0, h)
-	])
-	var g_cols := PackedColorArray([
-		Color(0.24, 0.64, 0.25), Color(0.26, 0.68, 0.26), Color(0.24, 0.64, 0.25),
-		Color(0.10, 0.36, 0.14), Color(0.10, 0.36, 0.14)
-	])
-	draw_polygon(g_pts, g_cols)
+	var horizon_y: float = h * 0.56
+	for tx_frac in [0.06, 0.14, 0.22, 0.78, 0.86, 0.94]:
+		_draw_small_tent(w * tx_frac, horizon_y)
+
+	var hill_pts := PackedVector2Array([Vector2(0, h)])
+	var hill_cols := PackedColorArray([Color(0.08, 0.52, 0.10)])
+	for i in range(25):
+		var t: float = float(i) / 24.0
+		hill_pts.append(Vector2(t * w, h * 0.58 - sin(t * PI) * (h * 0.12)))
+		hill_cols.append(Color(0.18, 0.76, 0.20))
+	hill_pts.append(Vector2(w, h)); hill_cols.append(Color(0.08, 0.52, 0.10))
+	draw_polygon(hill_pts, hill_cols)
 
 	if active_tab != "upgrades":
 		return
 
-	# 3. التمثال المختار على اليسار
-	var ground_y: float = h * 0.62
-	if _statue_tex:
-		var tint: Color = Color.WHITE
-		if Net.local_statue == 1: tint = Color(1.0, 0.84, 0.32)
-		elif Net.local_statue == 2: tint = Color(0.46, 0.96, 0.78)
-		draw_texture_rect(_statue_tex, Rect2(w * 0.08, ground_y - 210.0, 124, 214), false, tint)
+	_draw_main_tent(w * 0.50, h * 0.52)
 
-	# 4. الجنود في وضع تدريب متحرك على التلة فوق أزرارهم مباشرة
-	var out_col: Color = Color(0.05, 0.05, 0.07)
-	var fill: Color = Color(0.11, 0.12, 0.16)
-	var slot_xs: Array = [w * 0.34, w * 0.49, w * 0.64, w * 0.79]
-	var swing: float = sin(anim_t * 6.0)
-	var bob: float = absf(sin(anim_t * 3.5)) * 4.0
+	var ground_y: float = h * 0.78
+	var st_idx: int = clampi(Net.local_statue, 0, 3)
+	var st_tex: Texture2D = _statue_textures[st_idx] if st_idx < _statue_textures.size() else null
 
-	# جندي السيف + درع يتدرب على التلويح بالسيف (WEAPONS)
-	var ux0: float = slot_xs[0]
-	var uy0: float = ground_y - bob
-	_draw_training_stick(ux0, uy0, 1.15, out_col, fill)
-	draw_arc(Vector2(ux0, uy0 - 66), 9.0, PI, TAU, 12, Color(0.20, 0.62, 1.0), 3.6, true)
-	draw_line(Vector2(ux0 + 10, uy0 - 44), Vector2(ux0 + 38, uy0 - 52 + swing * 22.0), Color(0.86, 0.90, 0.94), 4.8, true)
+	# يكبر حجم التمثال +12% مع كل مستوى (0: 1.00x, 1: 1.12x, 2: 1.24x, 3: 1.36x) دون تغيير لونه
+	var size_mult: float = 1.0 + float(_get_castle_lvl()) * 0.12
+	if st_tex != null:
+		var sw: float = 148.0 * size_mult
+		var sh: float = 198.0 * size_mult
+		draw_texture_rect(st_tex, Rect2(w * 0.095 - sw * 0.5, ground_y - sh + 4.0, sw, sh), false)
+	else:
+		StatueRig.draw_statue(self, st_idx, Vector2(w * 0.095, ground_y - 16.0), 0.72 * size_mult, 1.0)
 
-	# جندي الرمح والدرع يتدرب على صد الضربات (ARMOR)
-	var ux1: float = slot_xs[1]
-	var uy1: float = ground_y - bob * 0.7
-	_draw_training_stick(ux1, uy1, 1.25, out_col, fill)
-	draw_colored_polygon(PackedVector2Array([Vector2(ux1 - 10, uy1 - 76), Vector2(ux1, uy1 - 92), Vector2(ux1 + 10, uy1 - 76)]), Color(0.20, 0.62, 1.0))
-	draw_line(Vector2(ux1 + 14, uy1 - 16), Vector2(ux1 + 14 + swing * 6.0, uy1 - 88), Color(0.56, 0.34, 0.14), 4.0, true)
-	draw_rect(Rect2(ux1 - 24, uy1 - 62 + swing * 4.0, 12, 34), Color(0.24, 0.72, 1.0))
+	for slot in CAMP_SLOTS:
+		var cx: float = w * float(slot["x_frac"])
+		_draw_sculpted_rock(cx, ground_y)
 
-	# عامل المنجم يتدرب بالفأس (MINERS)
-	var ux2: float = slot_xs[2]
-	var uy2: float = ground_y - bob * 0.9
-	_draw_training_stick(ux2, uy2, 1.10, out_col, fill)
-	draw_arc(Vector2(ux2, uy2 - 66), 9.0, PI, TAU, 12, Color(0.95, 0.78, 0.16), 4.5, true)
-	draw_line(Vector2(ux2 + 8, uy2 - 42), Vector2(ux2 + 34, uy2 - 58 + swing * 20.0), Color(0.56, 0.34, 0.14), 4.2, true)
+func _draw_small_tent(cx: float, base_y: float) -> void:
+	var outline := Color(0.10, 0.12, 0.14)
+	var tent := PackedVector2Array([Vector2(cx - 34, base_y), Vector2(cx, base_y - 64), Vector2(cx + 34, base_y)])
+	draw_colored_polygon(tent, Color(0.30, 0.36, 0.38))
+	draw_colored_polygon(PackedVector2Array([Vector2(cx - 10, base_y), Vector2(cx, base_y - 44), Vector2(cx + 10, base_y)]), Color(0.95, 0.80, 0.22))
+	draw_polyline(PackedVector2Array([tent[0], tent[1], tent[2]]), outline, 2.0, true)
 
-	# برج قلعة مصغر + عملاق/رامي لحماية الحصن (FORT)
-	var ux3: float = slot_xs[3]
-	var uy3: float = ground_y
-	draw_rect(Rect2(ux3 - 26, uy3 - 78, 52, 78), Color(0.42, 0.44, 0.48))
-	draw_rect(Rect2(ux3 - 30, uy3 - 90, 14, 14), Color(0.42, 0.44, 0.48))
-	draw_rect(Rect2(ux3 - 7, uy3 - 90, 14, 14), Color(0.42, 0.44, 0.48))
-	draw_rect(Rect2(ux3 + 16, uy3 - 90, 14, 14), Color(0.42, 0.44, 0.48))
-	draw_rect(Rect2(ux3 - 10, uy3 - 34, 20, 34), Color(0.22, 0.15, 0.08))
+func _draw_main_tent(cx: float, base_y: float) -> void:
+	var outline := Color(0.12, 0.08, 0.06)
+	var body := PackedVector2Array([
+		Vector2(cx - 98, base_y + 20), Vector2(cx - 64, base_y - 54),
+		Vector2(cx, base_y - 118), Vector2(cx + 64, base_y - 54), Vector2(cx + 98, base_y + 20)
+	])
+	draw_colored_polygon(body, Color(0.32, 0.42, 0.44))
+	draw_polyline(PackedVector2Array([body[0], body[1], body[2], body[3], body[4], body[0]]), outline, 2.6, true)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(cx - 62, base_y - 52), Vector2(cx + 62, base_y - 52), Vector2(cx + 48, base_y - 34),
+		Vector2(cx + 24, base_y - 46), Vector2(cx, base_y - 30), Vector2(cx - 24, base_y - 46), Vector2(cx - 48, base_y - 34)
+	]), Color(0.84, 0.24, 0.14))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(cx - 26, base_y + 18), Vector2(cx - 22, base_y - 36),
+		Vector2(cx + 22, base_y - 36), Vector2(cx + 26, base_y + 18)
+	]), Color(0.96, 0.72, 0.24))
+	var wave: float = sin(anim_t * 4.5) * 4.0
+	draw_line(Vector2(cx, base_y - 118), Vector2(cx, base_y - 148), outline, 3.0, true)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(cx, base_y - 148), Vector2(cx - 28, base_y - 140 + wave), Vector2(cx, base_y - 130)
+	]), Color(0.88, 0.26, 0.14))
 
-func _draw_training_stick(ux: float, uy: float, sc: float, out_col: Color, fill: Color) -> void:
-	draw_line(Vector2(ux, uy - 24 * sc), Vector2(ux - 8 * sc, uy), out_col, 7.0 * sc, true)
-	draw_line(Vector2(ux, uy - 24 * sc), Vector2(ux + 8 * sc, uy), out_col, 7.0 * sc, true)
-	draw_line(Vector2(ux, uy - 24 * sc), Vector2(ux, uy - 48 * sc), out_col, 9.6 * sc, true)
-	draw_line(Vector2(ux, uy - 24 * sc), Vector2(ux, uy - 48 * sc), fill, 6.4 * sc, true)
-	draw_circle(Vector2(ux, uy - 58 * sc), 9.0 * sc, out_col)
-	draw_circle(Vector2(ux, uy - 58 * sc), 7.6 * sc, fill)
+func _draw_sculpted_rock(cx: float, cy: float) -> void:
+	var outline := Color(0.24, 0.26, 0.28)
+	var rock := PackedVector2Array([
+		Vector2(cx - 44, cy + 14), Vector2(cx - 38, cy - 6),
+		Vector2(cx - 12, cy - 12), Vector2(cx + 18, cy - 10),
+		Vector2(cx + 42, cy - 2),  Vector2(cx + 46, cy + 14)
+	])
+	draw_colored_polygon(rock, Color(0.56, 0.58, 0.60))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(cx - 38, cy - 6), Vector2(cx - 12, cy - 12),
+		Vector2(cx + 18, cy - 10), Vector2(cx + 42, cy - 2),
+		Vector2(cx + 10, cy + 2), Vector2(cx - 22, cy + 2)
+	]), Color(0.72, 0.74, 0.76))
+	draw_polyline(PackedVector2Array([rock[0], rock[1], rock[2], rock[3], rock[4], rock[5], rock[0]]), outline, 2.0, true)

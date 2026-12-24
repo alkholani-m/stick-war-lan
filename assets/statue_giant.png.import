@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c2qa1ayiurjam"
-path="res://.godot/imported/statue_base.png-b4f05878f4388339037a035882ffd92a.ctex"
+uid="uid://b8kfoo8vhake"
+path="res://.godot/imported/statue_giant.png-0168e6adb82d565a102fb324c386aa4a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/statue/statue_base.png"
-dest_files=["res://.godot/imported/statue_base.png-b4f05878f4388339037a035882ffd92a.ctex"]
+source_file="res://assets/statue_giant.png"
+dest_files=["res://.godot/imported/statue_giant.png-0168e6adb82d565a102fb324c386aa4a.ctex"]
 
 [params]
 

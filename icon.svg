@@ -1,1 +1,80 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="124" height="124" x="2" y="2" fill="#363d52" stroke="#212532" stroke-width="4" rx="14"/><g fill="#fff" transform="translate(12.322 12.322)scale(.101)"><path d="M105 673v33q407 354 814 0v-33z"/><path fill="#478cbf" d="m105 673 152 14q12 1 15 14l4 67 132 10 8-61q2-11 15-15h162q13 4 15 15l8 61 132-10 4-67q3-13 15-14l152-14V427q30-39 56-81-35-59-83-108-43 20-82 47-40-37-88-64 7-51 8-102-59-28-123-42-26 43-46 89-49-7-98 0-20-46-46-89-64 14-123 42 1 51 8 102-48 27-88 64-39-27-82-47-48 49-83 108 26 42 56 81zm0 33v39c0 276 813 276 814 0v-39l-134 12-5 69q-2 10-14 13l-162 11q-12 0-16-11l-10-65H446l-10 65q-4 11-16 11l-162-11q-12-3-14-13l-5-69z"/><path d="M483 600c0 34 58 34 58 0v-86c0-34-58-34-58 0z"/><circle cx="725" cy="526" r="90"/><circle cx="299" cy="526" r="90"/></g><g fill="#414042" transform="translate(12.322 12.322)scale(.101)"><circle cx="307" cy="532" r="60"/><circle cx="717" cy="532" r="60"/></g></svg>
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e2246"/>
+      <stop offset="52%" stop-color="#8b2d1b"/>
+      <stop offset="100%" stop-color="#d96b1f"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe780"/>
+      <stop offset="50%" stop-color="#e8ad22"/>
+      <stop offset="100%" stop-color="#9e660b"/>
+    </linearGradient>
+    <linearGradient id="crest" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff3b3b"/>
+      <stop offset="100%" stop-color="#991111"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="50%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="46%" r="44%">
+      <stop offset="0%" stop-color="#fff07a" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="round">
+      <rect x="16" y="16" width="480" height="480" rx="96"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#round)">
+    <!-- خلفية الغروب -->
+    <rect x="0" y="0" width="512" height="512" fill="url(#bg)"/>
+    <!-- الشمس وتوهجها -->
+    <circle cx="256" cy="236" r="176" fill="url(#sunGlow)"/>
+    <circle cx="256" cy="236" r="98" fill="#ffe95a" opacity="0.92"/>
+    <!-- تلال صحراوية ناعمة -->
+    <path d="M0,388 Q128,342 256,374 T512,356 L512,512 L0,512 Z" fill="#5c1a0c"/>
+    <path d="M0,424 Q140,390 278,414 T512,402 L512,512 L0,512 Z" fill="#2b0f08"/>
+
+    <!-- سيف متقاطع خلف الخوذة (يسار أعلى ← يمين أسفل) -->
+    <g transform="rotate(-42 256 264)">
+      <path d="M244,72 L256,42 L268,72 L268,318 L244,318 Z" fill="url(#blade)" stroke="#0d0f14" stroke-width="7" stroke-linejoin="round"/>
+      <rect x="218" y="314" width="76" height="22" rx="6" fill="url(#gold)" stroke="#0d0f14" stroke-width="6"/>
+      <rect x="244" y="336" width="24" height="54" rx="5" fill="#4a2e16" stroke="#0d0f14" stroke-width="6"/>
+      <circle cx="256" cy="398" r="15" fill="url(#gold)" stroke="#0d0f14" stroke-width="6"/>
+    </g>
+
+    <!-- رمح متقاطع خلف الخوذة (يمين أعلى ← يسار أسفل) -->
+    <g transform="rotate(42 256 264)">
+      <rect x="248" y="96" width="16" height="316" rx="5" fill="url(#gold)" stroke="#0d0f14" stroke-width="6"/>
+      <path d="M256,36 L282,110 L264,104 L256,124 L248,104 L230,110 Z" fill="url(#gold)" stroke="#0d0f14" stroke-width="6" stroke-linejoin="round"/>
+    </g>
+
+    <!-- عرف الخوذة الأحمر -->
+    <path d="M256,82 C192,82 146,126 142,196 L184,196 C192,158 220,136 256,136 C292,136 320,158 328,196 L370,196 C366,126 320,82 256,82 Z"
+          fill="url(#crest)" stroke="#0d0f14" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M256,100 C206,100 170,134 164,184" fill="none" stroke="#ff7a7a" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+
+    <!-- قبة الخوذة الإسبارطية الذهبية -->
+    <path d="M168,266 C168,186 206,144 256,144 C306,144 344,186 344,266 L336,348 C318,366 294,376 274,380 L270,294 L256,282 L242,294 L238,380 C218,376 194,366 176,348 Z"
+          fill="url(#gold)" stroke="#0d0f14" stroke-width="10" stroke-linejoin="round"/>
+
+    <!-- ظل الوجه الداخلي -->
+    <path d="M196,248 L244,266 L240,362 L202,340 Z" fill="#111319"/>
+    <path d="M316,248 L268,266 L272,362 L310,340 Z" fill="#111319"/>
+
+    <!-- فتحات العيون البيضاء الحادة -->
+    <path d="M202,258 L240,274 L234,288 L200,276 Z" fill="#f8fafc"/>
+    <path d="M310,258 L272,274 L278,288 L312,276 Z" fill="#f8fafc"/>
+
+    <!-- لمعة علوية للخوذة -->
+    <path d="M206,184 C222,162 240,156 262,158" fill="none" stroke="#fff6b3" stroke-width="7" stroke-linecap="round" opacity="0.85"/>
+  </g>
+
+  <!-- الإطار الذهبي الخارجي -->
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="none" stroke="#0d0f14" stroke-width="16"/>
+  <rect x="22" y="22" width="468" height="468" rx="90" fill="none" stroke="url(#gold)" stroke-width="8"/>
+</svg>

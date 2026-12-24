@@ -19,6 +19,15 @@ var upgrade_points: int = 2
 var local_upgrades: Dictionary = {"weapon": 0, "armor": 0, "miner": 0, "castle": 0}
 var remote_upgrades: Dictionary = {"weapon": 0, "armor": 0, "miner": 0, "castle": 0}
 
+var part_upgrades: Dictionary = {
+	"miner_bag": 0, "miner_pickaxe": 0,
+	"sword_blade": 0, "sword_helm": 0,
+	"archer_bow": 0, "archer_quiver": 0,
+	"spear_shield": 0, "spear_spear": 0, "spear_helm": 0,
+	"magikill_staff": 0, "magikill_hat": 0,
+	"giant_club": 0, "giant_helm": 0,
+}
+
 var mode: String = "solo"
 var local_team: int = 0
 var local_statue: int = 0
@@ -52,15 +61,65 @@ func load_upgrades() -> void:
 		if typeof(u) == TYPE_DICTIONARY:
 			for k in ["weapon", "armor", "miner", "castle"]:
 				local_upgrades[k] = clampi(int(u.get(k, 0)), 0, MAX_UPGRADE_LVL)
+		var p = parsed.get("parts", {})
+		if typeof(p) == TYPE_DICTIONARY:
+			for pk in part_upgrades.keys():
+				part_upgrades[pk] = clampi(int(p.get(pk, 0)), 0, MAX_UPGRADE_LVL)
+		_sync_legacy_upgrades_from_parts()
 
 func save_upgrades() -> void:
 	var f = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if not f: return
-	f.store_string(JSON.stringify({"points": upgrade_points, "upgrades": local_upgrades})); f.close()
+	f.store_string(JSON.stringify({
+		"points": upgrade_points,
+		"upgrades": local_upgrades,
+		"parts": part_upgrades
+	}))
+	f.close()
 
 func buy_upgrade(key: String) -> bool:
-	if not local_upgrades.has(key) or upgrade_points <= 0 or local_upgrades[key] >= MAX_UPGRADE_LVL: return false
-	local_upgrades[key] += 1; upgrade_points -= 1; save_upgrades(); return true
+	if not local_upgrades.has(key) or upgrade_points <= 0 or int(local_upgrades[key]) >= MAX_UPGRADE_LVL: return false
+	local_upgrades[key] = int(local_upgrades[key]) + 1
+	upgrade_points -= 1
+	save_upgrades()
+	return true
+
+func refund_upgrade(key: String) -> bool:
+	if not local_upgrades.has(key) or int(local_upgrades[key]) <= 0: return false
+	local_upgrades[key] = int(local_upgrades[key]) - 1
+	upgrade_points += 1
+	save_upgrades()
+	return true
+
+func buy_part_upgrade(part_key: String) -> bool:
+	if not part_upgrades.has(part_key):
+		return false
+	if upgrade_points <= 0 or int(part_upgrades[part_key]) >= MAX_UPGRADE_LVL:
+		return false
+	part_upgrades[part_key] = int(part_upgrades[part_key]) + 1
+	upgrade_points -= 1
+	_sync_legacy_upgrades_from_parts()
+	save_upgrades()
+	return true
+
+func refund_part_upgrade(part_key: String) -> bool:
+	if not part_upgrades.has(part_key):
+		return false
+	if int(part_upgrades[part_key]) <= 0:
+		return false
+	part_upgrades[part_key] = int(part_upgrades[part_key]) - 1
+	upgrade_points += 1
+	_sync_legacy_upgrades_from_parts()
+	save_upgrades()
+	return true
+
+func get_part_level(part_key: String) -> int:
+	return int(part_upgrades.get(part_key, 0))
+
+func _sync_legacy_upgrades_from_parts() -> void:
+	local_upgrades["miner"] = int(round((get_part_level("miner_bag") + get_part_level("miner_pickaxe")) * 0.5))
+	local_upgrades["weapon"] = int(round((get_part_level("sword_blade") + get_part_level("archer_bow") + get_part_level("spear_spear") + get_part_level("magikill_staff") + get_part_level("giant_club")) / 5.0))
+	local_upgrades["armor"] = int(round((get_part_level("sword_helm") + get_part_level("spear_shield") + get_part_level("spear_helm") + get_part_level("magikill_hat") + get_part_level("giant_helm")) / 5.0))
 
 func award_match_points(amount: int = 2) -> void:
 	upgrade_points += amount; save_upgrades()
@@ -70,10 +129,10 @@ func get_team_upgrades(team: int) -> Dictionary:
 
 func get_tier_tint(level: int) -> Color:
 	match level:
-		1: return Color(0.92, 0.78, 0.56)
-		2: return Color(1.00, 0.86, 0.28)
-		3: return Color(0.45, 0.94, 1.00)
-		_: return Color(1.0, 1.0, 1.0)
+		1: return Color("#b87333") # برونزي / جلدي
+		2: return Color("#cbd5e1") # فضي / فولاذي
+		3: return Color("#eab308") # ذهبي ملكي / إمبراطوري
+		_: return Color("#1a1a1f") # أسود فحمي (المستوى 0)
 
 func _process(delta: float) -> void:
 	if _udp_broadcaster and mode == "host":
@@ -129,12 +188,10 @@ func _send_room_beacon() -> void:
 	var data: PackedByteArray = ("SWL|%s|%d|%d|%s" % [room_name, active_port, local_statue, my_ip]).to_utf8_buffer()
 	_udp_broadcaster.set_dest_address("255.255.255.255", DISCOVERY_PORT); _udp_broadcaster.put_packet(data)
 	_udp_broadcaster.set_dest_address("127.0.0.1", DISCOVERY_PORT); _udp_broadcaster.put_packet(data)
-	# Send directly to the current subnet broadcast (helps Android Hotspot)
 	var parts: PackedStringArray = my_ip.split(".")
 	if parts.size() == 4:
 		var subnet_bcast: String = "%s.%s.%s.255" % [parts[0], parts[1], parts[2]]
 		_udp_broadcaster.set_dest_address(subnet_bcast, DISCOVERY_PORT); _udp_broadcaster.put_packet(data)
-	# Common Android/iOS Hotspot broadcast ranges
 	for hb in ["192.168.43.255", "192.168.49.255", "172.20.10.255"]:
 		_udp_broadcaster.set_dest_address(hb, DISCOVERY_PORT); _udp_broadcaster.put_packet(data)
 
@@ -163,18 +220,14 @@ func _prune_old_rooms() -> void:
 		if now - _discovered_rooms[k]["last_seen"] > 3500: _discovered_rooms.erase(k); changed = true
 	if changed: rooms_updated.emit(_discovered_rooms.values())
 
-# Returns the real LAN / Hotspot IPv4 address (prioritizes Hotspot & Wi-Fi ranges over loopback/IPv6)
 func get_local_ip() -> String:
 	var all_ips: PackedStringArray = IP.get_local_addresses()
-	# 1. Prioritize common Hotspot host IPs
 	for addr in all_ips:
 		if addr == "192.168.43.1" or addr == "192.168.49.1" or addr == "172.20.10.1":
 			return addr
-	# 2. Then any Wi-Fi / LAN 192.168.x.x IPv4
 	for addr in all_ips:
 		if addr.begins_with("192.168.") and ":" not in addr:
 			return addr
-	# 3. Then 172.x.x.x or 10.x.x.x private IPv4
 	for addr in all_ips:
 		if (addr.begins_with("172.") or addr.begins_with("10.")) and ":" not in addr:
 			return addr

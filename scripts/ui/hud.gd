@@ -3,6 +3,7 @@ extends CanvasLayer
 var battlefield: Node2D = null
 var local_team: int = 0
 var root_ctrl: Control = null
+var wood_arc_bg: Control = null
 var res_bg: Control = null
 var gold_label: Label = null
 var pop_label: Label = null
@@ -18,7 +19,6 @@ var pause_resume_btn: Button = null
 var pause_exit_btn: Button = null
 var loading_overlay: ColorRect = null
 var loading_label: Label = null
-var minimap: Control = null
 var direct_pad: Control = null
 var joy_node: Control = null
 var btn_mine: Button = null
@@ -39,8 +39,69 @@ var cmd_buttons: Dictionary = {}
 
 const UNIT_COSTS: Dictionary = {
 	"miner": 150, "sword": 125, "archer": 300,
-	"spear": 500, "magikill": 1200, "giant": 1500, "trapper": 950
+	"spear": 500, "magikill": 1200, "giant": 1500
 }
+
+class WoodArcBackdrop extends Control:
+	var arc_radius: float = 196.0
+	var wood_base: Color = Color(0.55, 0.36, 0.14)
+	var wood_dark: Color = Color(0.36, 0.22, 0.08)
+	var wood_hi: Color = Color(0.78, 0.56, 0.24)
+	var rim_col: Color = Color(0.22, 0.13, 0.04)
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _ready() -> void:
+		resized.connect(queue_redraw)
+
+	func _draw() -> void:
+		var w: float = size.x
+		if w <= 10.0:
+			return
+
+		var strip_h: float = 10.0
+		draw_rect(Rect2(0.0, 0.0, w, strip_h), wood_base)
+		draw_line(Vector2(0.0, strip_h), Vector2(w, strip_h), rim_col, 2.5)
+		draw_line(Vector2(0.0, 2.0), Vector2(w, 2.0), wood_hi, 1.4)
+
+		var center := Vector2(w + 18.0, -18.0)
+		var pts := PackedVector2Array([center])
+		var segs: int = 24
+		for i in range(segs + 1):
+			var a: float = lerpf(PI * 0.5, PI, float(i) / float(segs))
+			pts.append(center + Vector2(cos(a) * arc_radius, sin(a) * arc_radius))
+		draw_colored_polygon(pts, wood_base)
+
+		draw_arc(center, arc_radius - 18.0, PI * 0.5, PI, segs, wood_dark, 3.0, true)
+		draw_arc(center, arc_radius - 52.0, PI * 0.5, PI, segs, Color(wood_dark, 0.45), 2.2, true)
+		draw_arc(center, arc_radius - 90.0, PI * 0.5, PI, segs, Color(wood_hi, 0.30), 2.0, true)
+		draw_arc(center, arc_radius - 128.0, PI * 0.5, PI, segs, Color(wood_dark, 0.38), 2.0, true)
+
+		draw_arc(center, arc_radius, PI * 0.5, PI, segs, rim_col, 5.0, true)
+		draw_arc(center, arc_radius - 5.5, PI * 0.5, PI, segs, wood_hi, 1.8, true)
+
+class WoodResourcePlaque extends Control:
+	var wood_base: Color = Color(0.54, 0.35, 0.13)
+	var wood_dark: Color = Color(0.34, 0.20, 0.07)
+	var wood_hi: Color = Color(0.76, 0.54, 0.22)
+	var rim_col: Color = Color(0.22, 0.13, 0.04)
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _ready() -> void:
+		resized.connect(queue_redraw)
+
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		draw_rect(r, wood_dark)
+		draw_rect(Rect2(2.0, 0.0, size.x - 4.0, size.y - 4.0), wood_base)
+		for i in range(4):
+			var gy: float = 10.0 + float(i) * 14.0
+			draw_line(Vector2(6.0, gy), Vector2(size.x - 6.0, gy + 1.5), Color(wood_dark, 0.32), 1.8, true)
+		draw_line(Vector2(4.0, 3.0), Vector2(size.x - 4.0, 3.0), wood_hi, 1.5, true)
+		draw_rect(r, rim_col, false, 3.2)
 
 class HudStatIcon extends Control:
 	var kind: String = ""
@@ -52,7 +113,7 @@ class HudStatIcon extends Control:
 		match kind:
 			"gold":
 				draw_circle(c, 9.5, Color(0.98, 0.80, 0.16))
-				draw_arc(c, 9.5, 0, TAU, 20, Color(0.45, 0.28, 0.04), 2.0)
+				draw_arc(c, 9.5, 0, TAU, 16, Color(0.45, 0.28, 0.04), 2.0)
 				draw_circle(c + Vector2(-2, -2), 3.0, Color(1.0, 0.96, 0.65, 0.85))
 			"pop":
 				draw_circle(c + Vector2(0, -4), 4.5, Color(0.92, 0.96, 1.0))
@@ -79,38 +140,40 @@ class VectorUnitIcon extends Control:
 		match icon_type:
 			"miner":
 				draw_line(c + Vector2(-10, 12) * s, c + Vector2(8, -10) * s, col, 4.2 * s, true)
-				draw_arc(c + Vector2(-1, 3) * s, 14.0 * s, -2.0, -0.45, 16, col, 5.2 * s, true)
+				draw_arc(c + Vector2(-1, 3) * s, 14.0 * s, -2.0, -0.45, 14, col, 5.2 * s, true)
 			"sword":
-				draw_line(c + Vector2(-11, 11) * s, c + Vector2(12, -12) * s, col, 5.0 * s, true)
+				draw_line(c + Vector2(-11, 11) * s, c + Vector2(12, -12) * s, col, 5.2 * s, true)
 				draw_line(c + Vector2(-9, 1) * s, c + Vector2(1, 11) * s, col, 4.2 * s, true)
 				draw_circle(c + Vector2(-12, 12) * s, 3.0 * s, col)
 			"archer":
-				draw_arc(c + Vector2(-5, 0) * s, 14.0 * s, -1.25, 1.25, 18, col, 3.8 * s, true)
+				draw_arc(c + Vector2(-5, 0) * s, 14.0 * s, -1.25, 1.25, 16, col, 3.8 * s, true)
 				draw_line(c + Vector2(-2, -13) * s, c + Vector2(-2, 13) * s, col, 1.8 * s, true)
 				draw_line(c + Vector2(-11, 0) * s, c + Vector2(13, 0) * s, col, 2.8 * s, true)
 				draw_colored_polygon(PackedVector2Array([c + Vector2(11, -4) * s, c + Vector2(16, 0) * s, c + Vector2(11, 4) * s]), col)
 			"spear":
-				draw_arc(c + Vector2(0, 2) * s, 10.5 * s, PI * 0.9, TAU * 0.55, 18, col, 8.5 * s, true)
-				draw_arc(c + Vector2(0, -3) * s, 13.5 * s, PI + 0.3, TAU - 0.3, 18, col, 5.5 * s, true)
-				draw_rect(Rect2(c.x - 1.8 * s, c.y + 0.5 * s, 3.6 * s, 9.5 * s), col)
+				draw_arc(c + Vector2(0, 1) * s, 12.0 * s, PI * 0.9, TAU * 0.1, 16, col, 6.0 * s, true)
+				draw_colored_polygon(PackedVector2Array([
+					c + Vector2(-10, -2) * s, c + Vector2(-10, 12) * s, c + Vector2(-2, 12) * s,
+					c + Vector2(-2, 2) * s, c + Vector2(2, 2) * s, c + Vector2(2, 12) * s,
+					c + Vector2(10, 12) * s, c + Vector2(10, -2) * s
+				]), col)
+				draw_colored_polygon(PackedVector2Array([
+					c + Vector2(-12, -8) * s, c + Vector2(0, -16) * s, c + Vector2(12, -8) * s,
+					c + Vector2(6, -3) * s, c + Vector2(-6, -3) * s
+				]), col)
 			"magikill":
-				draw_line(c + Vector2(-8, 14) * s, c + Vector2(6, -6) * s, col, 4.2 * s, true)
-				draw_circle(c + Vector2(8, -10) * s, 6.2 * s, col)
-				draw_circle(c + Vector2(8, -10) * s, 3.2 * s, Color(0.98, 0.86, 0.25))
+				draw_colored_polygon(PackedVector2Array([
+					c + Vector2(-15, 9) * s, c + Vector2(15, 9) * s,
+					c + Vector2(11, 4) * s, c + Vector2(-11, 4) * s
+				]), col)
+				draw_colored_polygon(PackedVector2Array([
+					c + Vector2(-9, 6) * s, c + Vector2(1, -15) * s, c + Vector2(9, 6) * s
+				]), col)
 			"giant":
-				draw_line(c + Vector2(-11, 11) * s, c + Vector2(5, -5) * s, col, 5.5 * s, true)
-				draw_line(c + Vector2(-2, 2) * s, c + Vector2(11, -11) * s, col, 9.5 * s, true)
-				draw_circle(c + Vector2(10, -13) * s, 2.8 * s, col)
-				draw_circle(c + Vector2(13, -6) * s, 2.8 * s, col)
-			"trapper":
-				for k in range(-1, 2):
-					var ox: float = float(k) * 8.0 * s
-					draw_colored_polygon(PackedVector2Array([
-						c + Vector2(ox - 4.0 * s, 10.0 * s),
-						c + Vector2(ox, -10.0 * s),
-						c + Vector2(ox + 4.0 * s, 10.0 * s)
-					]), col)
-				draw_line(c + Vector2(-13, 10) * s, c + Vector2(13, 10) * s, col, 3.6 * s, true)
+				draw_circle(c + Vector2(0, -3) * s, 10.5 * s, col)
+				draw_rect(Rect2(c.x - 6 * s, c.y + 5 * s, 12 * s, 7 * s), col)
+				draw_circle(c + Vector2(-4, -2) * s, 2.8 * s, Color(0.98, 0.84, 0.16))
+				draw_circle(c + Vector2(4, -2) * s, 2.8 * s, Color(0.98, 0.84, 0.16))
 			"garrison":
 				draw_rect(Rect2(c.x - 10 * s, c.y - 6 * s, 20 * s, 16 * s), col)
 				draw_rect(Rect2(c.x - 10 * s, c.y - 12 * s, 5 * s, 6 * s), col)
@@ -124,16 +187,13 @@ class VectorUnitIcon extends Control:
 			"attack":
 				draw_line(c + Vector2(-11, 11) * s, c + Vector2(11, -11) * s, col, 4.2 * s, true)
 				draw_line(c + Vector2(11, 11) * s, c + Vector2(-11, -11) * s, col, 4.2 * s, true)
-				draw_line(c + Vector2(-9, 3) * s, c + Vector2(-3, 9) * s, col, 3.0 * s, true)
-				draw_line(c + Vector2(9, 3) * s, c + Vector2(3, 9) * s, col, 3.0 * s, true)
 			"home":
 				draw_rect(Rect2(c.x - 8 * s, c.y - 10 * s, 5.5 * s, 20 * s), col)
 				draw_rect(Rect2(c.x + 2.5 * s, c.y - 10 * s, 5.5 * s, 20 * s), col)
 			"eye":
-				draw_arc(c + Vector2(0, 8) * s, 18.0 * s, -2.35, -0.78, 16, col, 3.6 * s, true)
-				draw_arc(c + Vector2(0, -8) * s, 18.0 * s, 0.78, 2.35, 16, col, 3.6 * s, true)
+				draw_arc(c + Vector2(0, 8) * s, 18.0 * s, -2.35, -0.78, 14, col, 3.6 * s, true)
+				draw_arc(c + Vector2(0, -8) * s, 18.0 * s, 0.78, 2.35, 14, col, 3.6 * s, true)
 				draw_circle(c, 5.8 * s, col)
-				draw_circle(c + Vector2(-1.6, -1.6) * s, 2.0 * s, Color.WHITE)
 			"exit":
 				draw_line(c + Vector2(-9, -9) * s, c + Vector2(9, 9) * s, col, 4.2 * s, true)
 				draw_line(c + Vector2(9, -9) * s, c + Vector2(-9, 9) * s, col, 4.2 * s, true)
@@ -142,7 +202,6 @@ class VectorUnitIcon extends Control:
 					c + Vector2(-11, -4) * s, c + Vector2(11, -4) * s,
 					c + Vector2(8, 8) * s, c + Vector2(0, 13) * s, c + Vector2(-8, 8) * s
 				]), col)
-				draw_line(c + Vector2(0, -8) * s, c + Vector2(0, -15) * s, col, 3.2 * s, true)
 			"shield_fwd":
 				draw_colored_polygon(PackedVector2Array([
 					c + Vector2(-9, -11) * s, c + Vector2(9, -11) * s,
@@ -150,9 +209,6 @@ class VectorUnitIcon extends Control:
 				]), col)
 			"throw":
 				draw_line(c + Vector2(-13, 8) * s, c + Vector2(11, -8) * s, col, 3.8 * s, true)
-				draw_colored_polygon(PackedVector2Array([
-					c + Vector2(8, -11) * s, c + Vector2(15, -10) * s, c + Vector2(12, -3) * s
-				]), col)
 
 class MoveJoystick extends Control:
 	var battlefield: Node2D = null
@@ -184,46 +240,27 @@ class MoveJoystick extends Control:
 	func _draw() -> void:
 		var c: Vector2 = size * 0.5
 		draw_circle(c, max_r + 14.0, Color(0.05, 0.08, 0.12, 0.62))
-		draw_arc(c, max_r + 14.0, 0, TAU, 36, Color(0.98, 0.84, 0.24, 0.78), 3.5)
+		draw_arc(c, max_r + 14.0, 0, TAU, 28, Color(0.98, 0.84, 0.24, 0.78), 3.5)
 		draw_circle(c + knob_pos, 30.0, Color(0.98, 0.84, 0.24, 0.90))
-		draw_arc(c + knob_pos, 30.0, 0, TAU, 28, Color.WHITE, 2.8)
+		draw_arc(c + knob_pos, 30.0, 0, TAU, 22, Color.WHITE, 2.8)
 
-class RadialQueueOverlay extends Control:
+class RadialPieFillOverlay extends Control:
 	var progress: float = 0.0
 	var active: bool = false
 	func _init() -> void: mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _draw() -> void:
 		if not active: return
-		var c: Vector2 = size * 0.5; var r: float = minf(size.x, size.y) * 0.45
-		draw_circle(c, r, Color(0.02, 0.04, 0.08, 0.50))
-		var end_ang: float = -PI * 0.5 + TAU * clampf(progress, 0.0, 1.0)
-		draw_arc(c, r, -PI * 0.5, end_ang, 32, Color(0.28, 0.95, 1.0, 0.98), 6.0)
-
-class MinimapControl extends Control:
-	var battlefield: Node2D = null
-	func _init(p_bf: Node2D) -> void: battlefield = p_bf
-	func _gui_input(event: InputEvent) -> void:
-		if not battlefield or not battlefield.camera_node: return
-		if (event is InputEventMouseButton and event.pressed) or (event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0):
-			battlefield.camera_node.jump_to_x(clampf(event.position.x / size.x, 0.0, 1.0) * battlefield.WORLD_WIDTH)
-	func _process(_delta: float) -> void: queue_redraw()
-	func _draw() -> void:
-		if not battlefield: return
-		var w: float = size.x; var h: float = size.y
-		draw_rect(Rect2(0, 0, w, h), Color(0.05, 0.07, 0.11, 0.88))
-		draw_rect(Rect2(0, h - 8, w, 8), Color(0.16, 0.36, 0.20))
-		var p0x: float = (battlefield.PLAYER_BASE_X / battlefield.WORLD_WIDTH) * w
-		var p1x: float = (battlefield.ENEMY_BASE_X / battlefield.WORLD_WIDTH) * w
-		draw_rect(Rect2(p0x - 3, 6, 6, h - 14), Color(0.22, 0.64, 1.0))
-		draw_rect(Rect2(p1x - 3, 6, 6, h - 14), Color(0.95, 0.28, 0.28))
-		for u in battlefield.units:
-			if not is_instance_valid(u) or u.is_inside_fort or u.is_dying: continue
-			draw_circle(Vector2((u.position.x / battlefield.WORLD_WIDTH) * w, h - 10), 2.8, Color(0.32, 0.78, 1.0) if u.team == 0 else Color(1.0, 0.36, 0.36))
-		if battlefield.camera_node:
-			var vw: float = (battlefield.VIEW_WIDTH / battlefield.WORLD_WIDTH) * w
-			var vx: float = (battlefield.camera_node.position.x / battlefield.WORLD_WIDTH) * w - vw * 0.5
-			draw_rect(Rect2(vx, 1, vw, h - 2), Color(0.98, 0.84, 0.24), false, 2.0)
-		draw_rect(Rect2(0, 0, w, h), Color(0.32, 0.40, 0.52), false, 1.5)
+		var c: Vector2 = size * 0.5
+		var r: float = minf(size.x, size.y) * 0.48
+		var start_ang: float = -PI * 0.5 + TAU * clampf(progress, 0.0, 1.0)
+		var end_ang: float = -PI * 0.5 + TAU
+		if end_ang - start_ang > 0.02:
+			var pts := PackedVector2Array([c])
+			var steps: int = 20
+			for i in range(steps + 1):
+				var a: float = lerpf(start_ang, end_ang, float(i) / float(steps))
+				pts.append(c + Vector2(cos(a), sin(a)) * r)
+			draw_colored_polygon(pts, Color(0.04, 0.04, 0.06, 0.68))
 
 func setup(p_bf: Node2D, p_local_team: int = 0) -> void:
 	battlefield = p_bf; local_team = p_local_team; layer = 10
@@ -234,67 +271,60 @@ func setup(p_bf: Node2D, p_local_team: int = 0) -> void:
 	root_ctrl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(root_ctrl)
 
-	var x: float = 12.0
-	for ut in ["miner", "sword", "archer", "spear", "magikill", "giant", "trapper"]:
-		var btn = _make_circle_unit_button(x, 12, 68, ut, str(UNIT_COSTS[ut]))
+	wood_arc_bg = WoodArcBackdrop.new()
+	wood_arc_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root_ctrl.add_child(wood_arc_bg)
+
+	var x: float = 18.0
+	for ut in ["miner", "sword", "archer", "spear", "magikill", "giant"]:
+		var btn = _make_circle_unit_button(x, 16, 68, ut, str(UNIT_COSTS[ut]))
 		btn.pressed.connect(func(): battlefield.request_queue_unit(local_team, ut))
-		root_ctrl.add_child(btn); unit_buttons[ut] = btn; x += 74.0
+		root_ctrl.add_child(btn); unit_buttons[ut] = btn; x += 82.0
 
 	for cm in ["garrison", "defend", "attack"]:
-		var btn = _make_circle_cmd_button(0, 12, 62, cm)
+		var btn = _make_circle_cmd_button(0, 10, 56, cm)
 		btn.pressed.connect(func(): Sfx.play("drum"); battlefield.request_set_command(local_team, cm); _refresh_cmd_styles())
 		root_ctrl.add_child(btn); cmd_buttons[cm] = btn
 	_refresh_cmd_styles()
 
-	res_bg = Panel.new()
-	var rsb = StyleBoxFlat.new()
-	rsb.bg_color = Color(0.08, 0.10, 0.14, 0.90)
-	rsb.set_corner_radius_all(23)
-	rsb.set_border_width_all(2)
-	rsb.border_color = Color(0.92, 0.74, 0.24, 0.95)
-	res_bg.add_theme_stylebox_override("panel", rsb)
-	res_bg.offset_top = 14; res_bg.offset_bottom = 60
+	res_bg = WoodResourcePlaque.new()
 	root_ctrl.add_child(res_bg)
 
 	var ic_g = HudStatIcon.new("gold")
-	ic_g.offset_left = 10; ic_g.offset_top = 11; ic_g.offset_right = 34; ic_g.offset_bottom = 35
+	ic_g.offset_left = 14; ic_g.offset_top = 8; ic_g.offset_right = 38; ic_g.offset_bottom = 32
 	res_bg.add_child(ic_g)
-	gold_label = _make_hud_label(36, 2, 74, 42, "500", 19, Color(0.98, 0.85, 0.25))
+	gold_label = _make_hud_label(44, 3, 96, 30, "500", 20, Color(1.0, 0.94, 0.62))
 	res_bg.add_child(gold_label)
 
 	var ic_p = HudStatIcon.new("pop")
-	ic_p.offset_left = 106; ic_p.offset_top = 11; ic_p.offset_right = 130; ic_p.offset_bottom = 35
+	ic_p.offset_left = 14; ic_p.offset_top = 36; ic_p.offset_right = 38; ic_p.offset_bottom = 60
 	res_bg.add_child(ic_p)
-	pop_label = _make_hud_label(132, 2, 62, 42, "0/50", 17, Color.WHITE)
+	pop_label = _make_hud_label(44, 32, 82, 30, "0/50", 18, Color.WHITE)
 	res_bg.add_child(pop_label)
 
 	var ic_a = HudStatIcon.new("archer")
-	ic_a.offset_left = 194; ic_a.offset_top = 11; ic_a.offset_right = 218; ic_a.offset_bottom = 35
+	ic_a.offset_left = 126; ic_a.offset_top = 36; ic_a.offset_right = 150; ic_a.offset_bottom = 60
 	res_bg.add_child(ic_a)
-	archer_label = _make_hud_label(220, 2, 30, 42, "0", 16, Color(0.48, 0.86, 1.0))
+	archer_label = _make_hud_label(154, 32, 36, 30, "0", 17, Color(0.54, 0.88, 1.0))
 	res_bg.add_child(archer_label)
 
-	home_btn = _make_circle_cmd_button(0, 12, 56, "home")
+	home_btn = _make_circle_cmd_button(0, 12, 48, "home")
 	var hsb = StyleBoxFlat.new()
 	hsb.bg_color = Color(0.98, 0.84, 0.16, 0.98)
-	hsb.set_corner_radius_all(28)
-	hsb.set_border_width_all(3)
-	hsb.border_color = Color(0.28, 0.18, 0.04)
+	hsb.set_corner_radius_all(24)
+	hsb.set_border_width_all(3); hsb.border_color = Color(0.28, 0.18, 0.04)
 	home_btn.add_theme_stylebox_override("normal", hsb)
 	home_btn.add_theme_stylebox_override("hover", hsb)
 	home_btn.add_theme_stylebox_override("pressed", hsb)
 	home_btn.pressed.connect(func(): _set_paused(true))
 	root_ctrl.add_child(home_btn)
 
-	minimap = MinimapControl.new(battlefield)
-	root_ctrl.add_child(minimap)
-
 	_build_direct_control_pad()
 	_build_pause_menu()
 
-	result_label = _make_hud_label(0, 0, 500, 74, "", 48, Color.WHITE)
+	result_label = _make_hud_label(0, 0, 560, 74, "", 48, Color.WHITE)
 	result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; result_label.visible = false; root_ctrl.add_child(result_label)
-	result_sub_label = _make_hud_label(0, 0, 500, 36, "", 20, Color(0.98, 0.84, 0.28))
+	result_sub_label = _make_hud_label(0, 0, 560, 54, "", 20, Color(0.98, 0.84, 0.28))
 	result_sub_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; result_sub_label.visible = false; root_ctrl.add_child(result_sub_label)
 
 	menu_btn = Button.new()
@@ -310,81 +340,72 @@ func setup(p_bf: Node2D, p_local_team: int = 0) -> void:
 	loading_overlay = ColorRect.new()
 	loading_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	loading_overlay.color = Color(0.035, 0.045, 0.075, 0.92); root_ctrl.add_child(loading_overlay)
-	loading_label = _make_hud_label(0, 0, 1152, 60, "PREPARING BATTLE...", 28, Color(0.28, 0.80, 0.98))
+	loading_label = _make_hud_label(0, 0, 1152, 60, "PREPARING BATTLE...", 28, Color(0.98, 0.84, 0.24))
 	loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; loading_overlay.add_child(loading_label)
 
 	get_viewport().size_changed.connect(_layout_hud)
 	_layout_hud()
 
 func _layout_hud() -> void:
-	if not root_ctrl:
-		return
+	if not root_ctrl: return
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	var w: float = vp.x
-	var h: float = vp.y
+	var w: float = vp.x; var h: float = vp.y
+
+	if wood_arc_bg:
+		wood_arc_bg.queue_redraw()
 
 	if home_btn:
-		home_btn.offset_left = w - 70.0
-		home_btn.offset_right = w - 14.0
-		home_btn.offset_top = 12.0
-		home_btn.offset_bottom = 68.0
+		home_btn.offset_left = w - 58.0; home_btn.offset_right = w - 10.0
+		home_btn.offset_top = 12.0; home_btn.offset_bottom = 60.0
 
-	var cmd_order: Array = ["garrison", "defend", "attack"]
-	var cx: float = w - 70.0 - 16.0 - 210.0
-	for cm in cmd_order:
+	var arc_center := Vector2(w + 18.0, -18.0)
+	var btn_r: float = 132.0
+	var cmd_angles: Dictionary = {
+		"garrison": deg_to_rad(160.0),
+		"defend":   deg_to_rad(134.0),
+		"attack":   deg_to_rad(108.0),
+	}
+	for cm in cmd_angles.keys():
 		if cmd_buttons.has(cm):
 			var b: Button = cmd_buttons[cm]
-			b.offset_left = cx
-			b.offset_right = cx + 62.0
-			b.offset_top = 12.0
-			b.offset_bottom = 74.0
-			cx += 70.0
+			var ang: float = float(cmd_angles[cm])
+			var pt: Vector2 = arc_center + Vector2(cos(ang) * btn_r, sin(ang) * btn_r)
+			b.offset_left = pt.x - 28.0; b.offset_right = pt.x + 28.0
+			b.offset_top = pt.y - 28.0; b.offset_bottom = pt.y + 28.0
 
 	if res_bg:
-		var rx: float = clampf(w * 0.5 - 128.0, 534.0, w - 310.0 - 256.0)
-		res_bg.offset_left = rx
-		res_bg.offset_right = rx + 256.0
-		res_bg.offset_top = 14.0
-		res_bg.offset_bottom = 60.0
-
-	if minimap:
-		var mw: float = clampf(w * 0.38, 320.0, 500.0)
-		minimap.offset_left = (w - mw) * 0.5
-		minimap.offset_right = minimap.offset_left + mw
-		minimap.offset_top = h - 46.0
-		minimap.offset_bottom = h - 10.0
+		var plaque_w: float = 196.0
+		var plaque_h: float = 68.0
+		var px: float = w - 182.0 - plaque_w + 14.0
+		res_bg.offset_left = px; res_bg.offset_right = px + plaque_w
+		res_bg.offset_top = 0.0; res_bg.offset_bottom = plaque_h
+		res_bg.queue_redraw()
 
 	if pause_title:
-		pause_title.offset_left = (w - 500.0) * 0.5
-		pause_title.offset_right = pause_title.offset_left + 500.0
-		pause_title.offset_top = h * 0.31
-		pause_title.offset_bottom = pause_title.offset_top + 64.0
+		pause_title.offset_left = (w - 500.0) * 0.5; pause_title.offset_right = pause_title.offset_left + 500.0
+		pause_title.offset_top = h * 0.31; pause_title.offset_bottom = pause_title.offset_top + 64.0
 	if pause_resume_btn:
-		pause_resume_btn.offset_left = (w - 200.0) * 0.5
-		pause_resume_btn.offset_right = pause_resume_btn.offset_left + 200.0
-		pause_resume_btn.offset_top = h * 0.44
-		pause_resume_btn.offset_bottom = pause_resume_btn.offset_top + 52.0
+		pause_resume_btn.offset_left = (w - 200.0) * 0.5; pause_resume_btn.offset_right = pause_resume_btn.offset_left + 200.0
+		pause_resume_btn.offset_top = h * 0.44; pause_resume_btn.offset_bottom = pause_resume_btn.offset_top + 52.0
 	if pause_exit_btn:
-		pause_exit_btn.offset_left = (w - 200.0) * 0.5
-		pause_exit_btn.offset_right = pause_exit_btn.offset_left + 200.0
-		pause_exit_btn.offset_top = h * 0.545
-		pause_exit_btn.offset_bottom = pause_exit_btn.offset_top + 52.0
+		pause_exit_btn.offset_left = (w - 200.0) * 0.5; pause_exit_btn.offset_right = pause_exit_btn.offset_left + 200.0
+		pause_exit_btn.offset_top = h * 0.545; pause_exit_btn.offset_bottom = pause_exit_btn.offset_top + 52.0
 
 	if loading_label:
 		loading_label.offset_left = 0; loading_label.offset_right = w
 		loading_label.offset_top = h * 0.45; loading_label.offset_bottom = loading_label.offset_top + 60.0
 	if result_label:
-		result_label.offset_left = (w - 500.0) * 0.5; result_label.offset_right = result_label.offset_left + 500.0
-		result_label.offset_top = h * 0.29; result_label.offset_bottom = result_label.offset_top + 74.0
+		result_label.offset_left = (w - 560.0) * 0.5; result_label.offset_right = result_label.offset_left + 560.0
+		result_label.offset_top = h * 0.27; result_label.offset_bottom = result_label.offset_top + 74.0
 	if result_sub_label:
-		result_sub_label.offset_left = (w - 500.0) * 0.5; result_sub_label.offset_right = result_sub_label.offset_left + 500.0
-		result_sub_label.offset_top = h * 0.40; result_sub_label.offset_bottom = result_sub_label.offset_top + 36.0
+		result_sub_label.offset_left = (w - 560.0) * 0.5; result_sub_label.offset_right = result_sub_label.offset_left + 560.0
+		result_sub_label.offset_top = h * 0.38; result_sub_label.offset_bottom = result_sub_label.offset_top + 54.0
 	if menu_btn:
 		menu_btn.offset_left = (w - 200.0) * 0.5; menu_btn.offset_right = menu_btn.offset_left + 200.0
-		menu_btn.offset_top = h * 0.49; menu_btn.offset_bottom = menu_btn.offset_top + 52.0
+		menu_btn.offset_top = h * 0.51; menu_btn.offset_bottom = menu_btn.offset_top + 52.0
 	if rematch_btn:
 		rematch_btn.offset_left = (w - 200.0) * 0.5; rematch_btn.offset_right = rematch_btn.offset_left + 200.0
-		rematch_btn.offset_top = h * 0.59; rematch_btn.offset_bottom = rematch_btn.offset_top + 48.0
+		rematch_btn.offset_top = h * 0.61; rematch_btn.offset_bottom = rematch_btn.offset_top + 48.0
 
 	if direct_pad:
 		direct_pad.offset_left = 0; direct_pad.offset_right = w
@@ -571,42 +592,31 @@ func _make_circle_unit_button(x: float, y: float, d: float, ut: String, cost_txt
 	btn.add_theme_stylebox_override("pressed", sb)
 
 	var ic = VectorUnitIcon.new(ut, Color(0.08, 0.08, 0.10))
-	ic.offset_left = 10; ic.offset_top = 8; ic.offset_right = d - 10; ic.offset_bottom = d - 20
+	ic.offset_left = 11; ic.offset_top = 8; ic.offset_right = d - 11; ic.offset_bottom = d - 20
 	btn.add_child(ic)
 
 	var cost_lbl = _make_hud_label(0, d - 21, d, 18, cost_txt, 13, Color(0.10, 0.08, 0.04))
 	cost_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; cost_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE; btn.add_child(cost_lbl)
 
-	var overlay = RadialQueueOverlay.new(); overlay.offset_left = 0; overlay.offset_top = 0; overlay.offset_right = d; overlay.offset_bottom = d; btn.add_child(overlay); queue_overlays[ut] = overlay
+	var overlay = RadialPieFillOverlay.new(); overlay.offset_left = 0; overlay.offset_top = 0; overlay.offset_right = d; overlay.offset_bottom = d; btn.add_child(overlay); queue_overlays[ut] = overlay
 
 	var badge = Label.new(); badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.offset_left = d - 22; badge.offset_top = -2; badge.offset_right = d + 2; badge.offset_bottom = 20
+	badge.offset_left = 0; badge.offset_top = 0; badge.offset_right = d; badge.offset_bottom = d - 10
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	badge.add_theme_font_size_override("font_size", 12); badge.add_theme_color_override("font_color", Color.WHITE)
-	var bsb = StyleBoxFlat.new(); bsb.bg_color = Color(0.10, 0.58, 0.90, 0.98); bsb.set_corner_radius_all(11)
-	badge.add_theme_stylebox_override("normal", bsb); badge.visible = false; btn.add_child(badge); queue_badges[ut] = badge
+	badge.add_theme_font_size_override("font_size", 22); badge.add_theme_color_override("font_color", Color.WHITE)
+	badge.visible = false; btn.add_child(badge); queue_badges[ut] = badge
 
 	var cancel_btn = Button.new()
-	cancel_btn.offset_left = d * 0.5 - 15
-	cancel_btn.offset_top = d + 4
-	cancel_btn.offset_right = d * 0.5 + 15
-	cancel_btn.offset_bottom = d + 34
-	cancel_btn.text = "✕"
-	cancel_btn.add_theme_font_size_override("font_size", 15)
-	cancel_btn.add_theme_color_override("font_color", Color.WHITE)
-	cancel_btn.focus_mode = Control.FOCUS_NONE
+	cancel_btn.offset_left = d * 0.5 - 14; cancel_btn.offset_top = d + 6
+	cancel_btn.offset_right = d * 0.5 + 14; cancel_btn.offset_bottom = d + 34
+	cancel_btn.text = "✕"; cancel_btn.add_theme_font_size_override("font_size", 14)
+	cancel_btn.add_theme_color_override("font_color", Color.WHITE); cancel_btn.focus_mode = Control.FOCUS_NONE
 	var csb = StyleBoxFlat.new()
-	csb.bg_color = Color(0.90, 0.18, 0.18, 0.98)
-	csb.set_corner_radius_all(15)
-	csb.set_border_width_all(2)
-	csb.border_color = Color.WHITE
-	cancel_btn.add_theme_stylebox_override("normal", csb)
-	cancel_btn.add_theme_stylebox_override("hover", csb)
-	cancel_btn.add_theme_stylebox_override("pressed", csb)
+	csb.bg_color = Color(0.90, 0.18, 0.18, 0.98); csb.set_corner_radius_all(14)
+	csb.set_border_width_all(2); csb.border_color = Color.WHITE
+	cancel_btn.add_theme_stylebox_override("normal", csb); cancel_btn.add_theme_stylebox_override("hover", csb); cancel_btn.add_theme_stylebox_override("pressed", csb)
 	cancel_btn.pressed.connect(func(): battlefield.cancel_queued_unit(local_team, ut))
-	cancel_btn.visible = false
-	btn.add_child(cancel_btn)
-	queue_cancel_btns[ut] = cancel_btn
+	cancel_btn.visible = false; btn.add_child(cancel_btn); queue_cancel_btns[ut] = cancel_btn
 	return btn
 
 func _make_circle_cmd_button(x: float, y: float, d: float, icon_name: String) -> Button:
@@ -619,7 +629,7 @@ func _make_circle_cmd_button(x: float, y: float, d: float, icon_name: String) ->
 func _refresh_cmd_styles() -> void:
 	var current: String = battlefield.get_army_command(local_team)
 	for cm in cmd_buttons.keys():
-		var sb = StyleBoxFlat.new(); sb.set_corner_radius_all(31)
+		var sb = StyleBoxFlat.new(); sb.set_corner_radius_all(28)
 		if cm == current:
 			sb.bg_color = Color(0.98, 0.84, 0.16, 1.0); sb.set_border_width_all(3); sb.border_color = Color.WHITE
 		else:
@@ -632,13 +642,16 @@ func update_resources(gold: int, pop: int, max_pop: int, castle_archers: int = 0
 	if gold_label: gold_label.text = str(gold)
 	if pop_label: pop_label.text = "%d/%d" % [pop, max_pop]
 	if archer_label: archer_label.text = str(castle_archers)
+	var is_solo: bool = not Net.is_lan()
 	for ut in unit_buttons.keys():
-		if ut == "trapper" and battlefield.has_method("can_queue_trapper") and not battlefield.can_queue_trapper(local_team):
-			unit_buttons[ut].disabled = true
-			unit_buttons[ut].modulate = Color(0.50, 0.52, 0.56, 0.45)
+		var unlocked: bool = true if not is_solo else Campaign.is_unit_unlocked(ut)
+		var btn: Button = unit_buttons[ut]
+		if not unlocked:
+			btn.disabled = true
+			btn.modulate = Color(0.32, 0.34, 0.38, 0.42)
 		else:
-			unit_buttons[ut].disabled = false
-			unit_buttons[ut].modulate = Color(1, 1, 1, 1) if (gold >= UNIT_COSTS[ut] and pop < max_pop) else Color(0.65, 0.68, 0.72, 0.55)
+			btn.disabled = false
+			btn.modulate = Color(1, 1, 1, 1) if (gold >= UNIT_COSTS[ut] and pop < max_pop) else Color(0.65, 0.68, 0.72, 0.55)
 
 func update_training_queue(counts: Dictionary, active_type: String, progress: float) -> void:
 	for ut in queue_overlays.keys():
@@ -646,12 +659,25 @@ func update_training_queue(counts: Dictionary, active_type: String, progress: fl
 		var c: int = int(counts.get(ut, 0))
 		bd.visible = c > 0; bd.text = str(c)
 		xb.visible = c > 0
-		ov.active = (ut == active_type and c > 0); ov.progress = progress if ov.active else 0.0; ov.queue_redraw()
+		var should_active: bool = (ut == active_type and c > 0)
+		var needs_redraw: bool = should_active or ov.active
+		ov.active = should_active
+		ov.progress = progress if should_active else 0.0
+		if needs_redraw:
+			ov.queue_redraw()
 
-func show_game_over(player_won: bool) -> void:
+func show_game_over(player_won: bool, reward_pts: int = 2, unlock_text: String = "") -> void:
 	Sfx.play("win" if player_won else "lose")
 	result_label.visible = true; result_label.text = "VICTORY" if player_won else "DEFEAT"
 	result_label.add_theme_color_override("font_color", Color(0.2, 0.95, 0.45) if player_won else Color(0.98, 0.28, 0.28))
-	if result_sub_label: result_sub_label.visible = true; result_sub_label.text = "+2 UPGRADE POINTS"
+	if result_sub_label:
+		result_sub_label.visible = true
+		if player_won:
+			var sub: String = "+%d UPGRADE POINTS" % reward_pts
+			if unlock_text != "":
+				sub += "\n" + unlock_text
+			result_sub_label.text = sub
+		else:
+			result_sub_label.text = "حاول مجدداً!"
 	if menu_btn: menu_btn.visible = true
 	if rematch_btn and not Net.is_lan(): rematch_btn.visible = true

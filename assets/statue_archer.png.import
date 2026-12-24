@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8c7i1l5cvj8j"
-path="res://.godot/imported/statue_red.png-e4e73789564bc61e26e26e7ccdc9f007.ctex"
+uid="uid://dkhvuy50kn8tx"
+path="res://.godot/imported/statue_archer.png-3e0f25a7cfb1ef5f86b16c7d3a6b38bb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/env/statue_red.png"
-dest_files=["res://.godot/imported/statue_red.png-e4e73789564bc61e26e26e7ccdc9f007.ctex"]
+source_file="res://assets/statue_archer.png"
+dest_files=["res://.godot/imported/statue_archer.png-3e0f25a7cfb1ef5f86b16c7d3a6b38bb.ctex"]
 
 [params]
 

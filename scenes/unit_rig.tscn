@@ -1,0 +1,860 @@
+[gd_scene format=3 uid="uid://xg0w5r76s04o"]
+
+[ext_resource type="Script" uid="uid://cynala7fynt4e" path="res://scenes/unit_rig.gd" id="1_cjj1l"]
+[ext_resource type="Script" uid="uid://dk4vmmopy0s41" path="res://scenes/animation_player.gd" id="1_uh6rw"]
+[ext_resource type="Texture2D" uid="uid://dm0jmoveapcou" path="res://assets/units/body/base_body.png" id="2_cjj1l"]
+[ext_resource type="Texture2D" uid="uid://bkv3scq8h6jbr" path="res://assets/unit_parts/head.png" id="2_pely8"]
+[ext_resource type="Texture2D" uid="uid://bgkvwggppnfgv" path="res://assets/unit_parts/arm_l_lower.png" id="3_6sttf"]
+[ext_resource type="Texture2D" uid="uid://chw1lj2jmole" path="res://assets/unit_parts/arm_l_upper.png" id="4_g3bjd"]
+[ext_resource type="Texture2D" uid="uid://bpxa7wxytb2ib" path="res://assets/unit_parts/arm_r_lower.png" id="5_lj4v6"]
+[ext_resource type="Texture2D" uid="uid://ck674rlu83dkh" path="res://assets/unit_parts/arm_r_upper.png" id="6_ripaq"]
+[ext_resource type="Texture2D" uid="uid://bmbnsxnsxs8bd" path="res://assets/unit_parts/torso.png" id="7_mn7ew"]
+[ext_resource type="Texture2D" uid="uid://6aydqkeuhlyk" path="res://assets/unit_parts/foot_l.png" id="8_d62cx"]
+[ext_resource type="Texture2D" uid="uid://biufxob6w0dd0" path="res://assets/unit_parts/leg_l_lower.png" id="9_f6n06"]
+[ext_resource type="Texture2D" uid="uid://s3mqie8spd81" path="res://assets/unit_parts/leg_l_upper.png" id="10_n3ojs"]
+[ext_resource type="Texture2D" uid="uid://ct0dc5efof7ik" path="res://assets/unit_parts/foot_r.png" id="11_ncnpi"]
+[ext_resource type="Texture2D" uid="uid://dtj3ghrak8odc" path="res://assets/unit_parts/leg_r_lower.png" id="12_sg0e8"]
+[ext_resource type="Texture2D" uid="uid://btcg18125t4wo" path="res://assets/unit_parts/leg_r_upper.png" id="13_fd6xm"]
+[ext_resource type="Texture2D" uid="uid://bafyq4jwmnagn" path="res://assets/Stickman/White/Punch/Punch_01.png" id="16_rep78"]
+[ext_resource type="Texture2D" uid="uid://dfvra7phxuybm" path="res://assets/Stickman/White/Punch/Punch_02.png" id="17_dlm2l"]
+[ext_resource type="Texture2D" uid="uid://b5mqj280th5r3" path="res://assets/Stickman/White/Punch/Punch_03.png" id="18_ex0fi"]
+[ext_resource type="Texture2D" uid="uid://two2h5n6m4bc" path="res://assets/Stickman/White/Punch/Punch_04.png" id="19_l3d7m"]
+[ext_resource type="Texture2D" uid="uid://calh7s34ghj8c" path="res://assets/Stickman/White/Punch/Punch_05.png" id="20_xkkd7"]
+[ext_resource type="Texture2D" uid="uid://cyblq1iyey6pl" path="res://assets/Stickman/White/Punch/Punch_06.png" id="21_7gnax"]
+[ext_resource type="Texture2D" uid="uid://y55y30dqm47u" path="res://assets/Stickman/White/Punch/Punch_07.png" id="22_s8qwe"]
+[ext_resource type="Texture2D" uid="uid://bkf3uhjpxcbwh" path="res://assets/Stickman/White/Punch/Punch_08.png" id="23_hf81k"]
+[ext_resource type="Texture2D" uid="uid://ba0st6ecdmbgy" path="res://assets/Stickman/White/Walk/Walk_08.png" id="23_kplka"]
+[ext_resource type="Texture2D" uid="uid://6b4g46mv2us8" path="res://assets/Stickman/White/Walk/Walk_09.png" id="24_dqytk"]
+[ext_resource type="Texture2D" uid="uid://ch7uwaosed4k" path="res://assets/Stickman/White/Punch/Punch_09.png" id="24_thwwc"]
+[ext_resource type="Texture2D" uid="uid://dlf38ceho8qaa" path="res://assets/Stickman/White/Punch/Punch_10.png" id="25_b36gn"]
+[ext_resource type="Texture2D" uid="uid://c82njnni80ill" path="res://assets/Stickman/White/Walk/Walk_10.png" id="25_nxf82"]
+[ext_resource type="Texture2D" uid="uid://dedapfokytop0" path="res://assets/Stickman/White/Walk/Walk_11.png" id="26_4cqni"]
+[ext_resource type="Texture2D" uid="uid://5jxqkylx6yo5" path="res://assets/Stickman/White/Punch/Punch_11.png" id="26_sb4j8"]
+[ext_resource type="Texture2D" uid="uid://ct7p8sr1hg2ky" path="res://assets/Stickman/White/Walk/Walk_12.png" id="27_2j3jw"]
+[ext_resource type="Texture2D" uid="uid://c27lsu2jsr8xq" path="res://assets/Stickman/White/Punch/Punch_12.png" id="27_u0fbe"]
+[ext_resource type="Texture2D" uid="uid://1ov16m66ykky" path="res://assets/Stickman/White/Punch/Punch_13.png" id="28_0foh7"]
+[ext_resource type="Texture2D" uid="uid://b4juufbhqg04u" path="res://assets/Stickman/White/Walk/Walk_13.png" id="28_wutsg"]
+[ext_resource type="Texture2D" uid="uid://cb27tfr6vd1tf" path="res://assets/Stickman/White/Walk/Walk_14.png" id="29_afyjj"]
+[ext_resource type="Texture2D" uid="uid://oyimhvulr3u8" path="res://assets/Stickman/White/Punch/Punch_14.png" id="29_mecdw"]
+[ext_resource type="Texture2D" uid="uid://ncb4jfpup113" path="res://assets/Stickman/White/Punch/Punch_15.png" id="30_khwr8"]
+[ext_resource type="Texture2D" uid="uid://d3rrubj0dxx7a" path="res://assets/Stickman/White/Walk/Walk_15.png" id="30_r5mk5"]
+[ext_resource type="Texture2D" uid="uid://8amdetoaxwpf" path="res://assets/Stickman/White/Walk/Walk_16.png" id="31_4e6iu"]
+[ext_resource type="Texture2D" uid="uid://v8w0ai5bcce3" path="res://assets/Stickman/White/Punch/Punch_16.png" id="31_hiyub"]
+[ext_resource type="Texture2D" uid="uid://ckcwsisqhvvvf" path="res://assets/Stickman/White/Punch/Punch_17.png" id="32_exe78"]
+[ext_resource type="Texture2D" uid="uid://dgji53ectkoc0" path="res://assets/Stickman/White/Walk/Walk_17.png" id="32_t33tk"]
+[ext_resource type="Texture2D" uid="uid://cxm5eyg7qrt73" path="res://assets/Stickman/White/Walk/Walk_18.png" id="33_l0ruw"]
+[ext_resource type="Texture2D" uid="uid://bke08vf8n7qlm" path="res://assets/Stickman/White/Punch/Punch_18.png" id="33_up0yt"]
+[ext_resource type="Texture2D" uid="uid://05beucb2sgdm" path="res://assets/Stickman/White/Walk/Walk_19.png" id="34_o1ysl"]
+[ext_resource type="Texture2D" uid="uid://ck21gj7rhnd2b" path="res://assets/Stickman/White/Punch/Punch_19.png" id="34_o8euf"]
+[ext_resource type="Texture2D" uid="uid://bua8lfo6vihoc" path="res://assets/Stickman/White/Walk/Walk_20.png" id="35_2yru8"]
+[ext_resource type="Texture2D" uid="uid://ppuvkicuyvb2" path="res://assets/Stickman/White/Punch/Punch_20.png" id="35_qictg"]
+[ext_resource type="Texture2D" uid="uid://8x1y0jbct6t2" path="res://assets/Stickman/White/Punch/Punch_21.png" id="36_0gv2i"]
+[ext_resource type="Texture2D" uid="uid://bxnbtvo6fmyxy" path="res://assets/Stickman/White/Walk/Walk_21.png" id="36_6bnd8"]
+[ext_resource type="Texture2D" uid="uid://cd7nb10iyu6gn" path="res://assets/Stickman/White/Punch/Punch_22.png" id="37_jerrv"]
+[ext_resource type="Texture2D" uid="uid://ds5wryeq6xkgo" path="res://assets/Stickman/White/Walk/Walk_22.png" id="37_nkupk"]
+[ext_resource type="Texture2D" uid="uid://bq3pcqw81cfoo" path="res://assets/Stickman/White/Punch/Punch_23.png" id="38_4hh8h"]
+[ext_resource type="Texture2D" uid="uid://c5nqpn4eenxhu" path="res://assets/Stickman/White/Walk/Walk_23.png" id="38_ywuwf"]
+[ext_resource type="Texture2D" uid="uid://bpikbkbv7g6si" path="res://assets/Stickman/White/Punch/Punch_24.png" id="39_iovkh"]
+[ext_resource type="Texture2D" uid="uid://cnad0kaurjgh1" path="res://assets/Stickman/White/Walk/Walk_24.png" id="39_ltim4"]
+[ext_resource type="Texture2D" uid="uid://t01emdvl47vu" path="res://assets/Stickman/White/Punch/Punch_25.png" id="40_554vd"]
+[ext_resource type="Texture2D" uid="uid://bkhtllk1nwt81" path="res://assets/Stickman/White/Walk/Walk_25.png" id="40_yn31j"]
+[ext_resource type="Texture2D" uid="uid://dwmcvpn063mti" path="res://assets/Stickman/White/Punch/Punch_26.png" id="41_5jdsu"]
+[ext_resource type="Texture2D" uid="uid://5tf4sfsjneks" path="res://assets/Stickman/White/Walk/Walk_26.png" id="41_nq0cc"]
+[ext_resource type="Texture2D" uid="uid://dl3glut27ojdc" path="res://assets/Stickman/White/Punch/Punch_27.png" id="42_0aka6"]
+[ext_resource type="Texture2D" uid="uid://in7sis4mpmfj" path="res://assets/Stickman/White/Walk/Walk_27.png" id="42_7px2d"]
+[ext_resource type="Texture2D" uid="uid://de87w0oqcewju" path="res://assets/Stickman/White/Walk/Walk_28.png" id="43_4ucxr"]
+[ext_resource type="Texture2D" uid="uid://dtxn02v8428ul" path="res://assets/Stickman/White/Punch/Punch_28.png" id="43_u2dxq"]
+[ext_resource type="Texture2D" uid="uid://dn5fq6xne6txp" path="res://assets/Stickman/White/Punch/Punch_29.png" id="44_6tj1y"]
+[ext_resource type="Texture2D" uid="uid://cu5fmu3df5ihe" path="res://assets/Stickman/White/Walk/Walk_29.png" id="44_u2oma"]
+[ext_resource type="Texture2D" uid="uid://de4veuxtvkw1g" path="res://assets/Stickman/White/Punch/Punch_30.png" id="45_2m1dd"]
+[ext_resource type="Texture2D" uid="uid://dvhyfyfcnxklv" path="res://assets/Stickman/White/Walk/Walk_30.png" id="45_ugu30"]
+[ext_resource type="Texture2D" uid="uid://c0qrvn8r277a7" path="res://assets/Stickman/White/Walk/Walk_31.png" id="46_m4ml3"]
+[ext_resource type="Texture2D" uid="uid://dtvl3d4g0r4pe" path="res://assets/Stickman/White/Punch/Punch_31.png" id="46_svshu"]
+[ext_resource type="Texture2D" uid="uid://cv7ymhd6rcg0u" path="res://assets/Stickman/White/Punch/Punch_32.png" id="47_fhj2t"]
+[ext_resource type="Texture2D" uid="uid://b1lntvxe14vnt" path="res://assets/Stickman/White/Walk/Walk_32.png" id="47_vvlaq"]
+[ext_resource type="Texture2D" uid="uid://g6f3ygnq7752" path="res://assets/Stickman/White/Punch/Punch_33.png" id="48_tlmd7"]
+[ext_resource type="Texture2D" uid="uid://dovg2usot4157" path="res://assets/Stickman/White/Punch/Punch_34.png" id="49_2wa7n"]
+[ext_resource type="Texture2D" uid="uid://bo116x0cy8qkr" path="res://assets/Stickman/White/Punch/Punch_35.png" id="50_w0flh"]
+[ext_resource type="Texture2D" uid="uid://cqrfxc05epe3n" path="res://assets/Stickman/White/Punch/Punch_36.png" id="51_lx11y"]
+[ext_resource type="Texture2D" uid="uid://d1ou2lgvka8ex" path="res://assets/Stickman/White/Punch/Punch_37.png" id="52_u57qg"]
+[ext_resource type="Texture2D" uid="uid://cj2kb5gsh2al0" path="res://assets/Stickman/White/Punch/Punch_38.png" id="53_xp1pm"]
+[ext_resource type="Texture2D" uid="uid://cofc5n57o6v5v" path="res://assets/Stickman/White/Punch/Punch_39.png" id="54_ub6a5"]
+[ext_resource type="Texture2D" uid="uid://dtj3m0c7ih5df" path="res://assets/Stickman/White/Punch/Punch_40.png" id="55_w8xam"]
+[ext_resource type="Texture2D" uid="uid://d07fk74a66bqd" path="res://assets/Stickman/White/Punch/Punch_41.png" id="56_l61yw"]
+[ext_resource type="Texture2D" uid="uid://cllnonpxlsoch" path="res://assets/Stickman/White/Punch/Punch_42.png" id="57_u8klw"]
+[ext_resource type="Texture2D" uid="uid://mwmedk5tfn2c" path="res://assets/Stickman/White/Punch/Punch_43.png" id="58_ue1fm"]
+[ext_resource type="Texture2D" uid="uid://ddtor5hw8s7df" path="res://assets/Stickman/White/Punch/Punch_44.png" id="59_ke2hu"]
+[ext_resource type="Texture2D" uid="uid://gjm5ku74mmay" path="res://assets/Stickman/White/Punch/Punch_45.png" id="60_uvqai"]
+[ext_resource type="Texture2D" uid="uid://cqvi8jc1150eg" path="res://assets/Stickman/White/Punch/Punch_46.png" id="61_wjkm4"]
+[ext_resource type="Texture2D" uid="uid://gyn5uromwfmc" path="res://assets/Stickman/White/Punch/Punch_47.png" id="62_ndi1l"]
+[ext_resource type="Texture2D" uid="uid://devvm1ryicnwh" path="res://assets/Stickman/White/Punch/Punch_48.png" id="63_xgcga"]
+[ext_resource type="Texture2D" uid="uid://bqcpnwomoh1la" path="res://assets/Stickman/White/Death/Death_01.png" id="64_ji87p"]
+[ext_resource type="Texture2D" uid="uid://ct1xgs0lod183" path="res://assets/Stickman/White/Death/Death_02.png" id="65_e1sp0"]
+[ext_resource type="Texture2D" uid="uid://dyh7t21v50e00" path="res://assets/Stickman/White/Death/Death_03.png" id="66_0kagv"]
+[ext_resource type="Texture2D" uid="uid://cuue2smvwgnr6" path="res://assets/Stickman/White/Death/Death_04.png" id="67_slk07"]
+[ext_resource type="Texture2D" uid="uid://dc54klhgpnd80" path="res://assets/Stickman/White/Death/Death_05.png" id="68_6wr7l"]
+[ext_resource type="Texture2D" uid="uid://caa036edkfko6" path="res://assets/Stickman/White/Death/Death_06.png" id="69_xkbib"]
+[ext_resource type="Texture2D" uid="uid://ctomv3kg110o" path="res://assets/Stickman/White/Death/Death_07.png" id="70_qubun"]
+[ext_resource type="Texture2D" uid="uid://bseb3x3vk06ih" path="res://assets/Stickman/White/Death/Death_08.png" id="71_yu7be"]
+[ext_resource type="Texture2D" uid="uid://bm37r02vjd1fp" path="res://assets/Stickman/White/Death/Death_09.png" id="72_f05sv"]
+[ext_resource type="Texture2D" uid="uid://dguuaypihscpy" path="res://assets/Stickman/White/Death/Death_10.png" id="73_l1kvo"]
+[ext_resource type="Texture2D" uid="uid://cdo3miidsm6qd" path="res://assets/Stickman/White/Death/Death_11.png" id="74_dfgoc"]
+[ext_resource type="Texture2D" uid="uid://byy2uy374crmt" path="res://assets/Stickman/White/Death/Death_12.png" id="75_snn8d"]
+[ext_resource type="Texture2D" uid="uid://crku44ucw2e2g" path="res://assets/Stickman/White/Death/Death_13.png" id="76_oblvy"]
+[ext_resource type="Texture2D" uid="uid://bbrwr5fuk0nc8" path="res://assets/Stickman/White/Death/Death_14.png" id="77_agu3c"]
+[ext_resource type="Texture2D" uid="uid://d27c728ou65pn" path="res://assets/Stickman/White/Death/Death_15.png" id="78_i2wfq"]
+[ext_resource type="Texture2D" uid="uid://fm2s6lng2rll" path="res://assets/Stickman/White/Death/Death_16.png" id="79_vbvr7"]
+[ext_resource type="Texture2D" uid="uid://belwcsc8xdimx" path="res://assets/Stickman/White/Death/Death_17.png" id="80_wcsap"]
+[ext_resource type="Texture2D" uid="uid://dk56q7cgtihne" path="res://assets/Stickman/White/Death/Death_18.png" id="81_a58c5"]
+[ext_resource type="Texture2D" uid="uid://b4jrlk7b8cgim" path="res://assets/Stickman/White/Death/Death_19.png" id="82_bfuq5"]
+[ext_resource type="Texture2D" uid="uid://bh4g6x50gcda0" path="res://assets/Stickman/White/Death/Death_20.png" id="83_37ngv"]
+[ext_resource type="Texture2D" uid="uid://bhnd7tpfe4am8" path="res://assets/Stickman/White/Death/Death_21.png" id="84_6mx85"]
+[ext_resource type="Texture2D" uid="uid://dnuy83ja5im42" path="res://assets/Stickman/White/Death/Death_22.png" id="85_422i7"]
+[ext_resource type="Texture2D" uid="uid://cv1ivnrw27qf7" path="res://assets/Stickman/White/Death/Death_23.png" id="86_7n2dq"]
+[ext_resource type="Texture2D" uid="uid://jwebbt85gk8s" path="res://assets/Stickman/White/Death/Death_24.png" id="87_1pvia"]
+[ext_resource type="Texture2D" uid="uid://8cqpfticpl71" path="res://assets/Stickman/White/Death/Death_25.png" id="88_o21hu"]
+[ext_resource type="Texture2D" uid="uid://dmi3t8hkn43q5" path="res://assets/Stickman/White/Idle/Idle_01.png" id="89_qv5w1"]
+[ext_resource type="Texture2D" uid="uid://dmb0br7dqn2i5" path="res://assets/Stickman/White/Idle/Idle_02.png" id="90_4mqv6"]
+[ext_resource type="Texture2D" uid="uid://dumdsbx5cbn41" path="res://assets/Stickman/White/Idle/Idle_03.png" id="91_6spnq"]
+[ext_resource type="Texture2D" uid="uid://bwp12j8bpiau1" path="res://assets/Stickman/White/Idle/Idle_04.png" id="92_umb57"]
+[ext_resource type="Texture2D" uid="uid://bjdlc83xvc8na" path="res://assets/Stickman/White/Idle/Idle_05.png" id="93_78c3g"]
+[ext_resource type="Texture2D" uid="uid://di25lrhl5f4i5" path="res://assets/Stickman/White/Idle/Idle_06.png" id="94_vkdv8"]
+[ext_resource type="Texture2D" uid="uid://cjo7byeeswgsg" path="res://assets/Stickman/White/Idle/Idle_07.png" id="95_w4e10"]
+[ext_resource type="Texture2D" uid="uid://coglgdxn3nkbt" path="res://assets/Stickman/White/Idle/Idle_08.png" id="96_1j13h"]
+[ext_resource type="Texture2D" uid="uid://cfvrkkoixkc3m" path="res://assets/Stickman/White/Idle/Idle_09.png" id="97_3x7gu"]
+[ext_resource type="Texture2D" uid="uid://boe0elxol8oav" path="res://assets/Stickman/White/Idle/Idle_10.png" id="98_71yxa"]
+[ext_resource type="Texture2D" uid="uid://ccefemqfrv1at" path="res://assets/Stickman/White/Idle/Idle_11.png" id="99_cbapo"]
+[ext_resource type="Texture2D" uid="uid://dj3w8rlxu10gs" path="res://assets/Stickman/White/Idle/Idle_12.png" id="100_xyw1w"]
+[ext_resource type="Texture2D" uid="uid://b148b5yly6maf" path="res://assets/Stickman/White/Idle/Idle_13.png" id="101_o1vwb"]
+
+[sub_resource type="Animation" id="Animation_uh6rw"]
+length = 0.5
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton2D/Hip/Spine:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0, -0.25, 0.35, 0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton2D/Hip/Spine/Arm_R:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0, -1.2, 1.3, 0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton2D/Hip/Spine/Arm_R/Forearm_R:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0, -0.8, 0.2, 0.0]
+}
+
+[sub_resource type="Animation" id="Animation_cjj1l"]
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton2D/Hip/Spine:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5, 1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.04, 0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton2D/Hip/Spine/Head:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.5, 1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, -0.05, 0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton2D/Hip/Spine/Arm_L:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.5, 1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.08, 0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Skeleton2D/Hip/Spine/Arm_R:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.5, 1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, -0.08, 0.0]
+}
+
+[sub_resource type="Animation" id="Animation_d7e2g"]
+length = 0.8
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton2D/Hip/Thigh_L:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.4, 0.0, -0.4, 0.0, 0.4]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton2D/Hip/Thigh_R:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.4, 0.0, 0.4, 0.0, -0.4]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton2D/Hip/Thigh_L/Shin_L:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.1, 0.4, 0.1, 0.0, 0.1]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Skeleton2D/Hip/Thigh_R/Shin_R:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.1, 0.0, 0.1, 0.4, 0.1]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Skeleton2D/Hip/Spine/Arm_L:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [-0.4, 0.4, -0.4]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Skeleton2D/Hip/Spine/Arm_R:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.4, -0.4, 0.4]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Skeleton2D/Hip/Spine:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.05, 0.0, 0.05, 0.0, 0.05]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_pmlj0"]
+_data = {
+&"attack": SubResource("Animation_uh6rw"),
+&"idle": SubResource("Animation_cjj1l"),
+&"walk": SubResource("Animation_d7e2g")
+}
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_0hxub"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("16_rep78")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_dlm2l")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_ex0fi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_l3d7m")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_xkkd7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_7gnax")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_s8qwe")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_hf81k")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_thwwc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_b36gn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("26_sb4j8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27_u0fbe")
+}, {
+"duration": 1.0,
+"texture": ExtResource("28_0foh7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29_mecdw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("30_khwr8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31_hiyub")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32_exe78")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33_up0yt")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_o8euf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("35_qictg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("36_0gv2i")
+}, {
+"duration": 1.0,
+"texture": ExtResource("37_jerrv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("38_4hh8h")
+}, {
+"duration": 1.0,
+"texture": ExtResource("39_iovkh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("40_554vd")
+}, {
+"duration": 1.0,
+"texture": ExtResource("41_5jdsu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("42_0aka6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("43_u2dxq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("44_6tj1y")
+}, {
+"duration": 1.0,
+"texture": ExtResource("45_2m1dd")
+}, {
+"duration": 1.0,
+"texture": ExtResource("46_svshu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("47_fhj2t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("48_tlmd7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("49_2wa7n")
+}, {
+"duration": 1.0,
+"texture": ExtResource("50_w0flh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("51_lx11y")
+}, {
+"duration": 1.0,
+"texture": ExtResource("52_u57qg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("53_xp1pm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("54_ub6a5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("55_w8xam")
+}, {
+"duration": 1.0,
+"texture": ExtResource("56_l61yw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("57_u8klw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("58_ue1fm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("59_ke2hu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("60_uvqai")
+}, {
+"duration": 1.0,
+"texture": ExtResource("61_wjkm4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("62_ndi1l")
+}, {
+"duration": 1.0,
+"texture": ExtResource("63_xgcga")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 22.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("64_ji87p")
+}, {
+"duration": 1.0,
+"texture": ExtResource("65_e1sp0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("66_0kagv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("67_slk07")
+}, {
+"duration": 1.0,
+"texture": ExtResource("68_6wr7l")
+}, {
+"duration": 1.0,
+"texture": ExtResource("69_xkbib")
+}, {
+"duration": 1.0,
+"texture": ExtResource("70_qubun")
+}, {
+"duration": 1.0,
+"texture": ExtResource("71_yu7be")
+}, {
+"duration": 1.0,
+"texture": ExtResource("72_f05sv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("73_l1kvo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("74_dfgoc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("75_snn8d")
+}, {
+"duration": 1.0,
+"texture": ExtResource("76_oblvy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("77_agu3c")
+}, {
+"duration": 1.0,
+"texture": ExtResource("78_i2wfq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("79_vbvr7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("80_wcsap")
+}, {
+"duration": 1.0,
+"texture": ExtResource("81_a58c5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("82_bfuq5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("83_37ngv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("84_6mx85")
+}, {
+"duration": 1.0,
+"texture": ExtResource("85_422i7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("86_7n2dq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("87_1pvia")
+}, {
+"duration": 1.0,
+"texture": ExtResource("88_o21hu")
+}],
+"loop": 0,
+"name": &"die",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("89_qv5w1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("90_4mqv6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("91_6spnq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("92_umb57")
+}, {
+"duration": 1.0,
+"texture": ExtResource("93_78c3g")
+}, {
+"duration": 1.0,
+"texture": ExtResource("94_vkdv8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("95_w4e10")
+}, {
+"duration": 1.0,
+"texture": ExtResource("96_1j13h")
+}, {
+"duration": 1.0,
+"texture": ExtResource("97_3x7gu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("98_71yxa")
+}, {
+"duration": 1.0,
+"texture": ExtResource("99_cbapo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("100_xyw1w")
+}, {
+"duration": 1.0,
+"texture": ExtResource("101_o1vwb")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("23_kplka")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_dqytk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_nxf82")
+}, {
+"duration": 1.0,
+"texture": ExtResource("26_4cqni")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27_2j3jw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("28_wutsg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29_afyjj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("30_r5mk5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31_4e6iu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32_t33tk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33_l0ruw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_o1ysl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("35_2yru8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("36_6bnd8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("37_nkupk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("38_ywuwf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("39_ltim4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("40_yn31j")
+}, {
+"duration": 1.0,
+"texture": ExtResource("41_nq0cc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("42_7px2d")
+}, {
+"duration": 1.0,
+"texture": ExtResource("43_4ucxr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("44_u2oma")
+}, {
+"duration": 1.0,
+"texture": ExtResource("45_ugu30")
+}, {
+"duration": 1.0,
+"texture": ExtResource("46_m4ml3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("47_vvlaq")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 22.0
+}]
+
+[node name="UnitMeshRig" type="Node2D" unique_id=110088061]
+script = ExtResource("1_cjj1l")
+
+[node name="Skeleton2D" type="Skeleton2D" parent="." unique_id=1115609576]
+visible = false
+
+[node name="Hip" type="Bone2D" parent="Skeleton2D" unique_id=299584745]
+position = Vector2(-25, 53)
+rest = Transform2D(1, 0, 0, 1, -11, 45)
+auto_calculate_length_and_angle = false
+length = 25.0
+bone_angle = 0.0
+
+[node name="Spine" type="Bone2D" parent="Skeleton2D/Hip" unique_id=324236199]
+position = Vector2(8, -107)
+scale = Vector2(0.9999998, 0.9999998)
+rest = Transform2D(1, 0, 0, 1, 5, -105)
+auto_calculate_length_and_angle = false
+length = 25.0
+bone_angle = 0.0
+
+[node name="Head" type="Bone2D" parent="Skeleton2D/Hip/Spine" unique_id=549464633]
+position = Vector2(14, -48)
+rotation = -0.0073082275
+rest = Transform2D(1, 0, 0, 1, 8, -79)
+auto_calculate_length_and_angle = false
+length = 25.0
+bone_angle = 0.0
+
+[node name="Head_Sprite" type="Sprite2D" parent="Skeleton2D/Hip/Spine/Head" unique_id=1731095471]
+position = Vector2(216.15506, -20.420858)
+scale = Vector2(1, 1.0248777)
+texture = ExtResource("2_pely8")
+
+[node name="Arm_L" type="Bone2D" parent="Skeleton2D/Hip/Spine" unique_id=1472359259]
+position = Vector2(-41, 2)
+rotation = -0.4
+scale = Vector2(0.9999996, 0.9999996)
+rest = Transform2D(1, 0, 0, 1, -46, 5)
+auto_calculate_length_and_angle = false
+length = 25.0
+bone_angle = 0.0
+
+[node name="Forearm_L" type="Bone2D" parent="Skeleton2D/Hip/Spine/Arm_L" unique_id=2063248370]
+position = Vector2(-36, 53)
+rest = Transform2D(1, 0, 0, 1, -36, 53)
+auto_calculate_length_and_angle = false
+length = 25.0
+bone_angle = 0.0
+
+[node name="Forearm_L_Sprite" type="Sprite2D" parent="Skeleton2D/Hip/Spine/Arm_L/Forearm_L" unique_id=1032729422]
+z_index = -1
+position = Vector2(190.1593, 108.80528)
+texture = ExtResource("3_6sttf")
+
+[node name="Arm_L_Sprite" type="Sprite2D" parent="Skeleton2D/Hip/Spine/Arm_L" unique_id=2042079057]
+z_index = -1
+position = Vector2(168.66603, 94.110664)
+texture = ExtResource("4_g3bjd")
+
+[node name="Arm_R" type="Bone2D" parent="Skeleton2D/Hip/Spine" unique_id=1336040069]
+position = Vector2(25, 18)
+scale = Vector2(0.9999997, 0.9999997)
+rest = Transform2D(1, 0, 0, 1, 25, 5)
+auto_calculate_length_and_angle = false
+length = 25.0
+bone_angle = 0.0
+
+[node name="Forearm_R" type="Bone2D" parent="Skeleton2D/Hip/Spine/Arm_R" unique_id=171383398]
+position = Vector2(25, 75)
+rest = Transform2D(1, 0, 0, 1, 25, 75)
+auto_calculate_length_and_angle = false
+length = 25.0
+bone_angle = 0.0
+
+[node name="Forearm_R_Sprite" type="Sprite2D" parent="Skeleton2D/Hip/Spine/Arm_R/Forearm_R" unique_id=1324313254]
+z_index = 1
+position = Vector2(222.00012, -17.999966)
+texture = ExtResource("5_lj4v6")
+
+[node name="Arm_R_Sprite" type="Sprite2D" parent="Skeleton2D/Hip/Spine/Arm_R" unique_id=1234368953]
+z_index = 1
+position = Vector2(391.00018, -19.000015)
+texture = ExtResource("6_ripaq")
+
+[node name="Spine_Sprite" type="Sprite2D" parent="Skeleton2D/Hip/Spine" unique_id=1932467205]
+position = Vector2(456.00006, 154.00003)
+texture = ExtResource("7_mn7ew")
+
+[node name="Thigh_L" type="Bone2D" parent="Skeleton2D/Hip" unique_id=328613985]
+position = Vector2(-26, 37)
+rotation = 0.4
+scale = Vector2(0.9999996, 0.9999996)
+rest = Transform2D(1, 0, 0, 1, -26, 37)
+auto_calculate_length_and_angle = false
+length = 25.0
+bone_angle = 0.0
+
+[node name="Shin_L" type="Bone2D" parent="Skeleton2D/Hip/Thigh_L" unique_id=1107630638]
+position = Vector2(-28.034843, 67.223885)
+rotation = 0.1
+rest = Transform2D(1, 0, 0, 1, -10, 76)
+auto_calculate_length_and_angle = false
+length = 25.0
+bone_angle = 0.0
+
+[node name="Foot_L" type="Bone2D" parent="Skeleton2D/Hip/Thigh_L/Shin_L" unique_id=983186930]
+position = Vector2(-48, 71)
+rest = Transform2D(1, 0, 0, 1, -48, 71)
+auto_calculate_length_and_angle = false
+length = 25.0
+bone_angle = 0.0
+
+[node name="Foot_L_Sprite" type="Sprite2D" parent="Skeleton2D/Hip/Thigh_L/Shin_L/Foot_L" unique_id=1052304776]
+z_index = -1
+position = Vector2(23.777313, -11.04781)
+texture = ExtResource("8_d62cx")
+
+[node name="Shin_L_Sprite" type="Sprite2D" parent="Skeleton2D/Hip/Thigh_L/Shin_L" unique_id=1206805645]
+z_index = -1
+position = Vector2(-122.50438, 3.11277)
+texture = ExtResource("9_f6n06")
+
+[node name="Thigh_L_Sprite" type="Sprite2D" parent="Skeleton2D/Hip/Thigh_L" unique_id=593418247]
+z_index = -1
+position = Vector2(-284.27948, 80.020355)
+texture = ExtResource("10_n3ojs")
+
+[node name="Thigh_R" type="Bone2D" parent="Skeleton2D/Hip" unique_id=1296370098]
+position = Vector2(18, 26)
+rotation = -0.4
+scale = Vector2(0.9999996, 0.9999996)
+rest = Transform2D(1, 0, 0, 1, 26, 26)
+auto_calculate_length_and_angle = false
+length = 25.0
+bone_angle = 0.0
+
+[node name="Shin_R" type="Bone2D" parent="Skeleton2D/Hip/Thigh_R" unique_id=728587195]
+position = Vector2(37, 26)
+rotation = 0.1
+rest = Transform2D(1, 0, 0, 1, 34, 63)
+auto_calculate_length_and_angle = false
+length = 25.0
+bone_angle = 0.0
+
+[node name="Foot_R" type="Bone2D" parent="Skeleton2D/Hip/Thigh_R/Shin_R" unique_id=1536483279]
+position = Vector2(-11, 82)
+rest = Transform2D(1, 0, 0, 1, 0, 95)
+auto_calculate_length_and_angle = false
+length = 25.0
+bone_angle = 0.0
+
+[node name="Foot_R_Sprite" type="Sprite2D" parent="Skeleton2D/Hip/Thigh_R/Shin_R/Foot_R" unique_id=690570921]
+z_index = 1
+texture = ExtResource("11_ncnpi")
+
+[node name="Shin_R_Sprite" type="Sprite2D" parent="Skeleton2D/Hip/Thigh_R/Shin_R" unique_id=755816445]
+z_index = 1
+position = Vector2(-12.241211, 49.033398)
+texture = ExtResource("12_sg0e8")
+
+[node name="Thigh_R_Sprite" type="Sprite2D" parent="Skeleton2D/Hip/Thigh_R" unique_id=307715904]
+z_index = 1
+position = Vector2(-122.9686, -227.87448)
+texture = ExtResource("13_fd6xm")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=554914521]
+libraries/ = SubResource("AnimationLibrary_pmlj0")
+script = ExtResource("1_uh6rw")
+
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=325885638]
+
+[node name="Polygon2D" type="Polygon2D" parent="." unique_id=1682304654]
+visible = false
+position = Vector2(-13, 40)
+texture = ExtResource("2_cjj1l")
+skeleton = NodePath("../Skeleton2D")
+polygon = PackedVector2Array(7, -209, 7, -207.3, -5.300003, -202, -7.899994, -202, -17.899994, -191, -19.300003, -191, -24.300003, -179, -25.899994, -179, -27, -162.1, -27, -153.5, -13.800003, -131.1, -15, -128.5, -15, -127.600006, -36.100006, -122, -40.699997, -122, -48.699997, -116, -51, -116, -93, -59, -94.600006, -59, -95.7, -54, -97, -54, -96, 5, -96, 9.600006, -99, 25.799988, -99, 29.700012, -93, 37.600006, -93, 39.600006, -85, 41.5, -85, 43, -66.8, 43, -59.800003, 30, -57.699997, 30, -59, 19.799988, -59, 15.200012, -68, 5.100006, -68, -9, -63, -29.800003, -63, -45.199997, -49.699997, -58.600006, -47, -41.699997, -47, -21.399994, -53.699997, 11, -54.899994, 11, -58, 95, -58, 98.20001, -73.899994, 117, -75.399994, 117, -89, 152.6, -89, 155.5, -104.2, 186, -105.2, 186, -106.3, 188, -95, 207.4, -95, 210.1, -89, 214.1, -89, 215.6, -79.2, 218, -62.5, 218, -53.5, 213, -50.699997, 213, -52, 203.70001, -52, 201, -63.300003, 192, -68, 181.6, -68, 179.6, -21.899994, 110, -20.399994, 110, -6.699997, 46.399994, 34.700012, 94.600006, 32.200012, 115, 30.700012, 115, 36.200012, 158, 37, 158, 37, 177.6, 34, 184.6, 34, 199.20001, 41, 203.1, 41, 204.79999, 77, 207.79999, 77, 209.29999, 87.20001, 208, 94.70001, 208, 100.70001, 203, 103, 203, 103, 195.20001, 99, 191.20001, 99, 189.70001, 79.399994, 181, 77.70001, 181, 68.79999, 173, 68.100006, 173, 73, 89.100006, 73, 83.5, 51, 46.5, 51, 44.299988, 20, 3, 17, -10.399994, 17, -20, 21.600006, -36.899994, 25, -26.699997, 25, -23.199997, 29, -19.199997, 29, -17.100006, 63.200012, 14, 64.600006, 14, 67, 20.399994, 67, 22.899994, 80, 34.899994, 80, 38.100006, 93.399994, 32, 95.899994, 32, 106, 19.700012, 106, 16.399994, 94, -0.69999695, 94, -2.600006, 83.20001, -5, 81, -5, 52, -42, 43, -97.3, 43, -100.7, 37, -107.8, 37, -109.100006, 22, -119.100006, 35.100006, -123, 37.799988, -123, 52.799988, -138, 54.5, -138, 60.5, -158, 62.399994, -158, 59, -177.3, 59, -180.7, 51, -191.7, 51, -194, 40, -202.1, 40, -203.5, 27, -207.5, 27, -209, 1.8961487, -126.15532, 28.444305, -90.12569, -37.92607, -105.29607, -79.644585, -46.51088, -79.644585, 23.65207, 43.61467, -31.340515, 89.12578, 14.170593, -9.481628, 23.65207, -41.71866, 101.40024, 56.88875, 93.81503, 53.096146, 190.52615, -87.229774, 188.62985)
+uv = PackedVector2Array(263, 47, 263, 48.7, 250.7, 54, 248.1, 54, 238.1, 65, 236.7, 65, 231.7, 77, 230.1, 77, 229, 93.9, 229, 102.5, 242.2, 124.9, 241, 127.5, 241, 128.4, 219.9, 134, 215.3, 134, 207.3, 140, 205, 140, 163, 197, 161.4, 197, 160.3, 202, 159, 202, 160, 261, 160, 265.6, 157, 281.8, 157, 285.7, 163, 293.6, 163, 295.6, 171, 297.5, 171, 299, 189.2, 299, 196.2, 286, 198.3, 286, 197, 275.8, 197, 271.2, 188, 261.1, 188, 247, 193, 226.2, 193, 210.8, 206.3, 197.4, 209, 214.3, 209, 234.6, 202.3, 267, 201.1, 267, 198, 351, 198, 354.2, 182.1, 373, 180.6, 373, 167, 408.6, 167, 411.5, 151.8, 442, 150.8, 442, 149.7, 444, 161, 463.4, 161, 466.1, 167, 470.1, 167, 471.6, 176.8, 474, 193.5, 474, 202.5, 469, 205.3, 469, 204, 459.7, 204, 457, 192.7, 448, 188, 437.6, 188, 435.6, 234.1, 366, 235.6, 366, 249.3, 302.4, 290.7, 350.6, 288.2, 371, 286.7, 371, 292.2, 414, 293, 414, 293, 433.6, 290, 440.6, 290, 455.2, 297, 459.1, 297, 460.8, 333, 463.8, 333, 465.3, 343.2, 464, 350.7, 464, 356.7, 459, 359, 459, 359, 451.2, 355, 447.2, 355, 445.7, 335.4, 437, 333.7, 437, 324.8, 429, 324.1, 429, 329, 345.1, 329, 339.5, 307, 302.5, 307, 300.3, 276, 259, 273, 245.6, 273, 236, 277.6, 219.1, 281, 229.3, 281, 232.8, 285, 236.8, 285, 238.9, 319.2, 270, 320.6, 270, 323, 276.4, 323, 278.9, 336, 290.9, 336, 294.1, 349.4, 288, 351.9, 288, 362, 275.7, 362, 272.4, 350, 255.3, 350, 253.4, 339.2, 251, 337, 251, 308, 214, 299, 158.7, 299, 155.3, 293, 148.2, 293, 146.9, 278, 136.9, 291.1, 133, 293.8, 133, 308.8, 118, 310.5, 118, 316.5, 98, 318.4, 98, 315, 78.7, 315, 75.3, 307, 64.3, 307, 62, 296, 53.9, 296, 52.5, 283, 48.5, 283, 47, 1.8961487, -126.15532, 28.444305, -90.12569, -37.92607, -105.29607, -79.644585, -46.51088, -79.644585, 23.65207, 43.61467, -31.340515, 89.12578, 14.170593, -9.481628, 23.65207, -41.71866, 101.40024, 56.88875, 93.81503, 53.096146, 190.52615, -87.229774, 188.62985)
+polygons = [PackedInt32Array(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136), PackedInt32Array(5, 124, 132), PackedInt32Array(12, 1, 128), PackedInt32Array(9, 136, 126), PackedInt32Array(12, 124, 9), PackedInt32Array(12, 124, 136), PackedInt32Array(1, 3, 128), PackedInt32Array(1, 8, 130), PackedInt32Array(122, 121, 38), PackedInt32Array(12, 117, 38), PackedInt32Array(122, 16, 38), PackedInt32Array(119, 98, 38), PackedInt32Array(121, 98, 38), PackedInt32Array(117, 118, 98), PackedInt32Array(12, 122, 38), PackedInt32Array(124, 3, 12), PackedInt32Array(119, 12, 122), PackedInt32Array(12, 14, 97), PackedInt32Array(16, 20, 38), PackedInt32Array(37, 22, 20), PackedInt32Array(38, 37, 20), PackedInt32Array(37, 22, 36), PackedInt32Array(29, 22, 35), PackedInt32Array(29, 28, 22), PackedInt32Array(24, 35, 28), PackedInt32Array(36, 20, 29), PackedInt32Array(29, 22, 35), PackedInt32Array(34, 20, 22), PackedInt32Array(67, 38, 98), PackedInt32Array(117, 104, 98), PackedInt32Array(116, 117, 104), PackedInt32Array(102, 98, 97), PackedInt32Array(104, 112, 108), PackedInt32Array(112, 116, 104), PackedInt32Array(110, 114, 106), PackedInt32Array(39, 44, 66), PackedInt32Array(67, 44, 39), PackedInt32Array(95, 39, 66), PackedInt32Array(68, 95, 92), PackedInt32Array(68, 67, 95), PackedInt32Array(94, 40, 67), PackedInt32Array(95, 40, 67), PackedInt32Array(68, 79, 92), PackedInt32Array(70, 77, 92), PackedInt32Array(44, 64, 66), PackedInt32Array(44, 66, 46), PackedInt32Array(46, 64, 48), PackedInt32Array(46, 66, 64), PackedInt32Array(57, 61, 60, 58), PackedInt32Array(61, 51, 57), PackedInt32Array(62, 48, 51), PackedInt32Array(64, 57, 52), PackedInt32Array(51, 53, 62), PackedInt32Array(53, 61, 55), PackedInt32Array(61, 51, 57), PackedInt32Array(79, 74, 90), PackedInt32Array(79, 86, 88), PackedInt32Array(81, 86, 84), PackedInt32Array(79, 90, 77), PackedInt32Array(72, 91, 79), PackedInt32Array(72, 90, 77), PackedInt32Array(79, 86, 83), PackedInt32Array(81, 86, 83), PackedInt32Array(88, 86, 80), PackedInt32Array(95, 38, 98), PackedInt32Array(77, 75, 73), PackedInt32Array(77, 79, 86), PackedInt32Array(77, 88, 83), PackedInt32Array(90, 82, 77), PackedInt32Array(72, 77, 90), PackedInt32Array(70, 67, 94), PackedInt32Array(70, 90, 94), PackedInt32Array(90, 67, 92), PackedInt32Array(79, 70, 86)]
+bones = ["Hip", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.4364823, 0.4634754, 0, 0, 0, 0, 0, 0, 0.46435237, 0.50175196, 0.49741167, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.4727699, 0.47441617, 0.4582985, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0), "Hip/Spine", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.44187096, 0.45147842, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.45293835, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "Hip/Spine/Head", PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.5581291, 0.5485216, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.46668002, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "Hip/Spine/Arm_L", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5312282, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0), "Hip/Spine/Arm_L/Forearm_L", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0.5731673, 0.4870928, 0.46855116, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5211668, 1, 1, 1, 0.46877182, 1, 0.53564763, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0.42912275, 0, 0, 0, 0, 0, 0, 0), "Hip/Spine/Arm_R", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5340506, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.46465567, 1, 1, 0.5470617, 0.53331995, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "Hip/Spine/Arm_R/Forearm_R", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5272301, 0.52558386, 0.5417015, 0.46594945, 1, 1, 1, 1, 1, 1, 1, 1, 0.51166415, 0.48878333, 0.53023887, 0.5296215, 0.5697256, 1, 1, 1, 1, 1, 0.53534436, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0), "Hip/Thigh_L", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.42683268, 0.5129072, 0.53144884, 1, 1, 1, 1, 1, 1, 1, 0.5635177, 0.5365246, 0.47883323, 0, 0, 0, 0, 0, 0, 0.498248, 0.50258833, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.57087725, 0, 0, 0, 0, 0, 0, 0), "Hip/Thigh_L/Shin_L", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0.47215965, 0.44924784, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5575928, 0.540528, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0), "Hip/Thigh_L/Shin_L/Foot_L", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5278404, 0.55075216, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1), "Hip/Thigh_R", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "Hip/Thigh_R/Shin_R", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0.4551223, 0.4459472, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.43330055, 0.44185153, 0.45016158, 0.4525432, 0.45651665, 0.45446232, 0.45541912, 0.43348572, 0.43053588, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.48833588, 0.51121664, 0.46976113, 0.47037855, 0.43027443, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0), "Hip/Thigh_R/Shin_R/Foot_R", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.44240716, 0.459472, 0, 0, 0.5448777, 0.55405277, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.56669945, 0.55814844, 0.5498384, 0.5474568, 0.5434834, 0.54553765, 0.5445809, 0.5665143, 0.5694641, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)]
+internal_vertex_count = 12
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=606560786]
+position = Vector2(0.75, -37)
+scale = Vector2(0.75, 1.2)
+sprite_frames = SubResource("SpriteFrames_0hxub")
+animation = &"idle"
+frame_progress = 0.5585608
