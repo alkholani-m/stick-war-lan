@@ -28,58 +28,121 @@ const STATUE_TEX_PATHS: Array = [
 ]
 var _statue_textures: Array = []
 
-# كائن خفيف لتمريره للـ Rigs الحقيقية
-class DummyUnit extends Node2D:
-	var team: int = 0
-	var facing_dir: float = 1.0
-	var unit_scale: float = 1.0
-	var z_height: float = 0.0
-	var knock_rot: float = 0.0
-	var hit_flash: float = 0.0
-	var is_dying: bool = false
-	var death_elapsed: float = 0.0
-	var swing_timer: float = 0.0
-	var _atk_elapsed: float = 0.0
-	var _atk_duration: float = 0.5
-	var _atk_anim_type: String = ""
-	var is_moving: bool = false
-	var walk_phase: float = 0.0
-	var run_blend: float = 0.0
-	var anim_time: float = 0.0
-	var shield_mode: String = "none"
-	var has_spear: bool = true
-	var mining_state: String = "idle"
-	var carried_gold: int = 0
-	var _mine_hit_phase: float = 0.0
-	var battlefield: Node2D = null
-
+# عرض حي وحقيقي لشخصية Spine داخل شاشة الترقيات مع دمج Skins الترقيات الفعلية (0..3)
 class UnitShowcase extends Control:
 	var rig_type: String = "sword"
-	var dummy: DummyUnit = null
+	var _spine: SpineSprite = null
+	var _spine_scale: float = 0.21
+
 	func _init(p_type: String, p_sc: float) -> void:
 		rig_type = p_type
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		dummy = DummyUnit.new()
-		dummy.unit_scale = p_sc
-		dummy.facing_dir = 1.0
-		if rig_type == "spear":
-			dummy.shield_mode = "shield_wall"
-		add_child(dummy)
-	func _process(delta: float) -> void:
-		dummy.anim_time += delta
-		dummy.walk_phase = fmod(dummy.walk_phase + delta * 0.45, 1.0)
-		queue_redraw()
-	func _draw() -> void:
-		draw_set_transform(Vector2(size.x * 0.5, size.y - 10.0), 0.0, Vector2.ONE)
-		modulate = Color.WHITE
+		_spine_scale = p_sc
+
+	func _ready() -> void:
+		if not SpineConfig.has_spine(rig_type):
+			return
+		var cfg: Dictionary = SpineConfig.get_cfg(rig_type)
+		var data_path: String = str(cfg.get("res_path", SpineConfig.SPINE_DATA_PATH))
+		var res: SpineSkeletonDataResource = load(data_path)
+		if res == null:
+			return
+		_spine = SpineSprite.new()
+		_spine.skeleton_data_res = res
+		add_child(_spine)
+		if "default_mix" in res:
+			res.default_mix = 0.12
+
+		var skins: Array = cfg.get("skins", ["default", "default"])
+		var base_skin_name: String = str(skins[0]) if skins.size() > 0 else "default"
+		var skel = _spine.get_skeleton()
+		if skel != null:
+			skel.set_skin_by_name(base_skin_name)
+			skel.set_slots_to_setup_pose()
+			add_to_group("unit_showcases")
+			_apply_upgrade_skins(skel, base_skin_name)
+
+		var cfg_scale: float = float(cfg.get("scale", SpineConfig.BASE_UNIT_SCALE))
+		_spine_scale = cfg_scale * 0.95
+		if rig_type == "giant":
+			_spine_scale *= (1.0 + float(clampi(Net.get_part_level("giant_helm"), 0, 3)) * 0.08)
+		_spine.scale = Vector2(_spine_scale, _spine_scale)
+		_spine.position = Vector2(size.x * 0.5, size.y - 10.0)
+
+		var anims: Dictionary = cfg.get("anims", {})
+		var idle_anim: String = str(anims.get("idle", ""))
+		if not idle_anim.is_empty():
+			var state = _spine.get_animation_state()
+			if state != null:
+				state.set_animation(idle_anim, true, 0)
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_RESIZED and _spine != null:
+			_spine.position = Vector2(size.x * 0.5, size.y - 10.0)
+
+	func _apply_upgrade_skins(skel, _base_skin_name: String) -> void:
+		if Net.selected_skin != "classic":
+			var lvls: Dictionary = {
+				"miner_bag": Net.get_part_level("miner_bag"),
+				"miner_pickaxe": Net.get_part_level("miner_pickaxe"),
+				"sword_blade": Net.get_part_level("sword_blade"),
+				"sword_helm": Net.get_part_level("sword_helm"),
+				"archer_quiver": Net.get_part_level("archer_quiver"),
+				"spear_spear": Net.get_part_level("spear_spear"),
+				"spear_helm": Net.get_part_level("spear_helm"),
+				"spear_shield": Net.get_part_level("spear_shield"),
+				"magikill_staff": Net.get_part_level("magikill_staff"),
+				"magikill_hat": Net.get_part_level("magikill_hat"),
+				"giant_club": Net.get_part_level("giant_club"),
+				"giant_helm": Net.get_part_level("giant_helm"),
+			}
+			SkinDb.apply_unit(skel, rig_type, Net.selected_skin, lvls)
+			return
 		match rig_type:
-			"miner":    MinerRig.draw_unit(self, dummy)
-			"sword":    SwordRig.draw_unit(self, dummy)
-			"archer":   ArcherRig.draw_unit(self, dummy)
-			"spear":    SpearRig.draw_unit(self, dummy)
-			"magikill": MagikillRig.draw_unit(self, dummy)
-			"giant":    GiantRig.draw_unit(self, dummy)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			"miner":
+				var b_lvl: int = clampi(Net.get_part_level("miner_bag"), 0, 3)
+				var p_lvl: int = clampi(Net.get_part_level("miner_pickaxe"), 0, 3)
+				if b_lvl > 0:
+					skel.set_attachment("bag", "upgrades/minerbag%d" % b_lvl)
+				if p_lvl > 0:
+					skel.set_attachment("weapon", "upgrades/miner%d" % p_lvl)
+			"sword":
+				var w_lvl: int = clampi(Net.get_part_level("sword_blade"), 0, 3)
+				var h_lvl: int = clampi(Net.get_part_level("sword_helm"), 0, 3)
+				if w_lvl > 0:
+					skel.set_attachment("weapon", "upgrades/Sword%d" % w_lvl)
+				if h_lvl > 0:
+					skel.set_attachment("helm", "upgrades/swordhelm%d" % h_lvl)
+			"archer":
+				var q_lvl: int = clampi(Net.get_part_level("archer_quiver"), 0, 3)
+				if q_lvl > 0:
+					skel.set_attachment("Quiver1", "upgrades/archidonquiver%d" % q_lvl)
+			"spear":
+				var sp_lvl: int = clampi(Net.get_part_level("spear_spear"), 0, 3)
+				var sh_lvl: int = clampi(Net.get_part_level("spear_helm"), 0, 3)
+				if sp_lvl == 1:
+					skel.set_attachment("weapon", "upgrades/speartanspear2")
+				elif sp_lvl == 2:
+					skel.set_attachment("weapon", "upgrades/speartanspear3")
+				elif sp_lvl >= 3:
+					skel.set_attachment("weapon", "upgrades/golden-spearton-spear")
+				if sh_lvl == 1:
+					skel.set_attachment("helm", "upgrades/speartanhelm2")
+				elif sh_lvl == 2:
+					skel.set_attachment("helm", "upgrades/speartanhelm3")
+				elif sh_lvl >= 3:
+					skel.set_attachment("helm", "upgrades/golden-spearton-helm")
+				var sd_lvl: int = clampi(Net.get_part_level("spear_shield"), 0, 3)
+				if sd_lvl > 0:
+					skel.set_attachment("Arrow1", "classic-spearton-shield-%d" % sd_lvl)
+			"magikill":
+				var st_lvl: int = clampi(Net.get_part_level("magikill_staff"), 0, 3)
+				var mh_lvl: int = clampi(Net.get_part_level("magikill_hat"), 0, 3)
+				if st_lvl > 0:
+					skel.set_attachment("weapon", "upgrades/magikillstaff%d" % st_lvl)
+				if mh_lvl > 0:
+					skel.set_attachment("helm", "upgrades/magikillhat%d" % mh_lvl)
+
 
 # زر مربع ترقية يمتلئ بسائل أخضر (ثلث 1/3 لكل مستوى)
 class LiquidUpgradeSlot extends Button:
@@ -145,44 +208,43 @@ const CAMP_SLOTS: Array = [
 	{
 		"rig": "miner", "sc": 0.96, "x_frac": 0.21,
 		"parts": [
-			{"key": "miner_bag",     "label": "حقيبة العامل", "dx": -84.0, "dy": -52.0},
-			{"key": "miner_pickaxe", "label": "فأس العامل",   "dx":  58.0, "dy": -78.0},
+			{"key": "miner_bag",     "label": "حقيبة العامل", "dx": -56.0, "dy": -52.0},
+			{"key": "miner_pickaxe", "label": "فأس العامل",   "dx":  48.0, "dy": -88.0},
 		]
 	},
 	{
 		"rig": "sword", "sc": 1.00, "x_frac": 0.34,
 		"parts": [
-			{"key": "sword_blade", "label": "سيف السياف",   "dx":  58.0, "dy": -56.0},
-			{"key": "sword_helm",  "label": "عصابة السياف", "dx": -56.0, "dy": -108.0},
+			{"key": "sword_blade", "label": "سيف السياف",   "dx":  50.0, "dy": -62.0},
+			{"key": "sword_helm",  "label": "خوذة السياف",  "dx": -12.0, "dy": -126.0},
 		]
 	},
 	{
 		"rig": "archer", "sc": 0.98, "x_frac": 0.47,
 		"parts": [
-			{"key": "archer_bow",    "label": "قوس الرامي",   "dx":  60.0, "dy": -62.0},
-			{"key": "archer_quiver", "label": "جعبة السهام",  "dx": -62.0, "dy": -82.0},
+			{"key": "archer_quiver", "label": "سهام وجعبة الرامي", "dx": 42.0, "dy": -84.0},
 		]
 	},
 	{
 		"rig": "spear", "sc": 1.00, "x_frac": 0.61,
 		"parts": [
-			{"key": "spear_shield", "label": "درع الرماح",  "dx":  64.0, "dy": -46.0},
-			{"key": "spear_spear",  "label": "رمح الرماح",  "dx": -68.0, "dy": -52.0},
-			{"key": "spear_helm",   "label": "خوذة الرماح", "dx": -18.0, "dy": -128.0},
+			{"key": "spear_shield", "label": "درع الرماح",  "dx":  56.0, "dy": -48.0},
+			{"key": "spear_spear",  "label": "رمح الرماح",  "dx": -52.0, "dy": -60.0},
+			{"key": "spear_helm",   "label": "خوذة الرماح", "dx":   0.0, "dy": -132.0},
 		]
 	},
 	{
 		"rig": "magikill", "sc": 0.96, "x_frac": 0.74,
 		"parts": [
-			{"key": "magikill_staff", "label": "عصا الساحر",  "dx":  56.0, "dy": -66.0},
-			{"key": "magikill_hat",   "label": "قبعة الساحر", "dx": -54.0, "dy": -118.0},
+			{"key": "magikill_staff", "label": "عصا الساحر",  "dx":  48.0, "dy": -72.0},
+			{"key": "magikill_hat",   "label": "قبعة الساحر", "dx": -12.0, "dy": -132.0},
 		]
 	},
 	{
 		"rig": "giant", "sc": 1.38, "x_frac": 0.88,
 		"parts": [
-			{"key": "giant_club", "label": "هراوة العملاق", "dx":  68.0, "dy": -96.0},
-			{"key": "giant_helm", "label": "خوذة العملاق",  "dx": -60.0, "dy": -146.0},
+			{"key": "giant_club", "label": "هراوة العملاق", "dx":  56.0, "dy": -98.0},
+			{"key": "giant_helm", "label": "حجم وصحة العملاق", "dx": -48.0, "dy": -148.0},
 		]
 	},
 ]
@@ -200,6 +262,47 @@ func _get_castle_lvl() -> int:
 	return clampi(int(Net.get_team_upgrades(0).get("castle", 0)), 0, Net.MAX_UPGRADE_LVL)
 
 func _ready() -> void:
+	var skin_panel := PanelContainer.new()
+	skin_panel.name = "SkinPickerPanel"
+	skin_panel.visible = false
+	skin_panel.position = Vector2(20, 130)
+	var sp_sb := StyleBoxFlat.new()
+	sp_sb.bg_color = Color(0.08, 0.08, 0.12, 0.92)
+	sp_sb.border_color = Color(0.85, 0.72, 0.35, 0.9)
+	sp_sb.set_border_width_all(2)
+	sp_sb.set_corner_radius_all(10)
+	sp_sb.set_content_margin_all(10)
+	skin_panel.add_theme_stylebox_override("panel", sp_sb)
+	var skin_grid := GridContainer.new()
+	skin_grid.columns = 5
+	skin_grid.add_theme_constant_override("h_separation", 8)
+	skin_grid.add_theme_constant_override("v_separation", 8)
+	skin_panel.add_child(skin_grid)
+	var skin_btn := Button.new()
+	skin_btn.name = "SkinCycleButton"
+	skin_btn.text = "SKINS: %s ▾" % str(SkinDb.SKIN_LABELS.get(Net.selected_skin, "Classic"))
+	skin_btn.custom_minimum_size = Vector2(180, 42)
+	skin_btn.position = Vector2(20, 80)
+	skin_btn.pressed.connect(func(): skin_panel.visible = not skin_panel.visible)
+	for sid in SkinDb.SKIN_ORDER:
+		var item_btn := Button.new()
+		item_btn.text = str(SkinDb.SKIN_LABELS.get(sid, sid.capitalize()))
+		item_btn.custom_minimum_size = Vector2(96, 48)
+		var ib_sb := StyleBoxFlat.new()
+		ib_sb.bg_color = SkinDb.SKIN_COLORS.get(sid, Color(0.3, 0.3, 0.3))
+		ib_sb.set_corner_radius_all(6)
+		ib_sb.border_color = Color.WHITE if sid == Net.selected_skin else Color(0, 0, 0, 0.5)
+		ib_sb.set_border_width_all(3 if sid == Net.selected_skin else 1)
+		item_btn.add_theme_stylebox_override("normal", ib_sb)
+		item_btn.add_theme_color_override("font_color", Color.BLACK if sid in ["classic", "bone", "ice", "voltaic"] else Color.WHITE)
+		item_btn.pressed.connect(func():
+			Net.selected_skin = sid
+			skin_panel.visible = false
+			get_tree().reload_current_scene()
+		)
+		skin_grid.add_child(item_btn)
+	add_child(skin_btn)
+	add_child(skin_panel)
 	_statue_textures.clear()
 	for spath in STATUE_TEX_PATHS:
 		if ResourceLoader.exists(spath):
@@ -363,7 +466,6 @@ func _rebuild_panel() -> void:
 	if active_tab == "upgrades":
 		var ground_y: float = h * 0.78
 
-		# زر ترقية التمثال (3 ترقيات تكبّر الحجم فقط دون تغيير اللون)
 		var c_lvl: int = _get_castle_lvl()
 		var c_btn := LiquidUpgradeSlot.new(c_lvl, selected_part == "castle")
 		c_btn.offset_left = w * 0.095 - 18.0
@@ -480,7 +582,6 @@ func _draw() -> void:
 	var st_idx: int = clampi(Net.local_statue, 0, 3)
 	var st_tex: Texture2D = _statue_textures[st_idx] if st_idx < _statue_textures.size() else null
 
-	# يكبر حجم التمثال +12% مع كل مستوى (0: 1.00x, 1: 1.12x, 2: 1.24x, 3: 1.36x) دون تغيير لونه
 	var size_mult: float = 1.0 + float(_get_castle_lvl()) * 0.12
 	if st_tex != null:
 		var sw: float = 148.0 * size_mult
@@ -536,3 +637,10 @@ func _draw_sculpted_rock(cx: float, cy: float) -> void:
 		Vector2(cx + 10, cy + 2), Vector2(cx - 22, cy + 2)
 	]), Color(0.72, 0.74, 0.76))
 	draw_polyline(PackedVector2Array([rock[0], rock[1], rock[2], rock[3], rock[4], rock[5], rock[0]]), outline, 2.0, true)
+
+func _refresh_all_showcases() -> void:
+	for sc in get_tree().get_nodes_in_group("unit_showcases"):
+		if sc.has_method("_apply_upgrade_skins") and sc.get("_spine") != null:
+			var sk = sc._spine.get_skeleton()
+			if sk != null:
+				sc._apply_upgrade_skins(sk, "")

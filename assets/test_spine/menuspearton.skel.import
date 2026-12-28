@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.skel"
+type="SpineSkeletonFileResource"
+uid="uid://bxyq32b27r85d"
+path="res://.godot/imported/menuspearton.skel-b6aa180173173ef295958ba759b9ef7a.spskel"
+
+[deps]
+
+source_file="res://assets/test_spine/menuspearton.skel"
+dest_files=["res://.godot/imported/menuspearton.skel-b6aa180173173ef295958ba759b9ef7a.spskel"]
+
+[params]
+

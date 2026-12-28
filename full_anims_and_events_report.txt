@@ -1,0 +1,141 @@
+=== 1. SUBDIRECTORIES IN Extracted_Game ===
+  [DIR] META-INF (59 files)
+  [DIR] demo_placeholders (6 files)
+  [DIR] extracted_anims (501 files)
+  [DIR] extracted_png (3131 files)
+  [DIR] kotlin (7 files)
+  [DIR] res (222 files)
+  [DIR] sorted_assets (1143 files)
+  [DIR] spine_raw (26 files)
+  [DIR] to_godot (10 files)
+
+=== 2. ALL ANIMATION CLIPS (DURATION + EVENTS) ===
+  - Archidon-Death1 | dur=2.3667s | EVENTS: Sound@1.9s(s='Thump\n',f=0.0,i=0)
+  - Archidon-Death2 | dur=2.3333s | EVENTS: Sound@1.1667s(s='Thump\n',f=0.0,i=0)
+  - Archidon-Draw-For-Intro | dur=2.0000s | EVENTS: Drawn@0.5s(s='SpineEvent',f=0.0,i=0), Hit@0.5333s(s='SpineEvent',f=0.0,i=0)
+  - Archidon-Draw | dur=2.0000s | EVENTS: Drawn@0.5s(s='SpineEvent',f=0.0,i=0), Hit@0.5333s(s='SpineEvent',f=0.0,i=0)
+  - Archidon-Hold | dur=2.0000s
+  - Archidon-Reload | dur=1.1667s
+  - Archidon-Run-Intro | dur=2.0000s
+  - Archidon-Run | dur=2.0000s
+  - Archidon-Stand1 | dur=2.6667s
+  - Archidon-Walk | dur=1.6667s
+  - Archidon-Walk2 | dur=1.6667s
+  - ArchidonAimExampleAnimation | dur=3.6167s
+  - CastleArcher-Sit | dur=4.3333s
+  - CastleArcherStep1 | dur=4.0000s
+  - CastleArcherStep2 | dur=5.0000s
+  - Death-Headshot-Forward-Spear | dur=2.4000s | EVENTS: Sound@0.6667s(s='fall',f=0.0,i=0)
+  - Death-Headshot-Spear | dur=2.1667s | EVENTS: Sound@0.6333s(s='Thump\n',f=0.0,i=0)
+  - Death-Headshot-Spearton-Spear | dur=2.1667s | EVENTS: Sound@0.6s(s='fall',f=0.0,i=0)
+  - Death-Headshot-Spearton | dur=2.1667s | EVENTS: Sound@0.6s(s='fall',f=0.0,i=0)
+  - Death-Headshot2-Spear | dur=1.5000s | EVENTS: Sound@0.6333s(s='fall',f=0.0,i=0)
+  - Giant-Attack | dur=3.0000s | EVENTS: Hit@1.6667s(s='SpineEvent',f=0.0,i=0)
+  - Giant-Attack2 | dur=4.2667s | EVENTS: Hit@1.7667s(s='SpineEvent',f=0.0,i=0)
+  - Giant-Death | dur=4.0000s | EVENTS: Sound@1.7667s(s='fall',f=0.0,i=0), Sound@2.0s(s='Thump\n',f=0.0,i=0), Sound@4.0s(s='Thump\n',f=0.0,i=0)
+  - Giant-Grabbng-Spearton | dur=11.6333s | EVENTS: Sound@1.8333s(s='Laugh\n',f=0.0,i=0), Sound@5.5s(s='Giantpain\n',f=0.0,i=0), Sound@8.4s(s='Thump\n',f=0.0,i=0), Sound@8.5s(s='Thump\n',f=0.0,i=0), Sound@9.6667s(s='Thump\n',f=0.0,i=0), Sound@10.0s(s='Thump\n',f=0.0,i=0), Sound@10.2s(s='Thump\n',f=0.0,i=0), Sound@10.4s(s='Thump\n',f=0.0,i=0), Sound@11.1333s(s='Thump\n',f=0.0,i=0)
+  - Giant-Hit-Head-Back-1 | dur=0.5667s
+  - Giant-Hit-Head-Back-2 | dur=0.6000s
+  - Giant-Hit-Head-Front-1 | dur=0.7000s
+  - Giant-Hit-Head-Front-2 | dur=0.7333s
+  - Giant-Rider-Attack | dur=3.0000s | EVENTS: Sound@1.3s(s='Giant-Swoosh-Tree',f=0.0,i=0), Hit@1.6667s(s='SpineEvent',f=0.0,i=0), Sound@1.6667s(s='Giant-Tree-Hit',f=0.0,i=0)
+  - Giant-Rider-Death | dur=4.0000s
+  - Giant-Rider-Stand | dur=4.6667s
+  - Giant-Rider-Summon | dur=4.3333s | EVENTS: Sound@1.5s(s='Rider-Summon-Deads',f=0.0,i=0), Cast@2.0s(s='SpineEvent',f=0.0,i=0), Sound@2.0s(s='Rider-Rise-Voice',f=0.0,i=0)
+  - Giant-Rider-Walk1 | dur=2.8333s | EVENTS: Sound@0.1s(s='Giant-Rider-Stomp',f=0.0,i=0), Sound@1.6s(s='Giant-Rider-Stomp',f=0.0,i=0)
+  - Giant-Stand | dur=4.6667s
+  - Giant-Step-Down | dur=12.0000s | EVENTS: Sound@5.0s(s='Growl',f=0.0,i=0), Hit@10.0s(s='SpineEvent',f=0.0,i=0), Sound@10.7s(s='Thump\n',f=0.0,i=0), Sound@10.9s(s='Thump\n',f=0.0,i=0), Sound@11.7s(s='Thump\n',f=0.0,i=0)
+  - Giant-Stomp | dur=2.1333s | EVENTS: Sound@0.0s(s='Grunt\n',f=0.0,i=0), Sound@0.9667s(s='Swoosh',f=0.0,i=0), Hit@1.2333s(s='SpineEvent',f=0.0,i=0), Sound@1.2333s(s='Thump\n',f=0.0,i=0)
+  - Giant-Stunned | dur=2.6667s
+  - Giant-Walk | dur=3.0000s | EVENTS: Sound@0.1667s(s='Step\n',f=0.0,i=0), Sound@1.7667s(s='Step\n',f=0.0,i=0)
+  - Hit-Spearton-Block-1 | dur=0.5667s
+  - Hit-Spearton-Block-2 | dur=0.5667s
+  - Magikill-Spell1 | dur=1.6667s | EVENTS: Sound@0.7333s(s='MagikillBlast',f=0.0,i=0), Hit@1.0s(s='SpineEvent',f=0.0,i=0)
+  - Magikill-Spell2 | dur=2.0000s | EVENTS: Sound@1.1s(s='SpineEvent',f=0.0,i=0), Hit@1.3667s(s='SpineEvent',f=0.0,i=0)
+  - Magikill-Stand | dur=2.6667s
+  - Magikill-Walk | dur=2.0000s
+  - MagikillExplosion | dur=3.3333s
+  - Miner-Attack1 | dur=1.0000s | EVENTS: Hit@0.6667s(s='SpineEvent',f=0.0,i=0)
+  - Miner-Mine | dur=2.3333s | EVENTS: Mine@1.2s(s='SpineEvent',f=0.0,i=0)
+  - Miner-Stand1 | dur=2.6667s
+  - Miner-Walk | dur=2.0000s
+  - MinerTip | dur=4.0000s
+  - Spearton-Attack1 | dur=1.6667s | EVENTS: Sound@0.6667s(s='Swoosh\n',f=0.0,i=0), Hit@0.8667s(s='SpineEvent',f=0.0,i=0)
+  - Spearton-Attack2 | dur=1.6667s | EVENTS: Sound@0.7667s(s='Swoosh\n',f=0.0,i=0), Hit@0.9333s(s='SpineEvent',f=0.0,i=0), Sound@0.9333s(s='headbutt1',f=0.0,i=0)
+  - Spearton-Attack3 | dur=1.6667s | EVENTS: Sound@0.6667s(s='Swoosh\n',f=0.0,i=0), Hit@0.9333s(s='SpineEvent',f=0.0,i=0), Sound@0.9333s(s='headbutt1',f=0.0,i=0)
+  - Spearton-Block-Attack1 | dur=1.6667s | EVENTS: Sound@0.7333s(s='Swoosh\n',f=0.0,i=0), Hit@0.8667s(s='SpineEvent',f=0.0,i=0)
+  - Spearton-Block-Attack2 | dur=1.6667s | EVENTS: Sound@0.7333s(s='Swoosh\n',f=0.0,i=0), Hit@0.8667s(s='SpineEvent',f=0.0,i=0)
+  - Spearton-Block-Attack3 | dur=1.6667s | EVENTS: Sound@0.6667s(s='Swoosh\n',f=0.0,i=0), Hit@0.8667s(s='SpineEvent',f=0.0,i=0)
+  - Spearton-Block-Crouch | dur=2.0000s
+  - Spearton-Block-Walk | dur=2.0000s
+  - Spearton-Block | dur=2.0000s
+  - Spearton-Block2 | dur=2.0000s
+  - Spearton-Block3 | dur=0.1667s
+  - Spearton-Into-Stand1 | dur=1.0000s | EVENTS: Sound@0.5667s(s='clang',f=0.0,i=0)
+  - Spearton-Into-Stand2 | dur=1.0000s | EVENTS: Sound@0.6333s(s='clang',f=0.0,i=0)
+  - Spearton-Jump | dur=1.3333s | EVENTS: Sound@0.3333s(s='Yell\n',f=0.0,i=0), Sound@0.9333s(s='Thump\n',f=0.0,i=0), Hit@0.9667s(s='SpineEvent',f=0.0,i=0)
+  - Spearton-Lifted | dur=16.6667s
+  - Spearton-Overhead | dur=1.6667s | EVENTS: Sound@0.6s(s='Swoosh\n\n',f=0.0,i=0), Hit@0.8s(s='SpineEvent',f=0.0,i=0)
+  - Spearton-Pushup | dur=6.2333s
+  - Spearton-Run | dur=2.0000s
+  - Spearton-Shield-Throw | dur=3.4667s
+  - Spearton-Stand1 | dur=2.6667s
+  - Spearton-Throw | dur=1.7333s | EVENTS: Sound@0.7s(s='SpineEvent',f=0.0,i=0), Hit@0.8333s(s='SpineEvent',f=0.0,i=0), Sound@1.3s(s='Thump\n',f=0.0,i=0)
+  - Swordwrath-Attack1 | dur=1.3333s | EVENTS: Sound@0.8333s(s='Swoosh\n',f=0.0,i=0), Hit@1.0s(s='SpineEvent',f=0.0,i=0)
+  - Swordwrath-Attack2 | dur=1.3333s | EVENTS: Sound@0.7333s(s='Swoosh\n',f=0.0,i=0), Hit@0.9s(s='SpineEvent',f=0.0,i=0)
+  - Swordwrath-Block | dur=2.0000s
+  - Swordwrath-Checksword | dur=4.5000s
+  - Swordwrath-Cleansword | dur=2.6667s
+  - Swordwrath-Flipsword | dur=4.3333s
+  - Swordwrath-Jump | dur=1.3333s | EVENTS: Sound@0.3333s(s='Yell\n',f=0.0,i=0), Sound@0.8667s(s='Swoosh\n',f=0.0,i=0), Sound@0.9333s(s='Thump\n',f=0.0,i=0), Hit@0.9667s(s='SpineEvent',f=0.0,i=0)
+  - Swordwrath-Jump2 | dur=1.3333s | EVENTS: Sound@0.4667s(s='Yell\n',f=0.0,i=0), Sound@0.9s(s='Swoosh\n',f=0.0,i=0), Sound@0.9333s(s='Thump\n',f=0.0,i=0), Hit@0.9667s(s='SpineEvent',f=0.0,i=0)
+  - Swordwrath-Leader | dur=2.1667s
+  - Swordwrath-Neutral-Arms | dur=0.6667s
+  - Swordwrath-Pushup | dur=6.2667s
+  - Swordwrath-Pushup2 | dur=5.1333s
+  - Swordwrath-Run | dur=2.0000s
+  - Swordwrath-Stand1 | dur=2.6667s
+  - Swordwrath-Stand2 | dur=2.6667s
+  - Swordwrath-Stand3 | dur=2.6667s
+  - Swordwrath-Sword-Spin | dur=2.6667s | EVENTS: Sound@0.8s(s='swoosh',f=0.0,i=0)
+  - Swordwrath-Walk | dur=1.6667s
+  - ThrowSpear | dur=4.0000s
+  - Zombie-Attack1 | dur=1.0000s | EVENTS: Hit@0.5s(s='SpineEvent',f=0.0,i=0)
+  - Zombie-Attack2 | dur=2.5000s | EVENTS: Sound@1.2s(s='Swoosh',f=0.0,i=0), Hit@1.3s(s='SpineEvent',f=0.0,i=0)
+  - Zombie-Attack3-Nolegs | dur=2.5000s
+  - Zombie-Big-Hit-1 | dur=0.7000s
+  - Zombie-Crawl-Hit-1 | dur=0.6667s
+  - Zombie-Crawl-death | dur=1.7667s
+  - Zombie-Crawl | dur=2.1000s
+  - Zombie-Crawler-Attack1 | dur=1.0000s | EVENTS: Hit@0.5s(s='SpineEvent',f=0.0,i=0)
+  - Zombie-Crawler-Attack2 | dur=1.0000s | EVENTS: Hit@0.5s(s='SpineEvent',f=0.0,i=0)
+  - Zombie-Death1 | dur=1.1667s
+  - Zombie-Death2 | dur=1.3333s
+  - Zombie-Deathinto-Crawl | dur=1.1667s
+  - Zombie-Generic-Fall-Flip | dur=1.5000s | EVENTS: Sound@0.0333s(s='flip',f=0.0,i=0), Sound@0.7s(s='fall',f=0.0,i=0)
+  - Zombie-Generic-Fall-Long | dur=3.0000s | EVENTS: Sound@1.5667s(s='fall',f=0.0,i=0)
+  - Zombie-Generic-Fall | dur=1.5000s | EVENTS: Sound@0.6667s(s='fall',f=0.0,i=0)
+  - Zombie-Generic-Fall2 | dur=1.5000s | EVENTS: Sound@0.6667s(s='fall',f=0.0,i=0)
+  - Zombie-Headshot-Forward-Spear | dur=1.8667s | EVENTS: Sound@0.5667s(s='fall',f=0.0,i=0)
+  - Zombie-Headshot-Forward | dur=1.8667s | EVENTS: Sound@0.5333s(s='fall',f=0.0,i=0)
+  - Zombie-Hit-Belly-1 | dur=0.6667s
+  - Zombie-Idle | dur=2.0000s
+  - Zombie-Kai-Stand | dur=3.0000s
+  - Zombie-Kai-Summon | dur=2.0000s | EVENTS: Hit@1.3667s(s='SpineEvent',f=0.0,i=0)
+  - Zombie-Kai-Walk2 | dur=2.0000s
+  - Zombie-Pounce-Walk | dur=0.8667s | EVENTS: Hit@0.5333s(s='SpineEvent',f=0.0,i=0)
+  - Zombie-Pounce | dur=1.5000s | EVENTS: Sound@0.3s(s='Swoosh',f=0.0,i=0), Hit@0.8667s(s='SpineEvent',f=0.0,i=0)
+  - Zombie-Rise-Up-Stand | dur=4.2667s
+  - Zombie-Rise-Up | dur=2.7333s
+  - Zombie-Small-Hit-1 | dur=0.7000s
+  - Zombie-Small-Hit-2 | dur=0.7000s
+  - Zombie-Spearton-Attack1 | dur=1.0000s | EVENTS: Hit@0.5s(s='SpineEvent',f=0.0,i=0)
+  - Zombie-Spearton-Stand | dur=2.5000s
+  - Zombie-Stand | dur=2.5000s
+  - Zombie-Stone-Attack1 | dur=1.5000s | EVENTS: Hit@0.9s(s='SpineEvent',f=0.0,i=0)
+  - Zombie-Stone-Slam | dur=2.5000s | EVENTS: Hit@1.6667s(s='SpineEvent',f=0.0,i=0)
+  - Zombie-Stone-Swing | dur=1.8667s | EVENTS: Hit@0.3667s(s='SpineEvent',f=0.0,i=0)
+  - Zombie-Toxic-Stand-Nolegs | dur=2.5000s
+  - Zombie-Walk | dur=2.5000s
+  - Zombie-Walk2 | dur=2.5000s
+  - Zombie-Walk3 | dur=5.2333s | EVENTS: Sound@0.1667s(s='Stone-Stomp',f=0.0,i=0), Sound@3.1667s(s='Sound-Stomp',f=0.0,i=0)

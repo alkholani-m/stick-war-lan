@@ -63,7 +63,7 @@ var p1_upgrades: Dictionary = {}
 var player_base_hp: int = 1000
 var enemy_base_hp: int = 1000
 var enemy_max_hp: int = 1000
-var player_gold: int = 500
+var player_gold: int = 10000
 var enemy_gold: int = 500
 var player_cmd: String = "defend"
 var enemy_cmd: String = "defend"
@@ -90,6 +90,10 @@ var p1_collapse: float = 0.0
 var winner_team: int = -1
 
 var units: Array = []
+var _next_net_id: int = 1
+var _sync_timer: float = 0.0
+var _ctrl_send_timer: float = 0.0
+var _last_ctrl_net_id: int = -1
 var particles: Array = []
 var blast_rings: Array = []
 var blood_stains: Array = []
@@ -136,6 +140,7 @@ class CastleArcherDummy extends Node2D:
 var _p0_castle_archers: Array = []
 var _p1_castle_archers: Array = []
 var _castle_arrow_timer: float = 0.0
+var _floating_texts: Array = []
 const CASTLE_ARROW_DAMAGE: int = 32
 const CASTLE_ARROW_RANGE: float = 780.0
 const CASTLE_ARROW_COOLDOWN: float = 1.35
@@ -149,6 +154,7 @@ var _ai_miner_cap: int = 4
 var _ai_attack_time: float = 38.0
 var _ai_attack_min_combat: int = 4
 var _ai_passive_mult: float = 1.35
+var _enemy_reinforcements_triggered: bool = false
 var spawn_counter: int = 0
 
 var unit_script = null
@@ -244,7 +250,7 @@ func _ready() -> void:
 	p0_upgrades = Net.get_team_upgrades(0); p1_upgrades = Net.get_team_upgrades(1)
 	player_base_hp = p0_statue["hp"] + int(p0_upgrades.get("castle", 0)) * 220
 	enemy_base_hp = p1_statue["hp"] + int(p1_upgrades.get("castle", 0)) * 220
-	player_gold = p0_statue["gold"]; enemy_gold = p1_statue["gold"]
+	player_gold = 10000; enemy_gold = p1_statue["gold"]
 
 	if not Net.is_lan():
 		var sdata: Dictionary = Campaign.get_stage_data()
@@ -278,9 +284,13 @@ func _ready() -> void:
 	else:
 		enemy_max_hp = enemy_base_hp
 
+	var ca_pos0: Array = _get_castle_archer_positions(0)
+	var ca_pos1: Array = _get_castle_archer_positions(1)
 	for i in range(4):
-		var a0 := CastleArcherDummy.new(); a0.team = 0; a0.facing_dir = 1.0; a0.battlefield = self; add_child(a0); _p0_castle_archers.append(a0)
-		var a1 := CastleArcherDummy.new(); a1.team = 1; a1.facing_dir = -1.0; a1.battlefield = self; add_child(a1); _p1_castle_archers.append(a1)
+		var a0 := CastleArcherDummy.new(); a0.team = 0; a0.facing_dir = 1.0; a0.battlefield = self
+		a0.position = Vector2(-50.0, ca_pos0[i].y); add_child(a0); _p0_castle_archers.append(a0)
+		var a1 := CastleArcherDummy.new(); a1.team = 1; a1.facing_dir = -1.0; a1.battlefield = self
+		a1.position = Vector2(WORLD_WIDTH + 50.0, ca_pos1[i].y); add_child(a1); _p1_castle_archers.append(a1)
 
 	Net.peer_left.connect(_on_peer_left)
 
@@ -402,6 +412,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					var vel: Vector2 = pull * 4.2
 					vel.x = clampf(vel.x, -760.0, 760.0)
 					vel.y = clampf(vel.y, -620.0, 200.0)
+					if Net.is_lan() and not is_authority():
+					rpc_id(1, "rpc_client_fire_arrow", controlled_unit.net_id, vel)
+				else:
 					controlled_unit.fire_aimed_arrow(vel)
 		elif event is InputEventMouseMotion and is_aiming_archer:
 			aim_drag_curr = get_global_mouse_position()
@@ -453,6 +466,7 @@ func rpc_begin_match() -> void:
 	_sync_hud()
 
 func _process(delta: float) -> void:
+	_lan_tick_sync(delta)
 	world_time += delta
 	cloud_offset = fmod(cloud_offset + delta * 14.0, WORLD_WIDTH)
 
@@ -503,17 +517,16 @@ func _process(delta: float) -> void:
 			if _solo_prep_timer <= 0.0: _host_begin_match()
 		queue_redraw(); return
 
+	for i in range(_floating_texts.size() - 1, -1, -1):
+		_floating_texts[i]["life"] -= delta
+		_floating_texts[i]["pos"].y -= 36.0 * delta
+		if _floating_texts[i]["life"] <= 0.0:
+			_floating_texts.remove_at(i)
+
+
 	_process_training_queue(delta)
-	for a in _p0_castle_archers:
-		a.anim_time = world_time
-		if a.swing_timer > 0.0:
-			a.swing_timer = maxf(0.0, a.swing_timer - delta)
-			a._atk_elapsed = minf(a._atk_duration, a._atk_elapsed + delta)
-	for a in _p1_castle_archers:
-		a.anim_time = world_time
-		if a.swing_timer > 0.0:
-			a.swing_timer = maxf(0.0, a.swing_timer - delta)
-			a._atk_elapsed = minf(a._atk_duration, a._atk_elapsed + delta)
+	_update_castle_archers(0, delta)
+	_update_castle_archers(1, delta)
 
 	_castle_arrow_timer -= delta
 	if _castle_arrow_timer <= 0.0:
@@ -590,8 +603,18 @@ func _run_tactical_ai() -> void:
 			break
 
 	var hp_ratio: float = clampf(float(enemy_base_hp) / maxf(1.0, float(enemy_max_hp)), 0.0, 1.0)
-	if hp_ratio < 0.25 and p_near_ai_base >= 3 and e_combat < 2:
+
+	if not _enemy_reinforcements_triggered and hp_ratio < 0.50:
+		_enemy_reinforcements_triggered = true
+		_trigger_enemy_reinforcements()
+		return
+
+	var ai_in_danger: bool = (p_near_ai_base >= 1 and (e_combat == 0 or e_combat < maxi(2, int(p_near_ai_base * 0.75))))
+	if ai_in_danger and not _enemy_reinforcements_triggered:
 		request_set_command(1, "garrison")
+	elif enemy_cmd == "garrison":
+		if p_near_ai_base == 0 or e_combat >= maxi(3, p_near_ai_base):
+			request_set_command(1, "defend")
 	elif p_near_ai_base >= 2 and e_combat < p_near_ai_base:
 		request_set_command(1, "defend")
 	elif world_time >= _ai_attack_time and e_combat >= _ai_attack_min_combat:
@@ -600,6 +623,23 @@ func _run_tactical_ai() -> void:
 		request_set_command(1, "attack")
 	else:
 		request_set_command(1, "defend")
+
+func _trigger_enemy_reinforcements() -> void:
+	request_set_command(1, "defend")
+	shake_camera(7.0)
+	play_sfx_at("horn", ENEMY_BASE_X)
+	spawn_floating_text(Vector2(ENEMY_BASE_X, 260.0), "ENEMY REINFORCEMENTS!", Color(1.0, 0.32, 0.28))
+
+	var wave: Array = ["sword", "sword", "sword"]
+	match _ai_stage:
+		2: wave = ["sword", "archer", "archer", "archer"]
+		3: wave = ["spear", "spear", "archer", "archer"]
+		4: wave = ["spear", "magikill", "archer", "sword"]
+		5: wave = ["giant", "spear", "archer"]
+		6: wave = ["giant", "magikill", "spear", "archer"]
+
+	for ut in wave:
+		_host_handle_spawn(1, ut, false)
 
 func get_shelter_positions(team: int) -> Array:
 	return [
@@ -629,6 +669,34 @@ func _get_castle_archer_positions(team: int) -> Array:
 		Vector2(3546, 588),
 	]
 
+func _update_castle_archers(team: int, delta: float) -> void:
+	var positions: Array = _get_castle_archer_positions(team)
+	var archers: Array = _p0_castle_archers if team == 0 else _p1_castle_archers
+	var want_out: bool = (get_army_command(team) == "garrison")
+	var hide_x: float = -50.0 if team == 0 else (WORLD_WIDTH + 50.0)
+	var move_spd: float = 135.0
+	for i in range(4):
+		var a = archers[i]
+		a.anim_time = world_time
+		if a.swing_timer > 0.0:
+			a.swing_timer = maxf(0.0, a.swing_timer - delta)
+			a._atk_elapsed = minf(a._atk_duration, a._atk_elapsed + delta)
+		var target_x: float = positions[i].x if want_out else hide_x
+		var target_y: float = positions[i].y
+		var dx: float = target_x - a.position.x
+		a.position.y = target_y
+		if absf(dx) > 3.0:
+			a.is_moving = true
+			a.facing_dir = 1.0 if dx > 0.0 else -1.0
+			a.position.x += signf(dx) * minf(absf(dx), move_spd * delta)
+			a.walk_phase = fmod(a.walk_phase + (move_spd * delta) / 38.0, 1.0)
+			a.run_blend = move_toward(a.run_blend, 1.0, delta * 9.0)
+		else:
+			a.position.x = target_x
+			a.is_moving = false
+			a.facing_dir = 1.0 if team == 0 else -1.0
+			a.run_blend = move_toward(a.run_blend, 0.0, delta * 9.0)
+
 func _fire_castle_archers(team: int) -> void:
 	if get_castle_archer_count(team) <= 0:
 		return
@@ -648,8 +716,10 @@ func _fire_castle_archers(team: int) -> void:
 		return
 	_ensure_scripts()
 	for i in range(4):
-		var a_pos: Vector2 = positions[i]
 		var dummy = archers[i]
+		if absf(dummy.position.x - positions[i].x) > 12.0:
+			continue
+		var a_pos: Vector2 = dummy.position
 		dummy.swing_timer = dummy._atk_duration
 		dummy._atk_elapsed = 0.0
 		var p: Node2D = Node2D.new()
@@ -661,22 +731,22 @@ func _fire_castle_archers(team: int) -> void:
 	play_sfx_at("arrow", origin_x)
 
 func _draw_castle_archers(team: int) -> void:
-	if get_castle_archer_count(team) <= 0:
-		return
-	var positions: Array = _get_castle_archer_positions(team)
 	var archers: Array = _p0_castle_archers if team == 0 else _p1_castle_archers
 	for i in range(4):
-		var a_pos: Vector2 = positions[i]
+		var dummy = archers[i]
+		var a_pos: Vector2 = dummy.position
+		if a_pos.x < -38.0 or a_pos.x > WORLD_WIDTH + 38.0:
+			continue
 		draw_set_transform(a_pos + Vector2(0, 1.0), 0.0, Vector2(1.0, 0.28))
 		draw_circle(Vector2.ZERO, 16.0, Color(0, 0, 0, 0.34))
 		draw_set_transform(a_pos, 0.0, Vector2.ONE)
-		ArcherRig.draw_unit(self, archers[i])
+		ArcherRig.draw_unit(self, dummy)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func request_queue_unit(team: int, unit_type: String) -> void:
 	if game_over or not match_started or unit_type == "trapper": return
-	if not Net.is_lan() and team == local_team and not Campaign.is_unit_unlocked(unit_type):
-		return
+	#if not Net.is_lan() and team == local_team and not Campaign.is_unit_unlocked(unit_type):
+	#	return
 	_ensure_scripts()
 	if not unit_script.UNIT_DATA.has(unit_type): return
 	var data: Dictionary = unit_script.UNIT_DATA[unit_type]; var cost: int = data["cost"]
@@ -754,9 +824,15 @@ func _spawn_unit_internal(team: int, unit_type: String, lane_y: float, slot_x: f
 		if team == 0: player_gold = maxi(0, player_gold - cost)
 		else: enemy_gold = maxi(0, enemy_gold - cost)
 	var u = Node2D.new(); u.set_script(unit_script)
-	u.position = Vector2(PLAYER_BASE_X + 35.0 if team == 0 else ENEMY_BASE_X - 35.0, lane_y)
+	var spawn_x: float = -36.0 if team == 0 else (WORLD_WIDTH + 36.0)
+	u.position = Vector2(spawn_x, lane_y)
 	unit_layer.add_child(u)
 	u.setup(team, unit_type, self, lane_y, slot_x, p0_upgrades if team == 0 else p1_upgrades)
+	if get_army_command(team) == "garrison":
+		u.is_garrisoned = true
+		u.is_inside_fort = true
+		u.visible = false
+		u.is_moving = false
 	units.append(u); _sync_hud()
 
 func request_set_command(team: int, cmd: String) -> void:
@@ -811,6 +887,9 @@ func get_team_pop(team: int) -> int:
 	for u in units:
 		if is_instance_valid(u) and not u.is_dying and u.team == team: total += u.pop_cost
 	return total
+
+func spawn_floating_text(pos: Vector2, txt: String, col: Color = Color(1.0, 0.88, 0.22)) -> void:
+	_floating_texts.append({"pos": pos, "text": txt, "color": col, "life": 1.15, "max_life": 1.15})
 
 func add_gold(team: int, amount: int) -> void:
 	if team == 0: player_gold += amount
@@ -894,6 +973,7 @@ func damage_base(team: int, amount: int) -> void:
 func _finish_match(local_won: bool) -> void:
 	release_direct_control()
 	game_over = true
+	if Net.is_lan() and is_authority(): rpc("rpc_finish_match", winner_team)
 	var reward_pts: int = 2
 	var unlock_text: String = ""
 	if not Net.is_lan():
@@ -1039,6 +1119,12 @@ func _draw() -> void:
 	_draw_statue(ENEMY_BASE_X, LANE_BASE_Y, p1_statue, enemy_base_hp, enemy_max_hp, false, p1_collapse, int(p1_upgrades.get("castle", 0)))
 	_draw_castle_archers(0)
 	_draw_castle_archers(1)
+	var ft_font: Font = ThemeDB.fallback_font
+	if ft_font:
+		for ft in _floating_texts:
+			var alpha: float = clampf(float(ft["life"]) / float(ft["max_life"]), 0.0, 1.0)
+			var c: Color = ft["color"]; c.a = alpha
+			draw_string(ft_font, ft["pos"], str(ft["text"]), HORIZONTAL_ALIGNMENT_CENTER, -1, 22, c)
 
 	for pt in particles:
 		var is_dust: bool = pt.get("type", "") == "dust"
@@ -1113,3 +1199,127 @@ func _draw_statue(x: float, y: float, st: Dictionary, hp: int, max_hp: int, is_p
 		var bw: float = 126.0; var bh: float = 12.0; var bx: float = x - bw * 0.5; var by: float = draw_y - sh - 16.0
 		draw_rect(Rect2(bx, by, bw, bh), Color(0.06, 0.07, 0.10, 0.92))
 		draw_rect(Rect2(bx + 2, by + 2, (bw - 4) * ratio, bh - 4), Color(0.18, 0.90, 0.40) if is_p0 else Color(0.96, 0.28, 0.28))
+
+
+# === LAN FULL SYNC (Host-Authoritative) ===
+
+@rpc("any_peer", "unreliable")
+func rpc_client_control(unit_net_id: int, move_x: float, atk_held: bool) -> void:
+	if not is_authority():
+		return
+	for u in units:
+		if not is_instance_valid(u) or u.team != 1:
+			continue
+		if u.net_id == unit_net_id and unit_net_id > 0:
+			u.is_player_controlled = true
+			u.net_move_x = move_x
+			u.net_attack_held = atk_held
+			if absf(move_x) > 0.05:
+				u.facing_dir = 1.0 if move_x > 0.0 else -1.0
+				u.position.x += move_x * 160.0 * get_process_delta_time()
+		else:
+			u.is_player_controlled = false
+			u.net_move_x = 0.0
+			u.net_attack_held = false
+
+
+
+func _lan_tick_sync(delta: float) -> void:
+    if not Net.is_lan():
+        return
+    if is_authority():
+        _sync_timer += delta
+        if _sync_timer >= 0.08:
+            _sync_timer = 0.0
+            var snap: Array = []
+            for u in units:
+                if not is_instance_valid(u):
+                    continue
+                if u.net_id <= 0:
+                    u.net_id = _next_net_id
+                    _next_net_id += 1
+                var anim_name: String = ""
+                if "_current_spine_anim" in u:
+                    anim_name = str(u._current_spine_anim)
+                snap.append([
+                    u.net_id,
+                    u.team,
+                    u.unit_type,
+                    u.position.x,
+                    u.position.y,
+                    u.facing_dir,
+                    u.hp,
+                    u.is_player_controlled,
+                    anim_name
+                ])
+            rpc("rpc_sync_snapshot", snap, player_base_hp, enemy_base_hp)
+    else:
+        _ctrl_send_timer += delta
+        var cur_id: int = controlled_unit.net_id if is_instance_valid(controlled_unit) else -1
+        if _ctrl_send_timer >= 0.08 or cur_id != _last_ctrl_net_id:
+            _ctrl_send_timer = 0.0
+            _last_ctrl_net_id = cur_id
+            rpc_id(1, "rpc_client_control", cur_id, direct_move_x, direct_attack_held)
+
+@rpc("authority", "unreliable")
+func rpc_sync_snapshot(snap: Array, p_hp: int, e_hp: int) -> void:
+    if is_authority():
+        return
+    player_base_hp = p_hp
+    enemy_base_hp = e_hp
+    var alive_ids: Dictionary = {}
+    var by_id: Dictionary = {}
+    for u in units:
+        if is_instance_valid(u) and u.net_id > 0:
+            by_id[u.net_id] = u
+
+    for item in snap:
+        var nid: int = int(item[0])
+        var uteam: int = int(item[1])
+        var utype: String = str(item[2])
+        var ux: float = float(item[3])
+        var uy: float = float(item[4])
+        var uface: float = float(item[5])
+        var uhp: int = int(item[6])
+        var uctrl: bool = bool(item[7])
+        var uanim: String = str(item[8]) if item.size() > 8 else ""
+        alive_ids[nid] = true
+
+        var u = by_id.get(nid, null)
+        if u == null or not is_instance_valid(u):
+            for cand in units:
+                if is_instance_valid(cand) and cand.net_id <= 0 and cand.team == uteam and cand.unit_type == utype:
+                    cand.net_id = nid
+                    u = cand
+                    by_id[nid] = u
+                    break
+        if u != null and is_instance_valid(u):
+            u.position.x = lerpf(u.position.x, ux, 0.55)
+            u.position.y = lerpf(u.position.y, uy, 0.55)
+            u.facing_dir = uface
+            u.hp = uhp
+            if u != controlled_unit:
+                u.is_player_controlled = uctrl
+            if not uanim.is_empty() and u.has_method("_play_spine_anim"):
+                u._play_spine_anim(uanim, true)
+
+    for u in units.duplicate():
+        if is_instance_valid(u) and u.net_id > 0 and not alive_ids.has(u.net_id):
+            units.erase(u)
+            u.queue_free()
+
+@rpc("any_peer", "reliable")
+func rpc_client_fire_arrow(unit_net_id: int, vel: Vector2) -> void:
+    if not is_authority():
+        return
+    for u in units:
+        if is_instance_valid(u) and u.team == 1 and u.net_id == unit_net_id and u.has_method("fire_aimed_arrow"):
+            u.fire_aimed_arrow(vel)
+            break
+
+@rpc("authority", "reliable")
+func rpc_finish_match(w_team: int) -> void:
+    if game_over:
+        return
+    winner_team = w_team
+    _finish_match(w_team == Net.local_team)

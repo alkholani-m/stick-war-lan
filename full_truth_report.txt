@@ -1,0 +1,488 @@
+=== 1. ALL SPINE / MAGIKILL FILES ===
+  D:\abode\stick-war-lan\.godot\editor\menuspearton.atlas-16b6dcd8c5d089b708dcb58c75a7542d.spatlas-folding-630490d385f84e176aa9400ad99ef299.cfg
+  D:\abode\stick-war-lan\.godot\editor\menuspearton.skel-b6aa180173173ef295958ba759b9ef7a.spskel-folding-219c52b4081df4461285df959da4ebb2.cfg
+  D:\abode\stick-war-lan\.godot\editor\skeleton.skel-901d623e67204d6787e164a5bf9fbc7d.spskel-folding-7aaaebe1c96c2d26a7c876941cd36f6e.cfg
+  D:\abode\stick-war-lan\.godot\editor\universal.atlas-9f6dbff04edc0475b0023379af26575a.spatlas-folding-327371e6c6f07b61ce920f999fba079f.cfg
+  D:\abode\stick-war-lan\.godot\editor\zombie.atlas-64677a7acdad93b1fdfab28738275619.spatlas-folding-68ae33783b099e61ec630ea100114f79.cfg
+  D:\abode\stick-war-lan\.godot\editor\zombie.spine-json-8b38eaeac407780ebd586622d873f27a.spjson-folding-799390f0f4286d4a43c62462051a23b2.cfg
+  D:\abode\stick-war-lan\.godot\imported\menuspearton.atlas-16b6dcd8c5d089b708dcb58c75a7542d.md5
+  D:\abode\stick-war-lan\.godot\imported\menuspearton.atlas-16b6dcd8c5d089b708dcb58c75a7542d.spatlas
+  D:\abode\stick-war-lan\.godot\imported\menuspearton.skel-b6aa180173173ef295958ba759b9ef7a.md5
+  D:\abode\stick-war-lan\.godot\imported\menuspearton.skel-b6aa180173173ef295958ba759b9ef7a.spskel
+  D:\abode\stick-war-lan\.godot\imported\skeleton.skel-901d623e67204d6787e164a5bf9fbc7d.md5
+  D:\abode\stick-war-lan\.godot\imported\skeleton.skel-901d623e67204d6787e164a5bf9fbc7d.spskel
+  D:\abode\stick-war-lan\.godot\imported\statue_magikill.png-5ab2683d28b2613bf1dbde711994e7a4.ctex
+  D:\abode\stick-war-lan\.godot\imported\statue_magikill.png-5ab2683d28b2613bf1dbde711994e7a4.md5
+  D:\abode\stick-war-lan\.godot\imported\universal.atlas-9f6dbff04edc0475b0023379af26575a.md5
+  D:\abode\stick-war-lan\.godot\imported\universal.atlas-9f6dbff04edc0475b0023379af26575a.spatlas
+  D:\abode\stick-war-lan\.godot\imported\zombie.atlas-64677a7acdad93b1fdfab28738275619.md5
+  D:\abode\stick-war-lan\.godot\imported\zombie.atlas-64677a7acdad93b1fdfab28738275619.spatlas
+  D:\abode\stick-war-lan\.godot\imported\zombie.spine-json-8b38eaeac407780ebd586622d873f27a.md5
+  D:\abode\stick-war-lan\.godot\imported\zombie.spine-json-8b38eaeac407780ebd586622d873f27a.spjson
+  D:\abode\stick-war-lan\assets\statue_magikill.png
+  D:\abode\stick-war-lan\assets\spine_universal\skeleton.skel
+  D:\abode\stick-war-lan\assets\spine_universal\universal.atlas
+  D:\abode\stick-war-lan\assets\test_json\zombie.atlas
+  D:\abode\stick-war-lan\assets\test_json\zombie.spine-json
+  D:\abode\stick-war-lan\assets\test_spine\menuspearton.atlas
+  D:\abode\stick-war-lan\assets\test_spine\menuspearton.skel
+  D:\abode\stick-war-lan\scripts\units\magikill_rig.gd
+  D:\abode\stick-war-lan\scripts\units\magikill_rig.gd.uid
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_anims\AnimationClip_Magikill-Spell1.json
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_anims\AnimationClip_Magikill-Spell2.json
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_anims\AnimationClip_Magikill-Stand.json
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_anims\AnimationClip_Magikill-Walk.json
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_anims\AnimationClip_MagikillExplosion.json
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_anims\AnimatorController_Magikill.json
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_anims\AnimatorController_MagikillUnlocked.json
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\BlazingMagikill_1.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\BlazingMagikill_2.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\BlazingMagikill_6707862937262231310.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\BlazingMagikill_8281758063789281038.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\FIRST_KILL_AS_MAGIKILL_-3142010183823094554.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\FIRST_KILL_AS_MAGIKILL_-7496431568268915482.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\FULL_MAGIKILL_4887059259243882417.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\FULL_MAGIKILL_9194760617453021105.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\GlacialMagikill_-8843046071097009396.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\GlacialMagikill_1.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\GlacialMagikill_2.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\GlacialMagikill_5395393501597162252.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\GoldenMagikill_-9218438177731336939.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\GoldenMagikill_1.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\GoldenMagikill_2.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\GoldenMagikill_6118998493206652181.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\logo_magikill_-6736520399199439867.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\logo_magikill_2672455991998182405.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\magikill-meshed_5720591515818652749.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill1_1372456838451363457.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\magikill2_6081927137046145502.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill3_-4578674087246322792.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill4_8344630690137759245.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill5_-1195760986075434558.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill6_5362100502873544119.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill7_7066450090612984103.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\MagikillFull_47.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\MagikillFull_87.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\magikillgrave1_2285058843024788216.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\magikillgrave1_345368477778086648.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\magikillgrave2_-8216689872547376378.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\magikillgrave2_387007604140053254.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\magikillgrave3_7184079382983642943.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\magikillgrave3_7699567284163743551.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\magikillgrave4_-1397911420490265434.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\magikillgrave4_5649508830236593318.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\magikillgrave_6695602678206817170.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\MagikillLocked_43.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\MagikillLocked_83.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\MagikillPointFinished_37.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\MagikillPointFinished_88.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\MagikillPoint_20.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\MagikillPoint_71.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill_-3019540789624797245.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill_-3789176149587068110.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill_0_-7852854605262190653.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill_1.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill_1145239585301330738.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill_140.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill_2.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill_248.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill_36.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill_5126914731926501816.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill_57.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill_85.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\Magikill_87.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\minionHealthBarBacking_0_2.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\minionHealthBarBacking_0_26.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\minionHealthBarBacking_0_3305661157261155215.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\minionHealthBarBacking_1.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\minionHealthBarBacking_359225091185810319.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\minionHealthBarBacking_9.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsbonemagikillmagikill-hat-bone-0_4489827886657526347.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsbonemagikillmagikill-hat-bone-1_3118582131632986699.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsbonemagikillmagikill-hat-bone-2_-8932666009781577141.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsbonemagikillmagikill-hat-bone-3_758532588322314827.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsbonemagikillmagikill-staff-bone-0_6561878428907690571.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsbonemagikillmagikill-staff-bone-1_5381219760947354187.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsbonemagikillmagikill-staff-bone-2_-1895062131147515317.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsbonemagikillmagikill-staff-bone-3_7588917123387120203.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsfurmagikill-furmagikill-hat-fur-0_4953717249856002635.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsfurmagikill-furmagikill-hat-fur-1_-5252188134274540981.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsfurmagikill-furmagikill-hat-fur-2_8267015768902949451.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsfurmagikill-furmagikill-hat-fur-3_5741154631803886155.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsfurmagikill-furmagikill-staff-fur-0_-8807850781295420853.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsfurmagikill-furmagikill-staff-fur-1_-8011433074980005301.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsfurmagikill-furmagikill-staff-fur-2_50578550376782411.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsfurmagikill-furmagikill-staff-fur-3_9167382576615152203.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsicemagikill-icemagikill-hat-ice-0_6609913328042269259.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsicemagikill-icemagikill-hat-ice-1_-8152995608975877557.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsicemagikill-icemagikill-hat-ice-2_7594266059050015307.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsicemagikill-icemagikill-hat-ice-3_435949578058095179.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsicemagikill-icemagikill-staff-ice-0_-3701313775597233589.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsicemagikill-icemagikill-staff-ice-1_373641320934038091.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsicemagikill-icemagikill-staff-ice-2_893819027355753035.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsicemagikill-icemagikill-staff-ice-3_6167796233573259851.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinslavamagikill-lavamagikill-hat-lava-0_-8364665462343312821.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinslavamagikill-lavamagikill-hat-lava-1_3122002405750626891.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinslavamagikill-lavamagikill-hat-lava-2_-870769752673068469.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinslavamagikill-lavamagikill-hat-lava-3_6849767140670659147.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinslavamagikill-lavamagikill-staff-lava-0_-438355013963130293.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinslavamagikill-lavamagikill-staff-lava-1_4426342070266059339.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinslavamagikill-lavamagikill-staff-lava-2_-4871192158904624565.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinslavamagikill-lavamagikill-staff-lava-3_-8378023487408612789.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsleafmagikill-leafmagikill-hat-leaf-0_-4727482845780551093.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsleafmagikill-leafmagikill-hat-leaf-1_-8625562400077882805.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsleafmagikill-leafmagikill-hat-leaf-2_-3262128755754706357.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsleafmagikill-leafmagikill-hat-leaf-3_8969846923488811595.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsleafmagikill-leafmagikill-staff-leaf-0_2035224114259712587.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsleafmagikill-leafmagikill-staff-leaf-1_-6885796066351621557.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsleafmagikill-leafmagikill-staff-leaf-2_1745390579207658059.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsleafmagikill-leafmagikill-staff-leaf-3_-969612566928598453.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinspurplemagikill-purplemagikill-hat-purple-0_8605424831793355339.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinspurplemagikill-purplemagikill-hat-purple-1_2116596928785832523.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinspurplemagikill-purplemagikill-hat-purple-2_2683708967376607819.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinspurplemagikill-purplemagikill-hat-purple-3_-1640532867120670133.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinspurplemagikill-purplemagikill-staff-purple-0_-729482750740243893.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinspurplemagikill-purplemagikill-staff-purple-1_-6610346113579591093.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinspurplemagikill-purplemagikill-staff-purple-2_-5539475988709221813.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinspurplemagikill-purplemagikill-staff-purple-3_6960621553151924811.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinspyromagikillmagikill-hat-pyro-0_-9182122692455212469.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinspyromagikillmagikill-hat-pyro-1_-1862616145408992693.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinspyromagikillmagikill-hat-pyro-2_1661267378652142155.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinspyromagikillmagikill-hat-pyro-3_-1007308465562363317.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinspyromagikillmagikill-staff-pyro-0_-5496873358621451701.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinspyromagikillmagikill-staff-pyro-1_-1107005632964568501.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinspyromagikillmagikill-staff-pyro-2_7518231063118895691.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinspyromagikillmagikill-staff-pyro-3_4570899759537543755.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinssalvagemagikillmagikill-hat-salvage-0_-2713438564165723573.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinssalvagemagikillmagikill-hat-salvage-1_-6958613846153209269.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinssalvagemagikillmagikill-hat-salvage-2_3211221891219348043.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinssalvagemagikillmagikill-hat-salvage-3_6655098931566172747.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinssalvagemagikillmagikill-staff-salvage-0_6836212614671325771.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinssalvagemagikillmagikill-staff-salvage-1_-9079828264491918773.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinssalvagemagikillmagikill-staff-salvage-2_2414875878235134539.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinssalvagemagikillmagikill-staff-salvage-3_-875776116071572917.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsvoltaicmagikill-voltaicmagikill-hat-volt-0_-912937874205091253.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsvoltaicmagikill-voltaicmagikill-hat-volt-1_5297404881327053387.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsvoltaicmagikill-voltaicmagikill-hat-volt-2_5772338860370713163.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsvoltaicmagikill-voltaicmagikill-hat-volt-3_3679859306425571915.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsvoltaicmagikill-voltaicmagikill-staff-volt-0_-1632045231300912565.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsvoltaicmagikill-voltaicmagikill-staff-volt-1_1028031362692176459.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsvoltaicmagikill-voltaicmagikill-staff-volt-2_-579541888734832053.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\skinsvoltaicmagikill-voltaicmagikill-staff-volt-3_6877874792604850763.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\TextMagikill_208.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\TextMagikill_99.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\UNLOCK_MAGIKILL_AVATAR_-38801527470450315.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\UNLOCK_MAGIKILL_AVATAR_-472350487654065803.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\upgradesmagikillhat1_3033304174881299019.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\upgradesmagikillhat2_5557513482365917771.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\upgradesmagikillhat3_-178207667093808565.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\upgradesmagikillleafhat_-7552856452834305461.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\upgradesmagikillleafstaff_3514337333249792587.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\upgradesmagikillstaff1_6753075657914210891.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\upgradesmagikillstaff2_4814723860529830475.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\upgradesmagikillstaff3_-2146900330193593781.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\upgradesminionhelm_-4365373658407740853.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\upgradesminionsword_3887527385739909707.png
+  D:\abode\AssetStudioMod\Extracted_Game\extracted_png\UV Magikill_353216952159317320.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\BlazingMagikill_1.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\BlazingMagikill_2.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\BlazingMagikill_6707862937262231310.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\BlazingMagikill_8281758063789281038.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\FIRST_KILL_AS_MAGIKILL_-3142010183823094554.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\FIRST_KILL_AS_MAGIKILL_-7496431568268915482.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\FULL_MAGIKILL_4887059259243882417.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\FULL_MAGIKILL_9194760617453021105.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\GlacialMagikill_-8843046071097009396.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\GlacialMagikill_1.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\GlacialMagikill_2.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\GlacialMagikill_5395393501597162252.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\GoldenMagikill_-9218438177731336939.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\GoldenMagikill_1.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\GoldenMagikill_2.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\GoldenMagikill_6118998493206652181.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\logo_magikill_-6736520399199439867.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\logo_magikill_2672455991998182405.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\magikill-meshed_5720591515818652749.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill1_1372456838451363457.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\magikill2_6081927137046145502.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill3_-4578674087246322792.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill4_8344630690137759245.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill5_-1195760986075434558.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill6_5362100502873544119.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill7_7066450090612984103.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\MagikillFull_47.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\MagikillFull_87.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\magikillgrave1_2285058843024788216.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\magikillgrave1_345368477778086648.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\magikillgrave2_-8216689872547376378.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\magikillgrave2_387007604140053254.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\magikillgrave3_7184079382983642943.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\magikillgrave3_7699567284163743551.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\magikillgrave4_-1397911420490265434.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\magikillgrave4_5649508830236593318.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\magikillgrave_6695602678206817170.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\MagikillLocked_43.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\MagikillLocked_83.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\MagikillPointFinished_37.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\MagikillPointFinished_88.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\MagikillPoint_20.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\MagikillPoint_71.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill_-3019540789624797245.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill_-3789176149587068110.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill_0_-7852854605262190653.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill_1.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill_1145239585301330738.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill_140.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill_2.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill_248.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill_36.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill_5126914731926501816.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill_57.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill_85.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\Magikill_87.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\minionHealthBarBacking_0_2.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\minionHealthBarBacking_0_26.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\minionHealthBarBacking_0_3305661157261155215.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\minionHealthBarBacking_1.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\minionHealthBarBacking_359225091185810319.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\minionHealthBarBacking_9.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\TextMagikill_208.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\TextMagikill_99.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\UNLOCK_MAGIKILL_AVATAR_-38801527470450315.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\UNLOCK_MAGIKILL_AVATAR_-472350487654065803.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\characters_and_skins\UV Magikill_353216952159317320.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsbonemagikillmagikill-hat-bone-0_4489827886657526347.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsbonemagikillmagikill-hat-bone-1_3118582131632986699.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsbonemagikillmagikill-hat-bone-2_-8932666009781577141.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsbonemagikillmagikill-hat-bone-3_758532588322314827.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsbonemagikillmagikill-staff-bone-0_6561878428907690571.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsbonemagikillmagikill-staff-bone-1_5381219760947354187.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsbonemagikillmagikill-staff-bone-2_-1895062131147515317.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsbonemagikillmagikill-staff-bone-3_7588917123387120203.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsfurmagikill-furmagikill-hat-fur-0_4953717249856002635.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsfurmagikill-furmagikill-hat-fur-1_-5252188134274540981.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsfurmagikill-furmagikill-hat-fur-2_8267015768902949451.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsfurmagikill-furmagikill-hat-fur-3_5741154631803886155.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsfurmagikill-furmagikill-staff-fur-0_-8807850781295420853.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsfurmagikill-furmagikill-staff-fur-1_-8011433074980005301.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsfurmagikill-furmagikill-staff-fur-2_50578550376782411.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsfurmagikill-furmagikill-staff-fur-3_9167382576615152203.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsicemagikill-icemagikill-hat-ice-0_6609913328042269259.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsicemagikill-icemagikill-hat-ice-1_-8152995608975877557.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsicemagikill-icemagikill-hat-ice-2_7594266059050015307.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsicemagikill-icemagikill-hat-ice-3_435949578058095179.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsicemagikill-icemagikill-staff-ice-0_-3701313775597233589.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsicemagikill-icemagikill-staff-ice-1_373641320934038091.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsicemagikill-icemagikill-staff-ice-2_893819027355753035.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsicemagikill-icemagikill-staff-ice-3_6167796233573259851.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinslavamagikill-lavamagikill-hat-lava-0_-8364665462343312821.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinslavamagikill-lavamagikill-hat-lava-1_3122002405750626891.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinslavamagikill-lavamagikill-hat-lava-2_-870769752673068469.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinslavamagikill-lavamagikill-hat-lava-3_6849767140670659147.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinslavamagikill-lavamagikill-staff-lava-0_-438355013963130293.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinslavamagikill-lavamagikill-staff-lava-1_4426342070266059339.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinslavamagikill-lavamagikill-staff-lava-2_-4871192158904624565.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinslavamagikill-lavamagikill-staff-lava-3_-8378023487408612789.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsleafmagikill-leafmagikill-hat-leaf-0_-4727482845780551093.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsleafmagikill-leafmagikill-hat-leaf-1_-8625562400077882805.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsleafmagikill-leafmagikill-hat-leaf-2_-3262128755754706357.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsleafmagikill-leafmagikill-hat-leaf-3_8969846923488811595.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsleafmagikill-leafmagikill-staff-leaf-0_2035224114259712587.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsleafmagikill-leafmagikill-staff-leaf-1_-6885796066351621557.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsleafmagikill-leafmagikill-staff-leaf-2_1745390579207658059.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsleafmagikill-leafmagikill-staff-leaf-3_-969612566928598453.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinspurplemagikill-purplemagikill-hat-purple-0_8605424831793355339.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinspurplemagikill-purplemagikill-hat-purple-1_2116596928785832523.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinspurplemagikill-purplemagikill-hat-purple-2_2683708967376607819.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinspurplemagikill-purplemagikill-hat-purple-3_-1640532867120670133.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinspurplemagikill-purplemagikill-staff-purple-0_-729482750740243893.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinspurplemagikill-purplemagikill-staff-purple-1_-6610346113579591093.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinspurplemagikill-purplemagikill-staff-purple-2_-5539475988709221813.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinspurplemagikill-purplemagikill-staff-purple-3_6960621553151924811.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinspyromagikillmagikill-hat-pyro-0_-9182122692455212469.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinspyromagikillmagikill-hat-pyro-1_-1862616145408992693.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinspyromagikillmagikill-hat-pyro-2_1661267378652142155.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinspyromagikillmagikill-hat-pyro-3_-1007308465562363317.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinspyromagikillmagikill-staff-pyro-0_-5496873358621451701.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinspyromagikillmagikill-staff-pyro-1_-1107005632964568501.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinspyromagikillmagikill-staff-pyro-2_7518231063118895691.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinspyromagikillmagikill-staff-pyro-3_4570899759537543755.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinssalvagemagikillmagikill-hat-salvage-0_-2713438564165723573.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinssalvagemagikillmagikill-hat-salvage-1_-6958613846153209269.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinssalvagemagikillmagikill-hat-salvage-2_3211221891219348043.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinssalvagemagikillmagikill-hat-salvage-3_6655098931566172747.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinssalvagemagikillmagikill-staff-salvage-0_6836212614671325771.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinssalvagemagikillmagikill-staff-salvage-1_-9079828264491918773.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinssalvagemagikillmagikill-staff-salvage-2_2414875878235134539.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinssalvagemagikillmagikill-staff-salvage-3_-875776116071572917.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsvoltaicmagikill-voltaicmagikill-hat-volt-0_-912937874205091253.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsvoltaicmagikill-voltaicmagikill-hat-volt-1_5297404881327053387.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsvoltaicmagikill-voltaicmagikill-hat-volt-2_5772338860370713163.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsvoltaicmagikill-voltaicmagikill-hat-volt-3_3679859306425571915.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsvoltaicmagikill-voltaicmagikill-staff-volt-0_-1632045231300912565.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsvoltaicmagikill-voltaicmagikill-staff-volt-1_1028031362692176459.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsvoltaicmagikill-voltaicmagikill-staff-volt-2_-579541888734832053.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\skinsvoltaicmagikill-voltaicmagikill-staff-volt-3_6877874792604850763.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\upgradesmagikillhat1_3033304174881299019.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\upgradesmagikillhat2_5557513482365917771.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\upgradesmagikillhat3_-178207667093808565.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\upgradesmagikillleafhat_-7552856452834305461.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\upgradesmagikillleafstaff_3514337333249792587.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\upgradesmagikillstaff1_6753075657914210891.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\upgradesmagikillstaff2_4814723860529830475.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\upgradesmagikillstaff3_-2146900330193593781.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\upgradesminionhelm_-4365373658407740853.png
+  D:\abode\AssetStudioMod\Extracted_Game\sorted_assets\weapons_and_equipment\upgradesminionsword_3887527385739909707.png
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\chest.atlas.atlas
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\chest.skel.skel
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\giant.atlas.atlas
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\giant.skel.skel
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\hand-point-s4.1.01-v1.0.atlas.atlas
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\hand.atlas.atlas
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\hand.skel.skel
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\magikill-meshed.atlas.atlas
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\menuarcher.atlas.atlas
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\menuarcher.skel.skel
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\menuspearton.atlas.atlas
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\menuspearton.skel.skel
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\meric.atlas.atlas
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\meric.skel.skel
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\shadowrath.atlas.atlas
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\shadowrath.skel.skel
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\shopkeep.atlas.atlas
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\shopkeep.skel.skel
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\shopmeric.atlas.atlas
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\shopmeric.skel.skel
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\skeleton.atlas.atlas
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\skeleton.skel.skel
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\stickwar-giant-skins.skel.skel
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\stickwar-skins.skel.skel
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\universal.atlas.atlas
+  D:\abode\AssetStudioMod\Extracted_Game\spine_raw\zombie.atlas.atlas
+
+=== 2. Unit::ShouldRun TAIL (0xBB2EE0 - 0xBB2F54) ===
+  0xBB2EE0: vmul.f32  s0, s20, s20
+  0xBB2EE4: vldr      s2, [pc, #0x4c]
+  0xBB2EE8: mov       r5, #0
+  0xBB2EEC: vmla.f32  s0, s18, s18
+  0xBB2EF0: vsqrt.f32 s0, s0
+  0xBB2EF4: vabs.f32  s0, s0
+  0xBB2EF8: vcmp.f32  s0, s2
+  0xBB2EFC: vmrs      apsr_nzcv, fpscr
+  0xBB2F00: ble       #0xbb2f24
+  0xBB2F04: mov       r0, #0
+  0xBB2F08: bl        #0x14bbac0
+  0xBB2F0C: vldr      s0, [r4, #0x29c]
+  0xBB2F10: vmov      s2, r0
+  0xBB2F14: vsub.f32  s0, s2, s0
+  0xBB2F18: vcmp.f32  s0, s16
+  0xBB2F1C: vmrs      apsr_nzcv, fpscr
+  0xBB2F20: movwmi    r5, #1
+  0xBB2F24: mov       r0, r5
+  0xBB2F28: add       sp, sp, #8
+  0xBB2F2C: vpop      {d8, d9, d10}
+  0xBB2F30: pop       {r4, r5, fp, pc}
+  0xBB2F34: stcllo    p12, c12, [ip, #0x334]
+  0xBB2F38: mrclo     p9, #0, sb, c9, c10, #4
+  0xBB2F3C: rscseq    sl, r6, sp, lsr #14
+  0xBB2F40: rsceq     ip, r5, ip, lsr r7
+  0xBB2F44: rsceq     ip, r5, r8, lsr #14
+  0xBB2F48: ldrshteq  r7, [r6], #0xc9
+  0xBB2F4C: rsceq     pc, r4, r4, lsl #29
+  0xBB2F50: rsceq     pc, r4, r0, ror lr
+
+=== 3. RELEVANT FIELDS IN dump.cs (Unit & Subclasses) ===
+
+[Unit]
+  private float _lastTimeDamagedATarget; // 0x18
+  public float attackSpeedModifier; // 0x30
+  public float customAttackSpeedModifier; // 0x34
+  private const float BlockCooldown = 0.5;
+  public static float RunToStandMixSeconds; // 0x8
+  public static float RunHoldSeconds; // 0x10
+  public float attackRange; // 0x110
+  public float attackRangeSecondLine; // 0x114
+  protected float attackPushPower; // 0x118
+  protected float attackDamage; // 0x11C
+  public float headShotBonusDamage; // 0x120
+  public float damageMultiplier; // 0x124
+  private float _pushPowerMultiplier; // 0x128
+  private float _splashDamageModifier; // 0x12C
+  public int critBonusDamageInflictedToSelf; // 0x134
+  public float attackRangeMultiplier; // 0x138
+  public int buildTime; // 0x148
+  private const float LeafBuildCostDecrease = 0.9;
+  private const float SalvageBuildCostDecrease = 0.85;
+  private const float SkinBuildCostIncrease = 1.2;
+  public float deadDamageMultiplier; // 0x15C
+  private const float DepthScatterSpeed = 0.13;
+  private bool _isDyingFromRangedOrOverTime; // 0x17E
+  private Color _healFlashColor; // 0x18C
+  private float _healFlashFrom; // 0x19C
+  private float _healFlashSeconds; // 0x1A0
+  private float _healFlashPeak; // 0x1A4
+  private float _healFlashRise; // 0x1A8
+  private const float SkinDamageReflect = 0.2;
+  public Color poisonDamageColor; // 0x1D0
+  [FormerlySerializedAs("SKIN_HEALTH_EXTRA")]
+  public float skinHealthExtra; // 0x1F8
+  [FormerlySerializedAs("SKIN_DAMAGE_EXTRA")]
+  public float skinDamageExtra; // 0x1FC
+  private float _lastDamagedTime; // 0x20C
+  private float <SurgedFuryDamageMultiplier>k__BackingField; // 0x248
+  private float <SurgedShieldCooldown>k__BackingField; // 0x250
+  protected float stoppingDrag; // 0x264
+  protected float runningDrag; // 0x268
+  protected float blockingDrag; // 0x26C
+
+[Swordwrath]
+  public float jumpAttackDamage; // 0x3D4
+  public float swordwrathDamagePercentagePerLevel; // 0x3E0
+  public float swordwrathSpeedPercentagePerLevel; // 0x3E4
+  protected float originalRunningDrag; // 0x3EC
+  protected float originalAttackDamage; // 0x3F0
+  protected float originalJumpAttackDamage; // 0x3F4
+  public static float JUMP_ATTACK_COOLDOWN; // 0x4
+  public static float JUMP_ATTACK_COOLDOWN_UC; // 0x8
+  public float rageRunningDragDecrease; // 0x408
+  protected override bool HoldsAtOneHealth { get; }
+  public float JumpAttackCooldownLeft { get; }
+
+[Archer]
+  public float walkPower; // 0x3D4
+  public int castleArcherAttackDamage; // 0x3DC
+  public float archerDamageUpgradePercentagePerLevel; // 0x3E4
+  public float range; // 0x3E8
+  private string holdAnimation; // 0x3EC
+  private float _drawPower; // 0x410
+  public float castleArcherRange; // 0x41C
+  private string HoldAnimation { get; }
+
+[Spearton]
+  public float spearDamageUpgradePercentagePerLevel; // 0x3DC
+  protected float originalAttackDamage; // 0x3E4
+  public float spearDamage; // 0x408
+  protected override bool HoldsAtOneHealth { get; }
+
+[Magikill]
+  public static int MAX_SPAWNED_MINIONS; // 0x0
+  public static int MIN_SPAWNED_MINIONS; // 0x4
+  public static int SUMMON_COOLDOWN; // 0x8
+  public static int STUN_COOLDOWN; // 0xC
+  public static int STUN_RANGE; // 0x10
+  public float stunDamage; // 0x3E0
+  private List<Unit> minions; // 0x3EC
+  private List<Unit> minionsToRemove; // 0x3F0
+  public int extraMinionPerUpgradeLevel; // 0x3F8
+  public float magikillSpeedPercentagePerLevel; // 0x3FC
+  private int maxMinions; // 0x400
+  protected float originalRunningDrag; // 0x408
+  private List<Unit> unitsToDamage; // 0x410
+  private float userControlledDragMultiplier; // 0x41C
+  private float userControlledCooldownMultiplier; // 0x420
+
+[Giant]
+  public static float StandMixSeconds; // 0x0
+  public static int STUN_COOLDOWN; // 0x4
+  public static int STUN_RANGE; // 0x8
+  protected override float RunToStandMix { get; }

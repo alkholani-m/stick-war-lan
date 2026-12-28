@@ -1,21 +1,15 @@
-Stick Fighter - Cut-out Rigging Parts for Godot 4
-==================================================
+طريقة التثبيت (في 3 خطوات بسيطة):
+1. انسخ الملفين (spine_config.gd و unit.gd) إلى مجلد سكربتات الوحدات في مشروعك (نفس المكان الذي يوجد فيه unit.gd حالياً).
+2. وافق على استبدال unit.gd القديم.
+3. شغّل اللعبة (F5).
 
-Parts included (12 PNGs with transparent background + rounded joint caps):
-1. head.png         - Head and neck
-2. torso.png        - Chest, abdomen, and pelvis
-3. arm_l_upper.png  - Back upper arm (Shoulder to Elbow)
-4. arm_l_lower.png  - Back forearm and fist
-5. arm_r_upper.png  - Front upper arm (Shoulder to Elbow)
-6. arm_r_lower.png  - Front forearm and fist
-7. leg_l_upper.png  - Back thigh (Hip to Knee)
-8. leg_l_lower.png  - Back shin (Knee to Ankle)
-9. foot_l.png       - Back foot
-10. leg_r_upper.png - Front thigh (Hip to Knee)
-11. leg_r_lower.png - Front shin (Knee to Ankle)
-12. foot_r.png      - Front foot
+لتعديل الأحجام لاحقاً:
+افتح ملف spine_config.gd فقط وعدّل قيمة "scale" لكل وحدة كما تريد:
+- miner: 0.42
+- sword: 0.44
+- archer: 0.42
+- spear: 0.45
+- giant: 0.72
+- minion: 0.34
 
-Godot 4 Z-Index Order:
-- Back limbs (arm_l_*, leg_l_*, foot_l): z_index = -1
-- Torso & Head: z_index = 0
-- Front limbs (arm_r_*, leg_r_*, foot_r): z_index = 1
+ملاحظة: الساحر (magikill) ما زال يستخدم الرسم القديم (MagikillRig) مؤقتاً لعدم وجود سكن خاص به داخل zombie.spine-json.

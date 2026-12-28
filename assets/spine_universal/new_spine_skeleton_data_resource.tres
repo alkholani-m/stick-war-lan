@@ -1,0 +1,8 @@
+[gd_resource type="SpineSkeletonDataResource" format=3 uid="uid://ogmlfabqxutx"]
+
+[ext_resource type="SpineAtlasResource" uid="uid://d1vqnge6eepsc" path="res://assets/spine_universal/universal.atlas" id="1_pe2bk"]
+[ext_resource type="SpineSkeletonFileResource" uid="uid://5pmm66rgixw" path="res://assets/spine_universal/skeleton.skel" id="2_g1c4h"]
+
+[resource]
+atlas_res = ExtResource("1_pe2bk")
+skeleton_file_res = ExtResource("2_g1c4h")

@@ -644,12 +644,13 @@ func update_resources(gold: int, pop: int, max_pop: int, castle_archers: int = 0
 	if archer_label: archer_label.text = str(castle_archers)
 	var is_solo: bool = not Net.is_lan()
 	for ut in unit_buttons.keys():
-		var unlocked: bool = true if not is_solo else Campaign.is_unit_unlocked(ut)
+		var unlocked: bool = true # TEST: فتح مؤقت لكل الوحدات
 		var btn: Button = unit_buttons[ut]
 		if not unlocked:
+			btn.visible = false
 			btn.disabled = true
-			btn.modulate = Color(0.32, 0.34, 0.38, 0.42)
 		else:
+			btn.visible = true
 			btn.disabled = false
 			btn.modulate = Color(1, 1, 1, 1) if (gold >= UNIT_COSTS[ut] and pop < max_pop) else Color(0.65, 0.68, 0.72, 0.55)
 

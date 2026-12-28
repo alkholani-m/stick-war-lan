@@ -1,0 +1,54 @@
+
+=== Giant::CastEarthQuake (0xB8E7A8) ===
+  0xB8E8A4: bl       #0xa14eb4  ; _ZN8StickWar5Sound12SoundManager15PlayRandomSoundEN6System6StringEN11UnityEngine7Vector3EfbiN12SoundManager11MIXER_GROUPE
+  0xB8E8CC: bl       #0xb453d4  ; _ZN8StickWar4Game7Effects11BattleJuice5ShakeEN11UnityEngine7Vector3Efbb
+  0xB8E960: bl       #0xa73cf8  ; _ZN8StickWar4Game5Pools9GetEffectEN6System6StringE
+  0xB8E994: bl       #0x5a5a10  ; _ZN11UnityEngine10GameObject12GetComponentIN5Unity6IL2CPP8Metadata30__Il2CppFullySharedGenericTypeEEEv
+
+=== Giant::CastStun (0xB92194) ===
+  0xB921F4: bl       #0x14bbac0  ; _ZN11UnityEngine4Time8get_timeEv
+  0xB92260: bl       #0xb923b4  ; _ZN8StickWar4Game8Entities5Giant11CanCastStunEv
+  0xB92294: bl       #0xbb0dc8  ; _ZN8StickWar4Game8Entities4Unit13PlayAnimationEN6System6StringEbfibb
+
+=== Giant::StunCooldown (0xB920DC) ===
+  0xB92114: bl       #0x14bbac0  ; _ZN11UnityEngine4Time8get_timeEv
+  0xB9214C: vldr     s4, [pc, #0x30]  ; float=0.0000
+
+=== Magikill::StunOpponents (0xB9498C) ===
+  0xB94A7C: bl       #0xb94b80  ; _ZN8StickWar4Game8Entities8Magikill17ApplyDamageToAreaEfifN6System11Collections7Generic4ListIN8StickWar4Game8Entities4UnitEEEN11UnityEngine9TransformEfN8StickWar4Game8Entities4TeamESA_ff
+
+=== Magikill::CastStun (0xB95FC0) ===
+  0xB96008: bl       #0x14bbac0  ; _ZN11UnityEngine4Time8get_timeEv
+  0xB96094: bl       #0xbb0dc8  ; _ZN8StickWar4Game8Entities4Unit13PlayAnimationEN6System6StringEbfibb
+  0xB9609C: bl       #0x14bbac0  ; _ZN11UnityEngine4Time8get_timeEv
+  0xB960CC: b        #0x14ae304  ; _ZN11UnityEngine13MonoBehaviour6InvokeEN6System6StringEf
+
+=== Magikill::CastSummon (0xB967D8) ===
+  0xB9687C: bl       #0x14bbac0  ; _ZN11UnityEngine4Time8get_timeEv
+  0xB968D0: bl       #0xb96958  ; _ZN8StickWar4Game8Entities8Magikill9CanSummonEv
+  0xB968FC: bl       #0x14ae304  ; _ZN11UnityEngine13MonoBehaviour6InvokeEN6System6StringEf
+  0xB96920: bl       #0xbb0dc8  ; _ZN8StickWar4Game8Entities4Unit13PlayAnimationEN6System6StringEbfibb
+  0xB96928: bl       #0x14bbac0  ; _ZN11UnityEngine4Time8get_timeEv
+
+=== Magikill::StunCooldown (0xB960F0) ===
+  0xB96128: bl       #0x14bbac0  ; _ZN11UnityEngine4Time8get_timeEv
+  0xB96160: vldr     s4, [pc, #0x30]  ; float=0.0000
+
+=== Magikill::SummonCooldown (0xB961A8) ===
+
+=== Spearton::Damage (0xBCFC00) ===
+  0xBCFC1C: bl       #0x14a1cb0  ; _ZN11UnityEngine6Random9get_valueEv
+  0xBCFC78: b        #0xbc2cd0  ; _ZN8StickWar4Game8Entities4Unit11ShowBlockedEv
+  0xBCFCBC: bl       #0xbc0ca0  ; _ZN8StickWar4Game8Entities4Unit6DamageEffS2_bbN4Unit10DamageTypeEbN6System8NullableIN11UnityEngine7Vector3EEEbb
+
+=== Spearton::ThrowSpear (0xBCFDB0) ===
+  0xBCFEC8: bl       #0xc195f8  ; _ZN8StickWar12Achievements16AchievementsData6UnlockEN16AchievementsData15AchievementTypeE
+
+=== Swordwrath::JumpAttack (0xBD6544) ===
+  0xBD65C0: bl       #0x14bbac0  ; _ZN11UnityEngine4Time8get_timeEv
+
+=== Archer::ReleaseAttack (0xB88434) ===
+  0xB884A4: vldr     s0, [pc, #0x334]  ; float=0.3000
+  0xB884BC: bl       #0xb8880c  ; _ZN8StickWar4Game8Entities6Archer9UnDrawBowEv
+  0xB88550: bl       #0xa14eb4  ; _ZN8StickWar5Sound12SoundManager15PlayRandomSoundEN6System6StringEN11UnityEngine7Vector3EfbiN12SoundManager11MIXER_GROUPE
+  0xB88570: bl       #0x14a1c08  ; _ZN11UnityEngine6Random5RangeEii

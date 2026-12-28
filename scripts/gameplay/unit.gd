@@ -1,20 +1,34 @@
 extends Node2D
 
+# UNIT_DATA: السياف (sword) والرامي (archer) مضبوطان على التوقيتات والإحصائيات المؤكدة من الملفات الأصلية
 const UNIT_DATA: Dictionary = {
-	"miner":    {"cost": 150,  "hp": 75,  "damage": 5,  "speed": 58.0, "range": 38.0,  "cooldown": 1.05, "pop": 1, "scale": 1.00, "stride": 54.0, "train_time": 4.2},
-	"sword":    {"cost": 125,  "hp": 120, "damage": 18, "speed": 88.0, "range": 48.0,  "cooldown": 0.78, "pop": 1, "scale": 1.02, "stride": 58.0, "train_time": 3.6},
-	"archer":   {"cost": 300,  "hp": 75,  "damage": 17, "speed": 76.0, "range": 390.0, "cooldown": 1.38, "pop": 1, "scale": 1.00, "stride": 36.0, "train_time": 4.8},
-	"spear":    {"cost": 500,  "hp": 260, "damage": 28, "speed": 68.0, "range": 56.0,  "cooldown": 1.08, "pop": 2, "scale": 1.02, "stride": 42.0, "train_time": 7.2},
-	"magikill": {"cost": 1200, "hp": 140, "damage": 36, "speed": 50.0, "range": 310.0, "cooldown": 3.00, "pop": 3, "scale": 1.10, "stride": 52.0, "train_time": 10.5},
-	"giant":    {"cost": 1500, "hp": 820, "damage": 75, "speed": 42.0, "range": 84.0,  "cooldown": 1.85, "pop": 4, "scale": 1.78, "stride": 82.0, "train_time": 13.5},
-	"minion":   {"cost": 0,    "hp": 60,  "damage": 13, "speed": 82.0, "range": 38.0,  "cooldown": 0.95, "pop": 0, "scale": 0.78, "stride": 46.0, "train_time": 0.5},
+	"miner":    {"cost": 150,  "hp": 75,  "damage": 5,  "speed": 58.0,  "range": 38.0,  "cooldown": 1.05,   "pop": 1, "scale": 1.00,  "stride": 54.0, "train_time": 4.2,  "mass": 2.0},
+	"sword":    {"cost": 125,  "hp": 120, "damage": 18, "speed": 108.0, "range": 52.0,  "cooldown": 1.3333, "pop": 1, "scale": 1.00,  "stride": 58.0, "train_time": 3.6,  "mass": 2.0},
+	"archer":   {"cost": 300,  "hp": 90,  "damage": 10, "speed": 76.0,  "range": 720.0, "cooldown": 1.70,   "pop": 1, "scale": 1.00,  "stride": 36.0, "train_time": 7.0,  "mass": 2.0},
+	"spear":    {"cost": 500,  "hp": 450, "damage": 25, "speed": 68.0,  "range": 56.0,  "cooldown": 1.6667, "pop": 2, "scale": 1.00,  "stride": 42.0, "train_time": 12.0, "mass": 2.0},
+	"magikill": {"cost": 1200, "hp": 140, "damage": 36, "speed": 50.0,  "range": 310.0, "cooldown": 3.00,   "pop": 3, "scale": 1.00,  "stride": 52.0, "train_time": 10.5, "mass": 2.0},
+	"giant":    {"cost": 1500, "hp": 1000, "damage": 25, "speed": 42.0, "range": 84.0,  "cooldown": 1.85,   "pop": 4, "scale": 2.647, "stride": 82.0, "train_time": 20.0, "mass": 20.0},
+	"minion":   {"cost": 0,    "hp": 60,  "damage": 13, "speed": 82.0,  "range": 38.0,  "cooldown": 0.95,   "pop": 0, "scale": 0.824, "stride": 46.0, "train_time": 0.5,  "mass": 2.0},
 }
 
+const DEPTH_Y_DIVISOR: float = 1.5
 const MAX_BLOOD_DROPS: int = 10
 const MAX_BLOOD_PUDDLES: int = 6
 const MAX_SPARKS: int = 6
 
+# ثوابت Swordwrath المؤكدة من Swordwrath::.cctor
+const SWORD_JUMP_COOLDOWN: float = 10.0
+const SWORD_JUMP_COOLDOWN_UC: float = 5.0
+
+# ثوابت Archidon المؤكدة من AnimationClip_Archidon-Draw و Reload
+const ARCHER_DRAW_HIT_TIME: float = 0.5333
+const ARCHER_RELOAD_TIME: float = 1.1667
+const ARCHER_UC_DAMAGE_MULT: float = 2.0
+
 var team: int = 0
+var net_id: int = -1
+var net_move_x: float = 0.0
+var net_attack_held: bool = false
 var unit_type: String = "sword"
 var is_player_controlled: bool = false
 var facing_dir: float = 1.0
@@ -23,11 +37,18 @@ var max_hp: int = 100
 var hp: int = 100
 var damage: int = 18
 var speed: float = 64.0
+var mass: float = 2.0
 var stride_len: float = 56.0
 var attack_range: float = 42.0
 var attack_cooldown: float = 0.8
 var pop_cost: int = 1
 var unit_scale: float = 1.0
+
+var is_being_reaped: bool = false
+var break_out_pace: float = 1.0
+var has_user_control_speed_boost: bool = true
+var user_controlled_speed_mult: float = 1.15
+var last_run_command: float = 0.0
 
 var weapon_lvl: int = 0
 var armor_lvl: int = 0
@@ -45,6 +66,7 @@ var run_blend: float = 0.0
 var swing_timer: float = 0.0
 var leap_timer: float = 0.0
 var leap_vx: float = 0.0
+var leap_cooldown: float = 0.0
 var hit_flash: float = 0.0
 var hit_stop_timer: float = 0.0
 var knockback_vx: float = 0.0
@@ -61,17 +83,20 @@ var is_dying: bool = false
 var death_timer: float = 5.0
 var death_elapsed: float = 0.0
 var shield_mode: String = "none"
+var last_block_time: float = -10.0
 var has_spear: bool = true
+var has_released: bool = true
 var spear_regen_timer: float = 0.0
 var squad_sub_row: int = 0
 
 var combo_step: int = 0
 var has_used_opening_leap: bool = false
+var _sword_leap_alt: bool = false
 var _atk_anim_type: String = "chop"
-var _atk_duration: float = 0.44
+var _atk_duration: float = 1.3333
 var _atk_elapsed: float = 0.0
 var _atk_hit_fired: bool = false
-var _atk_hit_ratio: float = 0.55
+var _atk_hit_ratio: float = 0.75
 var _atk_target_unit: Node2D = null
 var _atk_target_base_x: float = -1.0
 var _atk_bonus: bool = false
@@ -103,6 +128,12 @@ var mine_side: float = -1.0
 var _mine_hit_phase: float = 0.0
 var _mine_hits_done: int = 0
 var _mine_hit_triggered: bool = false
+
+var _spine: SpineSprite = null
+var _spine_cfg: Dictionary = {}
+var _spine_scale: float = 0.21
+var _current_spine_anim: String = ""
+var _current_spine_upper_anim: String = ""
 
 func _get_projectile_script():
 	if battlefield and battlefield.projectile_script != null:
@@ -163,12 +194,16 @@ func setup(p_team: int, p_type: String, p_bf: Node2D, p_lane_y: float = 528.0, p
 	var data: Dictionary = UNIT_DATA[p_type]
 	max_hp = int(float(data["hp"]) * (1.0 + armor_lvl * 0.22))
 	hp = max_hp
-	damage = int(float(data["damage"]) * (1.0 + weapon_lvl * 0.22))
+	var dmg_pct: float = 0.20 if p_type == "archer" else 0.22
+	damage = int(float(data["damage"]) * (1.0 + weapon_lvl * dmg_pct))
 	speed = float(data["speed"]) * (1.0 + miner_bag_lvl * 0.08 if p_type == "miner" else 1.0)
+	mass = float(data.get("mass", 2.0))
 	stride_len = float(data["stride"])
 	attack_range = float(data["range"])
 	attack_cooldown = float(data["cooldown"])
 	if p_type == "archer":
+		has_user_control_speed_boost = false
+		user_controlled_speed_mult = 1.15
 		attack_cooldown = maxf(0.85, attack_cooldown * (1.0 - Net.get_part_level("archer_quiver") * 0.10 if team == Net.local_team else 1.0))
 	pop_cost = int(data["pop"])
 	unit_scale = float(data["scale"])
@@ -186,23 +221,140 @@ func setup(p_team: int, p_type: String, p_bf: Node2D, p_lane_y: float = 528.0, p
 		target_mine = slot["mine"]
 		mine_side = slot["side"]
 
+	if SpineConfig.has_spine(unit_type) and unit_type != "minion" :
+		_init_unit_spine()
+
+func _init_unit_spine() -> void:
+	if _spine != null:
+		return
+	_spine_cfg = SpineConfig.get_cfg(unit_type)
+	var data_path: String = str(_spine_cfg.get("res_path", SpineConfig.SPINE_DATA_PATH))
+	var res: SpineSkeletonDataResource = load(data_path)
+	if unit_type == "giant":
+		var _f = FileAccess.open("res://giant_debug.txt", FileAccess.WRITE)
+		if _f:
+			_f.store_string("ENTER data_path=" + str(data_path) + "\nres_null=" + str(res == null) + "\n")
+			_f.close()
+	if res == null:
+		push_error("Failed to load Spine data: " + data_path)
+		return
+	_spine = SpineSprite.new()
+	_spine.skeleton_data_res = res
+	add_child(_spine)
+	if "default_mix" in res:
+		res.default_mix = 0.12
+
+	var skins: Array = _spine_cfg.get("skins", ["default", "default"])
+	var skin_name: String = skins[team] if team < skins.size() else skins[0]
+	if unit_type == "giant":
+		var f = FileAccess.open("res://giant_debug.txt", FileAccess.WRITE)
+		if f:
+			f.store_string("loaded=" + str(data_path) + "\nskin=" + str(skin_name) + "\nres_null=" + str(res == null) + "\n")
+			f.close()
+	_spine.get_skeleton().set_skin_by_name(skin_name)
+	_spine.get_skeleton().set_slots_to_setup_pose()
+	_apply_upgrade_attachments()
+	_spine_scale = float(_spine_cfg.get("scale", SpineConfig.BASE_UNIT_SCALE))
+	_spine.scale = Vector2(_spine_scale * facing_dir, _spine_scale)
+	var anims: Dictionary = _spine_cfg.get("anims", {})
+	_play_spine_anim(anims.get("idle", ""), true, 1.0)
+
+func _play_spine_anim(anim_name: String, loop: bool = true, speed_mult: float = 1.0) -> void:
+	if _spine == null or anim_name.is_empty():
+		return
+	var state = _spine.get_animation_state()
+	if _current_spine_anim == anim_name:
+		var cur = state.get_current(0)
+		if cur != null:
+			cur.set_time_scale(speed_mult)
+		return
+	_current_spine_anim = anim_name
+	var entry = state.set_animation(anim_name, loop, 0)
+	if entry != null:
+		entry.set_time_scale(speed_mult)
+
+func _play_spine_upper(anim_name: String, loop: bool = false, speed_mult: float = 1.0) -> void:
+	if _spine == null or anim_name.is_empty():
+		return
+	var state = _spine.get_animation_state()
+	if _current_spine_upper_anim == anim_name:
+		var cur = state.get_current(1)
+		if cur != null:
+			cur.set_time_scale(speed_mult)
+		return
+	_current_spine_upper_anim = anim_name
+	var entry = state.set_animation(anim_name, loop, 1)
+	if entry != null:
+		entry.set_time_scale(speed_mult)
+
+func _clear_spine_upper() -> void:
+	if _spine == null or _current_spine_upper_anim.is_empty():
+		return
+	_current_spine_upper_anim = ""
+	_spine.get_animation_state().clear_track(1)
+
+func _update_unit_spine() -> void:
+	if _spine == null:
+		return
+	if unit_type == "archer":
+		var _askel = _spine.get_skeleton()
+		if _askel != null:
+			var _wslot = _askel.find_slot("weapon")
+			if _wslot != null and _wslot.get_attachment() == null:
+				var _data = _askel.get_data()
+				var _sidx = _wslot.get_data().get_index()
+				var _cur_skin = _askel.get_skin()
+				var _def_skin = _data.find_skin("default") if _data != null else null
+				var _bow_att = _cur_skin.get_attachment(_sidx, "Bow_Full1") if _cur_skin != null else null
+				if _bow_att == null and _def_skin != null:
+					_bow_att = _def_skin.get_attachment(_sidx, "Bow_Full1")
+				if _bow_att != null:
+					_wslot.set_attachment(_bow_att)
+
+	_spine.scale = Vector2(_spine_scale * facing_dir, _spine_scale)
+	_spine.position.y = -z_height
+	_spine.rotation = knock_rot
+	_spine.modulate = Color(1.0, 1.0, 1.0, modulate.a) if hit_flash <= 0.0 else Color(2.5, 2.5, 2.5, modulate.a)
+
+	var anims: Dictionary = _spine_cfg.get("anims", {})
+	var speeds: Dictionary = _spine_cfg.get("speed", {})
+	if is_dying:
+		_clear_spine_upper()
+		_play_spine_anim(anims.get("death", "Death1"), false, float(speeds.get("death", 1.0)))
+		return
+
+	match unit_type:
+		"miner":    MinerBehavior.update_spine(self, anims, speeds)
+		"archer":   ArcherBehavior.update_spine(self, anims, speeds)
+		"sword":    SwordBehavior.update_spine(self, anims, speeds)
+		"spear":    SpearBehavior.update_spine(self, anims, speeds)
+		"magikill": MagikillBehavior.update_spine(self, anims, speeds)
+		"giant":    GiantBehavior.update_spine(self, anims, speeds)
+		"minion":   MinionBehavior.update_spine(self, anims, speeds)
+
 func add_stuck_arrow(rel_pos: Vector2, angle: float, hit_shield: bool, is_fire: bool) -> void:
 	if _stuck_arrows.size() >= 4:
 		_stuck_arrows.pop_front()
 	_stuck_arrows.append({"pos": rel_pos, "angle": angle, "shield": hit_shield, "fire": is_fire})
 
+func _get_arrow_spawn_pos() -> Vector2:
+	# إحداثيات ثابتة ودقيقة من أمام القوس مباشرةً بدون انحراف عالمي من Spine
+	return position + Vector2(facing_dir * 26.0 * unit_scale, -44.0 * unit_scale - z_height)
+
 func fire_aimed_arrow(vel: Vector2) -> void:
 	if unit_type != "archer" or is_dying:
 		return
 	facing_dir = 1.0 if vel.x >= 0.0 else -1.0
-	_atk_duration = 0.65
-	_atk_elapsed = 0.0
+	_atk_duration = ARCHER_DRAW_HIT_TIME + ARCHER_RELOAD_TIME
+	_atk_elapsed = ARCHER_DRAW_HIT_TIME
 	_atk_hit_fired = true
-	swing_timer = _atk_duration
+	has_released = true
+	swing_timer = ARCHER_RELOAD_TIME
+	var final_dmg: int = int(float(damage) * (ARCHER_UC_DAMAGE_MULT if is_player_controlled else 1.0))
 	var p: Node2D = Node2D.new()
 	p.set_script(_get_projectile_script())
 	battlefield.add_child(p)
-	p.setup(team, position + Vector2(facing_dir * 14.0, -42.0 * unit_scale), position + vel, damage, battlefield, "arrow", vel, position.y)
+	p.setup(team, _get_arrow_spawn_pos(), position + vel, final_dmg, battlefield, "arrow", vel, position.y)
 	battlefield.last_player_arrow = p
 	battlefield.play_sfx_at("arrow", position.x)
 
@@ -210,9 +362,9 @@ func trigger_spear_throw() -> void:
 	if unit_type != "spear" or not has_spear or is_dying or is_knocked_down or swing_timer > 0.0:
 		return
 	_atk_anim_type = "spear_throw"
-	_atk_duration = 0.72
+	_atk_duration = 1.7333
 	_atk_elapsed = 0.0
-	_atk_hit_ratio = 0.38
+	_atk_hit_ratio = 0.8333 / 1.7333
 	_atk_hit_fired = false
 	swing_timer = _atk_duration
 
@@ -232,60 +384,14 @@ func trigger_magikill_summon() -> void:
 func _play_attack(is_opening_leap: bool = false) -> void:
 	_atk_elapsed = 0.0
 	_atk_hit_fired = false
-	if _use_procedural_sword():
-		if is_opening_leap:
-			_atk_anim_type = "leap"
-			_atk_duration = 0.56
-			_atk_hit_ratio = 0.55
-		elif combo_step == 0:
-			_atk_anim_type = "chop"
-			_atk_duration = 0.44
-			_atk_hit_ratio = 0.50
-			combo_step = 1
-		else:
-			_atk_anim_type = "thrust"
-			_atk_duration = 0.48
-			_atk_hit_ratio = 0.52
-			combo_step = 0
-	elif _use_procedural_spear():
-		if shield_mode == "shield_wall":
-			_atk_anim_type = "guard_poke"
-			_atk_duration = 0.42
-			_atk_hit_ratio = 0.50
-		elif combo_step == 2:
-			_atk_anim_type = "shield_bash"
-			_atk_duration = 0.50
-			_atk_hit_ratio = 0.54
-			combo_step = 0
-		else:
-			_atk_anim_type = "spear_jab"
-			_atk_duration = 0.44
-			_atk_hit_ratio = 0.48
-			combo_step += 1
-	elif _use_procedural_giant():
-		if combo_step == 0:
-			_atk_anim_type = "giant_club"
-			_atk_hit_ratio = 0.72
-			combo_step = 1
-		elif combo_step == 1:
-			_atk_anim_type = "giant_stomp"
-			_atk_hit_ratio = 0.68
-			combo_step = 2
-		else:
-			_atk_anim_type = "corpse_slam"
-			_atk_hit_ratio = 0.72
-			combo_step = 0
-		_atk_duration = 1.25
-	elif _use_procedural_archer():
-		_atk_duration = 0.72
-		_atk_hit_ratio = 0.45
-	elif _use_procedural_magikill():
-		_atk_anim_type = "attack"
-		_atk_duration = 1.15
-		_atk_hit_ratio = 0.60
-	elif _use_procedural_minion():
-		_atk_duration = 0.42
-		_atk_hit_ratio = 0.50
+	_current_spine_anim = ""
+	match unit_type:
+		"sword":    SwordBehavior.play_attack(self, is_opening_leap)
+		"spear":    SpearBehavior.play_attack(self)
+		"giant":    GiantBehavior.play_attack(self)
+		"archer":   ArcherBehavior.play_attack(self)
+		"magikill": MagikillBehavior.play_attack(self)
+		"minion":   MinionBehavior.play_attack(self)
 
 func _execute_attack_hit() -> void:
 	if _atk_hit_fired or is_dying:
@@ -301,7 +407,7 @@ func _execute_attack_hit() -> void:
 		battlefield.add_child(p)
 		var start_pos := position + Vector2(facing_dir * 22.0, -48.0 * unit_scale)
 		var target_pos := position + Vector2(facing_dir * 420.0, -48.0 * unit_scale)
-		p.setup(team, start_pos, target_pos, int(damage * 1.45), battlefield, "thrown_spear", Vector2(facing_dir * 780.0, 0.0), position.y)
+		p.setup(team, start_pos, target_pos, 200, battlefield, "thrown_spear", Vector2(facing_dir * 780.0, 0.0), position.y)
 		battlefield.play_sfx_at("sword", position.x)
 		return
 
@@ -313,6 +419,7 @@ func _execute_attack_hit() -> void:
 		return
 
 	if unit_type == "archer":
+		has_released = true
 		if is_instance_valid(_atk_target_unit) and not _atk_target_unit.is_dying:
 			_fire_projectile(_atk_target_unit.position + Vector2(0, -34), "arrow", _atk_bonus, _atk_target_unit.position.y)
 		elif _atk_target_base_x >= 0.0:
@@ -353,16 +460,21 @@ func _execute_attack_hit() -> void:
 			battlefield.damage_base(1 - team, dmg)
 		return
 
-	if is_instance_valid(_atk_target_unit) and not _atk_target_unit.is_dying:
-		if absf(_atk_target_unit.position.x - position.x) <= attack_range + 46.0:
-			var kb_force: float = 52.0
-			if unit_type == "spear":
-				kb_force = 85.0 if _atk_anim_type == "shield_bash" else 62.0
-			_atk_target_unit.take_damage(dmg, facing_dir)
-			_atk_target_unit.knockback_vx = facing_dir * kb_force
-			if _atk_target_unit.hp <= 0:
-				hit_stop_timer = 0.035
-			battlefield.play_sfx_at("sword", position.x)
+	var hit_target = _atk_target_unit
+	if not is_instance_valid(hit_target) or hit_target.is_dying:
+		hit_target = _find_nearest_enemy_unit()
+
+	var reach: float = attack_range + (68.0 if unit_type == "sword" else 46.0)
+	if is_instance_valid(hit_target) and not hit_target.is_dying and absf(hit_target.position.x - position.x) <= reach:
+		var kb_force: float = 52.0
+		if unit_type == "spear":
+			kb_force = 85.0 if _atk_anim_type == "shield_bash" else 62.0
+		var target_mass_factor: float = 2.0 / maxf(1.0, hit_target.mass)
+		hit_target.take_damage(dmg, facing_dir)
+		hit_target.knockback_vx = facing_dir * kb_force * target_mass_factor
+		if hit_target.hp <= 0:
+			hit_stop_timer = 0.035
+		battlefield.play_sfx_at("sword", position.x)
 	elif _atk_target_base_x >= 0.0:
 		battlefield.damage_base(1 - team, dmg)
 		battlefield.play_sfx_at("sword", _atk_target_base_x)
@@ -434,7 +546,7 @@ func _update_fx(delta: float) -> void:
 			_sparks.remove_at(i)
 
 func apply_knockdown(force_x: float, lift_z: float = 200.0) -> void:
-	if unit_type == "giant" or is_dying:
+	if unit_type == "giant" or mass >= 20.0 or is_dying:
 		return
 	knockback_vx = force_x
 	knock_dir = 1.0 if force_x >= 0.0 else -1.0
@@ -498,6 +610,7 @@ func _process(delta: float) -> void:
 
 	if hit_stop_timer > 0.0:
 		hit_stop_timer = maxf(0.0, hit_stop_timer - delta)
+		if _spine != null: _update_unit_spine()
 		if not is_inside_fort: queue_redraw()
 		return
 
@@ -505,6 +618,7 @@ func _process(delta: float) -> void:
 		death_elapsed += delta
 		death_timer -= delta
 		modulate.a = clampf(death_timer / 1.2, 0.0, 1.0)
+		if _spine != null: _update_unit_spine()
 		queue_redraw()
 		if death_timer <= 0.0:
 			queue_free()
@@ -514,6 +628,7 @@ func _process(delta: float) -> void:
 		return
 
 	attack_timer = maxf(0.0, attack_timer - delta)
+	leap_cooldown = maxf(0.0, leap_cooldown - delta)
 	hit_flash = maxf(0.0, hit_flash - delta)
 	slow_timer = maxf(0.0, slow_timer - delta)
 	is_moving = false
@@ -525,6 +640,7 @@ func _process(delta: float) -> void:
 			_execute_attack_hit()
 
 	if _update_knockdown(delta):
+		if _spine != null: _update_unit_spine()
 		if not is_inside_fort: queue_redraw()
 		return
 
@@ -576,13 +692,13 @@ func _process(delta: float) -> void:
 			is_garrisoned = false
 			is_inside_fort = false
 			visible = true
-			position.x = (battlefield.PLAYER_BASE_X + 28.0) if team == 0 else (battlefield.ENEMY_BASE_X - 28.0)
+			position.x = 35.0 if team == 0 else (battlefield.WORLD_WIDTH - 35.0)
 			position.y = lane_y
 			queue_redraw()
 		elif unit_type == "magikill" and swing_timer > 0.0:
 			is_moving = false
 		elif unit_type == "miner":
-			_process_miner(delta)
+			MinerBehavior.process_miner(self, delta)
 		else:
 			_process_combat(delta, current_cmd)
 
@@ -597,69 +713,55 @@ func _process(delta: float) -> void:
 	var target_run: float = 1.0 if (is_moving and swing_timer <= 0.0) else 0.0
 	run_blend = move_toward(run_blend, target_run, delta * 9.0)
 
+	if _spine != null:
+		_update_unit_spine()
+
 	if not is_inside_fort:
 		queue_redraw()
 
+func run_movement(x: float, y: float, delta: float, spd_mult: float = 1.0, should_face_direction: bool = true) -> void:
+	if unit_type == "archer" and not has_released:
+		return
+	if is_being_reaped or (absf(x) < 0.001 and absf(y) < 0.001):
+		return
+
+	var pace: float = break_out_pace * (0.55 if slow_timer > 0.0 else 1.0)
+	var max_speed: float = speed * spd_mult * pace
+	var move_vec := Vector2(x, y).limit_length(max_speed)
+
+	if move_vec.y > 0.0 and position.y >= battlefield.LANE_MAX_Y:
+		move_vec.y = 0.0
+	elif move_vec.y < 0.0 and position.y <= battlefield.LANE_MIN_Y:
+		move_vec.y = 0.0
+
+	if should_face_direction and absf(move_vec.x) > 1.5:
+		facing_dir = -1.0 if move_vec.x < 0.0 else 1.0
+
+	move_vec.y /= DEPTH_Y_DIVISOR
+
+	position.x = clampf(position.x + move_vec.x * delta, 35.0, battlefield.WORLD_WIDTH - 35.0)
+	position.y = clampf(position.y + move_vec.y * delta, battlefield.LANE_MIN_Y, battlefield.LANE_MAX_Y)
+	is_moving = true
+	last_run_command = Time.get_ticks_msec() / 1000.0
+
 func _process_direct_control(delta: float) -> void:
 	shield_mode = battlefield.direct_shield_mode
-	var move_spd: float = speed * 1.15
-	if absf(battlefield.direct_move_x) > 0.05 and not (unit_type == "magikill" and swing_timer > 0.0):
-		facing_dir = 1.0 if battlefield.direct_move_x > 0.0 else -1.0
-		position.x = clampf(position.x + battlefield.direct_move_x * move_spd * delta, 35.0, battlefield.WORLD_WIDTH - 35.0)
-		is_moving = true
-	if absf(battlefield.direct_move_y) > 0.05 and not (unit_type == "magikill" and swing_timer > 0.0):
-		position.y = clampf(position.y + battlefield.direct_move_y * move_spd * 0.65 * delta, battlefield.LANE_MIN_Y, battlefield.LANE_MAX_Y)
-		is_moving = true
+	var is_remote_ctrl: bool = (Net.is_lan() and battlefield.is_authority() and team == 1)
+	var input_x: float = net_move_x if is_remote_ctrl else battlefield.direct_move_x
+	var input_y: float = battlefield.direct_move_y
+	if (absf(input_x) > 0.05 or absf(input_y) > 0.05) and not (unit_type == "magikill" and swing_timer > 0.0):
+		var boost: float = user_controlled_speed_mult if has_user_control_speed_boost else 1.0
+		run_movement(input_x * speed * boost, input_y * speed * boost, delta, boost, true)
 	if unit_type == "miner" and battlefield.direct_mine_held:
-		_process_miner(delta)
+		MinerBehavior.process_miner(self, delta)
 		return
-	if battlefield.direct_attack_held and attack_timer <= 0.0 and swing_timer <= 0.0:
+	var want_atk: bool = net_attack_held if is_remote_ctrl else battlefield.direct_attack_held
+	if want_atk and attack_timer <= 0.0 and swing_timer <= 0.0:
 		var t = _find_nearest_enemy_unit()
 		if t and absf(t.position.x - position.x) <= attack_range + 30.0:
 			_try_attack_unit(t)
 		else:
 			_try_attack_base(battlefield.ENEMY_BASE_X if team == 0 else battlefield.PLAYER_BASE_X)
-
-func _process_miner(delta: float) -> void:
-	var home_x: float = battlefield.PLAYER_BASE_X if team == 0 else battlefield.ENEMY_BASE_X
-	var stand_x: float = target_mine.x + mine_side * 54.0
-	if mining_state == "to_mine":
-		if absf(position.x - stand_x) <= 14.0 and absf(position.y - target_mine.y) <= 16.0:
-			mining_state = "mining"
-			_mine_hit_phase = 0.0
-			_mine_hits_done = 0
-			_mine_hit_triggered = false
-			facing_dir = 1.0 if target_mine.x >= position.x else -1.0
-		else:
-			_move_towards(stand_x, target_mine.y, delta, 1.0)
-	elif mining_state == "mining":
-		facing_dir = 1.0 if target_mine.x >= position.x else -1.0
-		var spd: float = float(MinerRig.CFG["mine_speed"]) * (1.0 + miner_pick_lvl * 0.14)
-		_mine_hit_phase += delta * spd
-		if _mine_hit_phase >= 0.68 and not _mine_hit_triggered:
-			_mine_hit_triggered = true
-			_mine_hits_done += 1
-			_spawn_gold_sparks(facing_dir)
-			battlefield.hit_mine(target_mine)
-			battlefield.play_sfx_at("sword", target_mine.x)
-		if _mine_hit_phase >= 1.0:
-			_mine_hit_phase -= 1.0
-			_mine_hit_triggered = false
-			if _mine_hits_done >= 7:
-				carried_gold = 70 + miner_bag_lvl * 30
-				mining_state = "returning"
-	elif mining_state == "returning":
-		if absf(position.x - home_x) <= 32.0:
-			if battlefield.is_authority():
-				battlefield.add_gold(team, carried_gold)
-				battlefield.play_sfx_at("coin", home_x)
-			carried_gold = 0
-			var slot: Dictionary = battlefield.get_mine_slot(team, self)
-			target_mine = slot["mine"]
-			mine_side = slot["side"]
-			mining_state = "to_mine"
-		else:
-			_move_towards(home_x, lane_y, delta, 0.92)
 
 func _process_retreat(delta: float) -> void:
 	is_garrisoned = true
@@ -667,41 +769,38 @@ func _process_retreat(delta: float) -> void:
 		visible = false
 		is_moving = false
 		return
-	# يتحرك كل الجنود والعمال إلى خارج الحافة خلف السياج ثم يختفون مثل اللعبة الأصلية
-	var exit_x: float = -36.0 if team == 0 else (battlefield.WORLD_WIDTH + 36.0)
-	var move_spd: float = speed * 1.35
+	if unit_type == "miner" and carried_gold > 0:
+		var fence_x: float = battlefield.PLAYER_FORT_DOOR_X if team == 0 else battlefield.ENEMY_FORT_DOOR_X
+		if (team == 0 and position.x <= fence_x + 12.0) or (team == 1 and position.x >= fence_x - 12.0):
+			var deposited: int = carried_gold
+			battlefield.add_gold(team, deposited)
+			if battlefield.has_method("spawn_floating_text"):
+				battlefield.spawn_floating_text(position + Vector2(0, -56), "+%d" % deposited, Color(1.0, 0.88, 0.22))
+			carried_gold = 0
+	var exit_x: float = 35.0 if team == 0 else (battlefield.WORLD_WIDTH - 35.0)
 	var dx: float = exit_x - position.x
 	var dy: float = lane_y - position.y
-	if absf(dx) <= 14.0:
+	if absf(dx) <= 18.0:
 		is_inside_fort = true
 		visible = false
 		is_moving = false
 		return
 	facing_dir = -1.0 if team == 0 else 1.0
-	position.x += signf(dx) * minf(absf(dx), move_spd * delta)
-	if absf(dy) > 4.0:
-		position.y = clampf(position.y + signf(dy) * minf(absf(dy), move_spd * 0.45 * delta), battlefield.LANE_MIN_Y, battlefield.LANE_MAX_Y)
-	is_moving = true
+	run_movement(dx, dy, delta, 1.35, false)
 
 func _process_combat(delta: float, cmd: String) -> void:
+	if Net.is_lan() and not battlefield.is_authority():
+		return
 	shield_mode = "none"
 
 	if cmd == "garrison":
-		is_garrisoned = true
-		visible = true
-		if absf(position.x - _shelter_x) <= 16.0 and absf(position.y - _shelter_y) <= 14.0:
-			is_inside_fort = true
-			facing_dir = 1.0 if team == 0 else -1.0
-			is_moving = false
-		else:
-			is_inside_fort = false
-			_move_towards(_shelter_x, _shelter_y, delta, 1.25)
+		_process_retreat(delta)
 		return
 	elif is_inside_fort or is_garrisoned:
 		is_garrisoned = false
 		is_inside_fort = false
 		visible = true
-		position.x = (battlefield.PLAYER_BASE_X + 28.0) if team == 0 else (battlefield.ENEMY_BASE_X - 28.0)
+		position.x = 35.0 if team == 0 else (battlefield.WORLD_WIDTH - 35.0)
 		position.y = lane_y
 		queue_redraw()
 
@@ -713,15 +812,17 @@ func _process_combat(delta: float, cmd: String) -> void:
 
 	if unit_type == "spear":
 		var archer_threat: bool = battlefield.has_enemy_archer_in_range(team, position.x, 420.0)
-		if cmd == "defend" or archer_threat:
+		if archer_threat:
 			shield_mode = "shield_wall"
+			last_block_time = anim_time
+
 
 	if cmd == "defend":
 		var fpos: Vector2 = battlefield.get_formation_pos(self)
 		if target_unit and absf(target_unit.position.x - fpos.x) <= 440.0:
 			var dist_def: float = absf(target_unit.position.x - position.x)
 			facing_dir = 1.0 if target_unit.position.x >= position.x else -1.0
-			if _use_procedural_sword() and not has_used_opening_leap and dist_def <= float(SwordRig.CFG["leap_trigger_range"]) and dist_def > attack_range and attack_timer <= 0.0:
+			if _use_procedural_sword() and (not has_used_opening_leap or leap_cooldown <= 0.0) and dist_def <= float(SwordRig.CFG["leap_trigger_range"]) and dist_def > attack_range and attack_timer <= 0.0 and swing_timer <= 0.0:
 				_trigger_leap_attack(target_unit)
 				return
 			if dist_def <= attack_range:
@@ -736,7 +837,7 @@ func _process_combat(delta: float, cmd: String) -> void:
 
 	if target_unit:
 		var dist_u: float = absf(target_unit.position.x - position.x)
-		if _use_procedural_sword() and not has_used_opening_leap and dist_u <= float(SwordRig.CFG["leap_trigger_range"]) and dist_u > attack_range and attack_timer <= 0.0:
+		if _use_procedural_sword() and (not has_used_opening_leap or leap_cooldown <= 0.0) and dist_u <= float(SwordRig.CFG["leap_trigger_range"]) and dist_u > attack_range and attack_timer <= 0.0 and swing_timer <= 0.0:
 			facing_dir = 1.0 if target_unit.position.x >= position.x else -1.0
 			_trigger_leap_attack(target_unit)
 			return
@@ -756,8 +857,9 @@ func _process_combat(delta: float, cmd: String) -> void:
 
 func _trigger_leap_attack(target_unit) -> void:
 	has_used_opening_leap = true
+	leap_cooldown = SWORD_JUMP_COOLDOWN_UC if is_player_controlled else SWORD_JUMP_COOLDOWN
 	var gap: float = clampf(absf(target_unit.position.x - position.x) - 24.0, 65.0, 105.0)
-	leap_timer = 0.48
+	leap_timer = 0.85
 	leap_vx = facing_dir * (gap / leap_timer)
 	_try_attack_unit(target_unit, true, true)
 
@@ -767,14 +869,7 @@ func _move_towards(tx: float, ty: float, delta: float, spd_mult: float = 1.0) ->
 	if absf(dx) <= 8.0 and absf(dy) <= 6.0:
 		is_moving = false
 		return
-	var move_spd: float = speed * spd_mult * (0.55 if slow_timer > 0.0 else 1.0)
-	if absf(dx) > 8.0:
-		facing_dir = 1.0 if dx > 0.0 else -1.0
-		position.x = clampf(position.x + signf(dx) * minf(absf(dx), move_spd * delta), 35.0, battlefield.WORLD_WIDTH - 35.0)
-		is_moving = true
-	if absf(dy) > 6.0:
-		position.y = clampf(position.y + signf(dy) * minf(absf(dy), move_spd * 0.45 * delta), battlefield.LANE_MIN_Y, battlefield.LANE_MAX_Y)
-		is_moving = true
+	run_movement(dx, dy, delta, spd_mult, true)
 
 func _find_nearest_enemy_unit():
 	var closest = null
@@ -789,30 +884,32 @@ func _find_nearest_enemy_unit():
 	return closest
 
 func _try_attack_unit(target_unit, bonus: bool = false, is_leap: bool = false) -> void:
-	if attack_timer > 0.0:
+	if attack_timer > 0.0 or swing_timer > 0.0:
 		return
-	attack_timer = attack_cooldown * (0.8 if bonus else 1.0)
 	_atk_target_unit = target_unit
 	_atk_target_base_x = -1.0
 	_atk_bonus = bonus
 	_play_attack(is_leap)
 	swing_timer = _atk_duration
+	attack_timer = maxf(attack_cooldown, _atk_duration) * (0.8 if bonus else 1.0)
 
 func _try_attack_base(enemy_base_x: float, bonus: bool = false) -> void:
-	if attack_timer > 0.0:
+	if attack_timer > 0.0 or swing_timer > 0.0:
 		return
-	attack_timer = attack_cooldown
 	_atk_target_unit = null
 	_atk_target_base_x = enemy_base_x
 	_atk_bonus = bonus
 	_play_attack(false)
 	swing_timer = _atk_duration
+	attack_timer = maxf(attack_cooldown, _atk_duration)
 
 func _fire_projectile(target_pos: Vector2, p_type: String, bonus: bool = false, p_ground_y: float = 528.0) -> void:
 	var p: Node2D = Node2D.new()
 	p.set_script(_get_projectile_script())
 	battlefield.add_child(p)
-	p.setup(team, position + Vector2(facing_dir * 14.0, -42.0 * unit_scale), target_pos, int(damage * (1.35 if bonus else 1.0)), battlefield, p_type, Vector2.ZERO, p_ground_y)
+	var uc_mult: float = ARCHER_UC_DAMAGE_MULT if (unit_type == "archer" and is_player_controlled) else 1.0
+	var final_dmg: int = int(float(damage) * uc_mult * (1.35 if bonus else 1.0))
+	p.setup(team, _get_arrow_spawn_pos(), target_pos, final_dmg, battlefield, p_type, Vector2.ZERO, p_ground_y)
 
 func take_damage(amount: int, hit_dir: float = 0.0) -> void:
 	if is_inside_fort or is_dying:
@@ -820,11 +917,12 @@ func take_damage(amount: int, hit_dir: float = 0.0) -> void:
 
 	var d: float = hit_dir if absf(hit_dir) > 0.1 else -facing_dir
 
-	if unit_type == "spear" and shield_mode == "shield_wall":
+	if unit_type == "spear":
 		var from_front: bool = (signf(hit_dir) != facing_dir) or absf(hit_dir) < 0.1
 		if from_front:
-			var block_chance: float = 0.25 + float(shield_lvl) * 0.08
+			var block_chance: float = 0.10 + float(shield_lvl) * 0.10
 			if randf() < block_chance:
+				last_block_time = anim_time
 				_spawn_gold_sparks(facing_dir)
 				knockback_vx = d * 28.0
 				battlefield.play_sfx_at("sword", position.x)
@@ -837,6 +935,9 @@ func take_damage(amount: int, hit_dir: float = 0.0) -> void:
 	hp -= amount
 	hit_flash = 0.10
 	_spawn_sparks(d)
+	if battlefield and battlefield.has_method("spawn_float_text"):
+		battlefield.spawn_float_text(position + Vector2(randf_range(-10.0, 10.0), -64.0 * unit_scale), "-%d" % amount, Color(0.95, 0.20, 0.20))
+
 	if hp <= 0:
 		_spawn_blood(d, 10, true)
 		is_dying = true
@@ -847,6 +948,24 @@ func take_damage(amount: int, hit_dir: float = 0.0) -> void:
 		battlefield.on_unit_died(self)
 	else:
 		_spawn_blood(d, 3, false)
+
+var _bow_tex: Texture2D = null
+func _draw_archer_bow_fallback() -> void:
+	if unit_type != "archer" or is_dying:
+		return
+	if _bow_tex == null and ResourceLoader.exists("res://assets/bow_full1.png"):
+		_bow_tex = load("res://assets/bow_full1.png")
+	if _bow_tex == null:
+		return
+	var draw_pull: float = 0.0
+	if swing_timer > 0.0 and not has_released:
+		draw_pull = clampf(1.0 - (swing_timer / maxf(0.1, _atk_duration)), 0.0, 1.0)
+	var bow_pos := Vector2(facing_dir * (12.0 - draw_pull * 4.0), -38.0 * unit_scale - z_height)
+	var bow_w: float = 12.0 * unit_scale
+	var bow_h: float = 54.0 * unit_scale
+	draw_set_transform(bow_pos, knock_rot, Vector2(facing_dir, 1.0))
+	draw_texture_rect(_bow_tex, Rect2(-bow_w * 0.5, -bow_h * 0.5, bow_w, bow_h), false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _draw() -> void:
 	if not visible:
@@ -862,20 +981,21 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, 17.5 * unit_scale, Color(0, 0, 0, 0.34))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	if _use_procedural_sword():
-		SwordRig.draw_unit(self, self)
-	elif _use_procedural_miner():
-		MinerRig.draw_unit(self, self)
-	elif _use_procedural_spear():
-		SpearRig.draw_unit(self, self)
-	elif _use_procedural_archer():
-		ArcherRig.draw_unit(self, self)
-	elif _use_procedural_magikill():
-		MagikillRig.draw_unit(self, self)
-	elif _use_procedural_minion():
-		MagikillRig.draw_minion(self, self)
-	elif _use_procedural_giant():
-		GiantRig.draw_unit(self, self)
+	if _spine == null:
+		if _use_procedural_sword():
+			SwordRig.draw_unit(self, self)
+		elif _use_procedural_miner():
+			MinerRig.draw_unit(self, self)
+		elif _use_procedural_spear():
+			SpearRig.draw_unit(self, self)
+		elif _use_procedural_archer():
+			ArcherRig.draw_unit(self, self)
+		elif _use_procedural_magikill():
+			MagikillRig.draw_unit(self, self)
+		elif _use_procedural_minion():
+			MagikillRig.draw_minion(self, self)
+		elif false and _use_procedural_giant():
+			GiantRig.draw_unit(self, self)
 
 	for sa in _stuck_arrows:
 		draw_set_transform(sa["pos"], sa["angle"], Vector2.ONE)
@@ -899,3 +1019,71 @@ func _draw() -> void:
 		var by: float = -82.0 * unit_scale
 		draw_rect(Rect2(-bw * 0.5, by, bw, 5.5), Color(0.05, 0.05, 0.08, 0.85))
 		draw_rect(Rect2(-bw * 0.5, by, bw * ratio, 5.5), Color(0.20, 0.90, 0.36) if ratio > 0.45 else Color(0.96, 0.24, 0.24))
+
+
+func _apply_upgrade_attachments() -> void:
+	if _spine == null:
+		return
+	var skel = _spine.get_skeleton()
+	if skel == null:
+		return
+	var active_skin: String = Net.selected_skin if team == Net.local_team else Net.remote_skin
+	if active_skin != "classic":
+		var lvls: Dictionary = {
+			"miner_bag": miner_bag_lvl,
+			"miner_pickaxe": miner_pick_lvl,
+			"sword_blade": weapon_lvl,
+			"sword_helm": armor_lvl,
+			"archer_quiver": armor_lvl,
+			"spear_spear": weapon_lvl,
+			"spear_helm": armor_lvl,
+			"spear_shield": shield_lvl,
+			"magikill_staff": weapon_lvl,
+			"magikill_hat": armor_lvl,
+		}
+		SkinDb.apply_unit(skel, unit_type, active_skin, lvls)
+		return
+	match unit_type:
+		"miner":
+			var b_lvl: int = clampi(miner_bag_lvl, 0, 3)
+			var p_lvl: int = clampi(miner_pick_lvl, 0, 3)
+			if b_lvl > 0:
+				skel.set_attachment("bag", "upgrades/minerbag%d" % b_lvl)
+			if p_lvl > 0:
+				skel.set_attachment("weapon", "upgrades/miner%d" % p_lvl)
+		"sword":
+			var w_lvl: int = clampi(weapon_lvl, 0, 3)
+			var h_lvl: int = clampi(armor_lvl, 0, 3)
+			if w_lvl > 0:
+				skel.set_attachment("weapon", "upgrades/Sword%d" % w_lvl)
+			if h_lvl > 0:
+				skel.set_attachment("helm", "upgrades/swordhelm%d" % h_lvl)
+		"archer":
+			var q_lvl: int = clampi(armor_lvl, 0, 3)
+			if q_lvl > 0:
+				skel.set_attachment("Quiver1", "upgrades/archidonquiver%d" % q_lvl)
+		"spear":
+			var sp_lvl: int = clampi(weapon_lvl, 0, 3)
+			var sh_lvl: int = clampi(armor_lvl, 0, 3)
+			if sp_lvl == 1:
+				skel.set_attachment("weapon", "upgrades/speartanspear2")
+			elif sp_lvl == 2:
+				skel.set_attachment("weapon", "upgrades/speartanspear3")
+			elif sp_lvl >= 3:
+				skel.set_attachment("weapon", "upgrades/golden-spearton-spear")
+			if sh_lvl == 1:
+				skel.set_attachment("helm", "upgrades/speartanhelm2")
+			elif sh_lvl == 2:
+				skel.set_attachment("helm", "upgrades/speartanhelm3")
+			elif sh_lvl >= 3:
+				skel.set_attachment("helm", "upgrades/golden-spearton-helm")
+			var sd_lvl: int = clampi(shield_lvl, 0, 3)
+			if sd_lvl > 0:
+				skel.set_attachment("Arrow1", "classic-spearton-shield-%d" % sd_lvl)
+		"magikill":
+			var st_lvl: int = clampi(weapon_lvl, 0, 3)
+			var mh_lvl: int = clampi(armor_lvl, 0, 3)
+			if st_lvl > 0:
+				skel.set_attachment("weapon", "upgrades/magikillstaff%d" % st_lvl)
+			if mh_lvl > 0:
+				skel.set_attachment("helm", "upgrades/magikillhat%d" % mh_lvl)

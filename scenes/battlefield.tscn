@@ -1,4 +1,14 @@
-[gd_scene load_steps=2 format=3 uid="uid://battlefield01"]
-[ext_resource type="Script" path="res://scripts/gameplay/battlefield.gd" id="1_bf"]
+[gd_scene load_steps=3 format=3 uid="uid://battlefield01"]
+
+[ext_resource type="Script" uid="uid://da4gryhs4ckr2" path="res://scripts/gameplay/battlefield.gd" id="1_bf"]
+[ext_resource type="SpineSkeletonDataResource" uid="uid://ymoj4h4xnxm" path="res://assets/test_json/new_spine_skeleton_data_resource.tres" id="2_d5hba"]
+
 [node name="Battlefield" type="Node2D"]
 script = ExtResource("1_bf")
+
+[node name="SpineSprite" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("2_d5hba")
+preview_skin = "Archidon_Red"
+preview_animation = "Archidon-Stand1"
+preview_frame = false
+preview_time = 0.0

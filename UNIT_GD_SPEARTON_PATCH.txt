@@ -1,0 +1,21 @@
+تعديلات مطابقة الرمّاح (Spearton) في scripts/gameplay/unit.gd:
+
+1. في UNIT_DATA:
+   "spear": {"cost": 500, "hp": 450, "damage": 25, "speed": 68.0, "range": 56.0, "cooldown": 1.6667, "pop": 2, "scale": 1.00, "stride": 42.0, "train_time": 12.0, "mass": 2.0},
+
+2. في trigger_spear_throw():
+   _atk_duration = 1.7333
+   _atk_hit_ratio = 0.8333 / 1.7333
+
+3. في _execute_attack_hit() عند unit_type == "spear" and _atk_anim_type == "spear_throw":
+   استبدل int(damage * 1.45) بـ 200
+
+4. في _process_combat():
+   if unit_type == "spear":
+       var archer_threat: bool = battlefield.has_enemy_archer_in_range(team, position.x, 420.0)
+       var in_melee: bool = (target_unit != null and absf(target_unit.position.x - position.x) <= attack_range + 24.0)
+       if cmd == "defend" and archer_threat and not in_melee:
+           shield_mode = "shield_wall"
+
+5. في take_damage():
+   var block_chance: float = 0.10 + float(shield_lvl) * 0.10

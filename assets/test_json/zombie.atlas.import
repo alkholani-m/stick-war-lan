@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://lhqhp7imc28c"
+path="res://.godot/imported/zombie.atlas-64677a7acdad93b1fdfab28738275619.spatlas"
+
+[deps]
+
+source_file="res://assets/test_json/zombie.atlas"
+dest_files=["res://.godot/imported/zombie.atlas-64677a7acdad93b1fdfab28738275619.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

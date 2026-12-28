@@ -1,0 +1,3 @@
+loaded=res://assets/spine_giant/giant_skeleton_data.tres
+skin=Giant
+res_null=false

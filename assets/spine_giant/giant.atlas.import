@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://bbuwxrkfr3gke"
+path="res://.godot/imported/giant.atlas-c7998f88c9af9f6a6df54c55094edf4d.spatlas"
+
+[deps]
+
+source_file="res://assets/spine_giant/giant.atlas"
+dest_files=["res://.godot/imported/giant.atlas-c7998f88c9af9f6a6df54c55094edf4d.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

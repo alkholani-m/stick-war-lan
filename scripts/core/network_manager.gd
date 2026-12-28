@@ -1,4 +1,7 @@
 extends Node
+
+var selected_skin: String = "classic"
+var remote_skin: String = "classic"
 signal status_changed(text: String)
 signal rooms_updated(rooms: Array)
 signal match_ready()
@@ -240,9 +243,9 @@ func get_team_statue_data(team: int) -> Dictionary:
 	return STATUES[clampi(local_statue if team == local_team else remote_statue, 0, STATUES.size() - 1)]
 
 func _on_peer_connected(_id: int) -> void:
-	if mode == "host": stop_broadcast(); status_changed.emit("CONNECTED"); rpc("rpc_sync_setup", local_statue, local_upgrades)
+	if mode == "host": stop_broadcast(); status_changed.emit("CONNECTED"); rpc("rpc_sync_setup", local_statue, local_upgrades, selected_skin)
 func _on_connected_to_server() -> void:
-	stop_discovery(); status_changed.emit("CONNECTED"); rpc_id(1, "rpc_sync_setup", local_statue, local_upgrades)
+	stop_discovery(); status_changed.emit("CONNECTED"); rpc_id(1, "rpc_sync_setup", local_statue, local_upgrades, selected_skin)
 func _on_connection_failed() -> void:
 	status_changed.emit("FAILED"); reset_network()
 func _on_peer_disconnected(_id: int) -> void:
@@ -251,14 +254,16 @@ func _on_server_disconnected() -> void:
 	status_changed.emit("HOST LOST"); peer_left.emit()
 
 @rpc("any_peer", "reliable")
-func rpc_sync_setup(statue_id: int, upg: Dictionary) -> void:
+func rpc_sync_setup(statue_id: int, upg: Dictionary, skin_id: String = "classic") -> void:
+	remote_skin = skin_id
 	remote_statue = clampi(statue_id, 0, STATUES.size() - 1); remote_upgrades = upg.duplicate()
 	if mode == "host":
-		rpc("rpc_start_match", local_statue, remote_statue, local_upgrades, remote_upgrades)
+		rpc("rpc_start_match", local_statue, remote_statue, local_upgrades, remote_upgrades, selected_skin, remote_skin)
 		_go_to_battlefield(local_statue, remote_statue, local_upgrades, remote_upgrades)
 
 @rpc("authority", "reliable")
-func rpc_start_match(host_statue: int, client_statue: int, host_upg: Dictionary, client_upg: Dictionary) -> void:
+func rpc_start_match(host_statue: int, client_statue: int, host_upg: Dictionary, client_upg: Dictionary, host_skin: String = "classic", client_skin: String = "classic") -> void:
+	remote_skin = client_skin if mode == "host" else host_skin
 	_go_to_battlefield(host_statue, client_statue, host_upg, client_upg)
 
 func _go_to_battlefield(host_statue: int, client_statue: int, host_upg: Dictionary, client_upg: Dictionary) -> void:
@@ -270,3 +275,11 @@ func _go_to_battlefield(host_statue: int, client_statue: int, host_upg: Dictiona
 		local_statue = client_statue; remote_statue = host_statue
 		local_upgrades = client_upg.duplicate(); remote_upgrades = host_upg.duplicate()
 	match_ready.emit(); get_tree().change_scene_to_file("res://scenes/battlefield.tscn")
+
+func cycle_skin() -> String:
+	var idx: int = SkinDb.SKIN_ORDER.find(selected_skin)
+	if idx == -1:
+		idx = 0
+	idx = (idx + 1) % SkinDb.SKIN_ORDER.size()
+	selected_skin = SkinDb.SKIN_ORDER[idx]
+	return selected_skin

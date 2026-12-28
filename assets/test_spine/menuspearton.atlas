@@ -1,0 +1,17 @@
+menuspearton.png
+size:1024,2048
+filter:Linear,Linear
+pma:true
+spearton/Body
+bounds:815,1293,127,469
+offsets:1,0,128,469
+spearton/Fur
+bounds:385,771,466,372
+spearton/Helmet
+bounds:2,2,335,431
+spearton/Legs
+bounds:385,550,322,219
+spearton/Shield
+bounds:385,1145,428,617
+spearton/Spear
+bounds:2,435,381,1327

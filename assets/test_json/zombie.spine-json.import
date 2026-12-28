@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.json"
+type="SpineSkeletonFileResource"
+uid="uid://d4l1t5svqrgfs"
+path="res://.godot/imported/zombie.spine-json-8b38eaeac407780ebd586622d873f27a.spjson"
+
+[deps]
+
+source_file="res://assets/test_json/zombie.spine-json"
+dest_files=["res://.godot/imported/zombie.spine-json-8b38eaeac407780ebd586622d873f27a.spjson"]
+
+[params]
+

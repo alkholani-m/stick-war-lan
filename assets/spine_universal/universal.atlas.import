@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://d1vqnge6eepsc"
+path="res://.godot/imported/universal.atlas-9f6dbff04edc0475b0023379af26575a.spatlas"
+
+[deps]
+
+source_file="res://assets/spine_universal/universal.atlas"
+dest_files=["res://.godot/imported/universal.atlas-9f6dbff04edc0475b0023379af26575a.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

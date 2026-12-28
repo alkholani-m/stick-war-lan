@@ -1,0 +1,8 @@
+[gd_resource type="SpineSkeletonDataResource" load_steps=3 format=3 uid="uid://ymoj4h4xnxm"]
+
+[ext_resource type="SpineAtlasResource" uid="uid://lhqhp7imc28c" path="res://assets/test_json/zombie.atlas" id="1_tpmx1"]
+[ext_resource type="SpineSkeletonFileResource" uid="uid://d4l1t5svqrgfs" path="res://assets/test_json/zombie.spine-json" id="2_8shg1"]
+
+[resource]
+atlas_res = ExtResource("1_tpmx1")
+skeleton_file_res = ExtResource("2_8shg1")

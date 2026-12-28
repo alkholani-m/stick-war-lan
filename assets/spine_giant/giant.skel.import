@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.skel"
+type="SpineSkeletonFileResource"
+uid="uid://dy35382exxo24"
+path="res://.godot/imported/giant.skel-4236986c22bfe56e809fa2f4f3f5e829.spskel"
+
+[deps]
+
+source_file="res://assets/spine_giant/giant.skel"
+dest_files=["res://.godot/imported/giant.skel-4236986c22bfe56e809fa2f4f3f5e829.spskel"]
+
+[params]
+
