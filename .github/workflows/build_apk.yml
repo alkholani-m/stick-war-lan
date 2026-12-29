@@ -69,10 +69,10 @@ jobs:
 
       - name: Verify APK contains .spskel & .spatlas
         run: |
-          echo "=== Spine files inside StickWarLAN-Standard.apk ==="
-          unzip -l StickWarLAN-Standard.apk | grep -E "\.spskel|\.spatlas" || true
-          if ! unzip -l StickWarLAN-Standard.apk | grep -q "\.spskel"; then
-            echo "ERROR: No .spskel files inside APK! Stopping before upload."
+          echo "=== Spine files inside assets/.godot/imported/ in APK ==="
+          unzip -l StickWarLAN-Standard.apk | grep -E "assets/\.godot/imported/.*\.(spskel|spatlas)" || true
+          if ! unzip -l StickWarLAN-Standard.apk | grep -q "assets/\.godot/imported/.*\.spskel"; then
+            echo "ERROR: No .spskel files inside assets/.godot/imported/! Stopping before upload."
             exit 1
           fi
 
