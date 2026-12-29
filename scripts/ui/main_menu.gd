@@ -152,7 +152,7 @@ func _build_visuals_and_ui() -> void:
 
 	var pts_val: int = 0
 	if Net.has_method("get_part_level"):
-		pts_val = int(Net.get_part_level("points"))
+		pts_val = int(Net.upgrade_points)
 	var pts_btn := _create_fancy_button(
 		"PTS: %d" % pts_val,
 		Color(0.11, 0.42, 0.19, 0.94),

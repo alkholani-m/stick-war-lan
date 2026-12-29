@@ -69,7 +69,8 @@ static func _draw_spartan_helmet_t(ci: CanvasItem, xf: Transform2D, head: Vector
 	for i in range(6): crest.append(hxf * _quad_bezier(Vector2(-r * 0.50, -r * 1.15), Vector2(-r * 1.30, -r * 1.05 + wave), Vector2(-r * 1.55, r * 0.35 + wave * 0.5), float(i) / 5.0))
 	crest.append(hxf * Vector2(-r * 1.18, r * 0.10))
 	for i in range(6): crest.append(hxf * _quad_bezier(Vector2(-r * 1.18, r * 0.10), Vector2(-r * 1.10, -r * 0.72), Vector2(-r * 0.35, -r * 0.90), float(i) / 5.0))
-	ci.draw_colored_polygon(crest, crest_col)
+	if crest.size() >= 3 and not Geometry2D.triangulate_polygon(crest).is_empty():
+		ci.draw_colored_polygon(crest, crest_col)
 	ci.draw_polyline(crest, outline, 1.8 * sc, true)
 
 	var crest_glint := PackedVector2Array()

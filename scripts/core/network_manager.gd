@@ -21,6 +21,7 @@ const STATUES: Array = [
 var upgrade_points: int = 2
 var local_upgrades: Dictionary = {"weapon": 0, "armor": 0, "miner": 0, "castle": 0}
 var remote_upgrades: Dictionary = {"weapon": 0, "armor": 0, "miner": 0, "castle": 0}
+var remote_parts: Dictionary = {}
 
 var part_upgrades: Dictionary = {
 	"miner_bag": 0, "miner_pickaxe": 0,
@@ -115,6 +116,9 @@ func refund_part_upgrade(part_key: String) -> bool:
 	_sync_legacy_upgrades_from_parts()
 	save_upgrades()
 	return true
+
+func get_remote_part_level(part_key: String) -> int:
+	return int(remote_parts.get(part_key, 0))
 
 func get_part_level(part_key: String) -> int:
 	return int(part_upgrades.get(part_key, 0))
@@ -243,9 +247,9 @@ func get_team_statue_data(team: int) -> Dictionary:
 	return STATUES[clampi(local_statue if team == local_team else remote_statue, 0, STATUES.size() - 1)]
 
 func _on_peer_connected(_id: int) -> void:
-	if mode == "host": stop_broadcast(); status_changed.emit("CONNECTED"); rpc("rpc_sync_setup", local_statue, local_upgrades, selected_skin)
+	if mode == "host": stop_broadcast(); status_changed.emit("CONNECTED"); rpc("rpc_sync_setup", local_statue, local_upgrades, selected_skin, part_upgrades)
 func _on_connected_to_server() -> void:
-	stop_discovery(); status_changed.emit("CONNECTED"); rpc_id(1, "rpc_sync_setup", local_statue, local_upgrades, selected_skin)
+	stop_discovery(); status_changed.emit("CONNECTED"); rpc_id(1, "rpc_sync_setup", local_statue, local_upgrades, selected_skin, part_upgrades)
 func _on_connection_failed() -> void:
 	status_changed.emit("FAILED"); reset_network()
 func _on_peer_disconnected(_id: int) -> void:
@@ -254,15 +258,17 @@ func _on_server_disconnected() -> void:
 	status_changed.emit("HOST LOST"); peer_left.emit()
 
 @rpc("any_peer", "reliable")
-func rpc_sync_setup(statue_id: int, upg: Dictionary, skin_id: String = "classic") -> void:
+func rpc_sync_setup(statue_id: int, upg: Dictionary, skin_id: String = "classic", parts: Dictionary = {}) -> void:
+	remote_parts = parts.duplicate()
 	remote_skin = skin_id
 	remote_statue = clampi(statue_id, 0, STATUES.size() - 1); remote_upgrades = upg.duplicate()
 	if mode == "host":
-		rpc("rpc_start_match", local_statue, remote_statue, local_upgrades, remote_upgrades, selected_skin, remote_skin)
+		rpc("rpc_start_match", local_statue, remote_statue, local_upgrades, remote_upgrades, selected_skin, remote_skin, part_upgrades, remote_parts)
 		_go_to_battlefield(local_statue, remote_statue, local_upgrades, remote_upgrades)
 
 @rpc("authority", "reliable")
-func rpc_start_match(host_statue: int, client_statue: int, host_upg: Dictionary, client_upg: Dictionary, host_skin: String = "classic", client_skin: String = "classic") -> void:
+func rpc_start_match(host_statue: int, client_statue: int, host_upg: Dictionary, client_upg: Dictionary, host_skin: String = "classic", client_skin: String = "classic", host_parts: Dictionary = {}, client_parts: Dictionary = {}) -> void:
+	remote_parts = client_parts.duplicate() if mode == "host" else host_parts.duplicate()
 	remote_skin = client_skin if mode == "host" else host_skin
 	_go_to_battlefield(host_statue, client_statue, host_upg, client_upg)
 

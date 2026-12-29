@@ -413,9 +413,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					vel.x = clampf(vel.x, -760.0, 760.0)
 					vel.y = clampf(vel.y, -620.0, 200.0)
 					if Net.is_lan() and not is_authority():
-					rpc_id(1, "rpc_client_fire_arrow", controlled_unit.net_id, vel)
-				else:
-					controlled_unit.fire_aimed_arrow(vel)
+						rpc_id(1, "rpc_client_fire_arrow", controlled_unit.net_id, vel)
+					else:
+						controlled_unit.fire_aimed_arrow(vel)
 		elif event is InputEventMouseMotion and is_aiming_archer:
 			aim_drag_curr = get_global_mouse_position()
 		return
@@ -450,12 +450,14 @@ func rpc_client_ready() -> void:
 
 func _host_begin_match() -> void:
 	match_started = true; hud.hide_loading_overlay()
-	_spawn_unit_internal(0, "miner", 488.0, 0.0, false)
-	_spawn_unit_internal(1, "miner", 488.0, 0.0, false)
+	var m0_id: int = _next_net_id; _next_net_id += 1
+	var m1_id: int = _next_net_id; _next_net_id += 1
+	_spawn_unit_internal(0, "miner", 488.0, 0.0, false, m0_id)
+	_spawn_unit_internal(1, "miner", 488.0, 0.0, false, m1_id)
 	if Net.is_lan():
 		rpc("rpc_begin_match")
-		rpc("rpc_spawn_unit", 0, "miner", 488.0, 0.0, false)
-		rpc("rpc_spawn_unit", 1, "miner", 488.0, 0.0, false)
+		rpc("rpc_spawn_unit", 0, "miner", 488.0, 0.0, false, m0_id)
+		rpc("rpc_spawn_unit", 1, "miner", 488.0, 0.0, false, m1_id)
 		rpc("rpc_sync_resources", player_gold, enemy_gold, player_base_hp, enemy_base_hp)
 	_sync_hud()
 
@@ -808,22 +810,24 @@ func _host_handle_spawn(team: int, unit_type: String, pay_cost: bool) -> void:
 	var lane_slots: Array = [496.0, 518.0, 540.0, 562.0]
 	var lane_y: float = lane_slots[spawn_counter % lane_slots.size()]
 	var slot_x: float = float((spawn_counter % 3) - 1) * 32.0
-	_spawn_unit_internal(team, unit_type, lane_y, slot_x, pay_cost)
+	var nid: int = _next_net_id; _next_net_id += 1
+	_spawn_unit_internal(team, unit_type, lane_y, slot_x, pay_cost, nid)
 	if Net.is_lan():
-		rpc("rpc_spawn_unit", team, unit_type, lane_y, slot_x, pay_cost)
+		rpc("rpc_spawn_unit", team, unit_type, lane_y, slot_x, pay_cost, nid)
 		rpc("rpc_sync_resources", player_gold, enemy_gold, player_base_hp, enemy_base_hp)
 
 @rpc("authority", "reliable")
-func rpc_spawn_unit(team: int, unit_type: String, lane_y: float, slot_x: float, pay_cost: bool) -> void:
-	_spawn_unit_internal(team, unit_type, lane_y, slot_x, pay_cost)
+func rpc_spawn_unit(team: int, unit_type: String, lane_y: float, slot_x: float, pay_cost: bool, p_net_id: int = -1) -> void:
+	_spawn_unit_internal(team, unit_type, lane_y, slot_x, pay_cost, p_net_id)
 
-func _spawn_unit_internal(team: int, unit_type: String, lane_y: float, slot_x: float, pay_cost: bool) -> void:
+func _spawn_unit_internal(team: int, unit_type: String, lane_y: float, slot_x: float, pay_cost: bool, p_net_id: int = -1) -> void:
 	_ensure_scripts()
 	if pay_cost:
 		var cost: int = unit_script.UNIT_DATA[unit_type]["cost"]
 		if team == 0: player_gold = maxi(0, player_gold - cost)
 		else: enemy_gold = maxi(0, enemy_gold - cost)
 	var u = Node2D.new(); u.set_script(unit_script)
+	u.net_id = p_net_id
 	var spawn_x: float = -36.0 if team == 0 else (WORLD_WIDTH + 36.0)
 	u.position = Vector2(spawn_x, lane_y)
 	unit_layer.add_child(u)
@@ -1216,7 +1220,7 @@ func rpc_client_control(unit_net_id: int, move_x: float, atk_held: bool) -> void
 			u.net_attack_held = atk_held
 			if absf(move_x) > 0.05:
 				u.facing_dir = 1.0 if move_x > 0.0 else -1.0
-				u.position.x += move_x * 160.0 * get_process_delta_time()
+				# removed duplicate move
 		else:
 			u.is_player_controlled = false
 			u.net_move_x = 0.0
@@ -1224,102 +1228,211 @@ func rpc_client_control(unit_net_id: int, move_x: float, atk_held: bool) -> void
 
 
 
-func _lan_tick_sync(delta: float) -> void:
-    if not Net.is_lan():
-        return
-    if is_authority():
-        _sync_timer += delta
-        if _sync_timer >= 0.08:
-            _sync_timer = 0.0
-            var snap: Array = []
-            for u in units:
-                if not is_instance_valid(u):
-                    continue
-                if u.net_id <= 0:
-                    u.net_id = _next_net_id
-                    _next_net_id += 1
-                var anim_name: String = ""
-                if "_current_spine_anim" in u:
-                    anim_name = str(u._current_spine_anim)
-                snap.append([
-                    u.net_id,
-                    u.team,
-                    u.unit_type,
-                    u.position.x,
-                    u.position.y,
-                    u.facing_dir,
-                    u.hp,
-                    u.is_player_controlled,
-                    anim_name
-                ])
-            rpc("rpc_sync_snapshot", snap, player_base_hp, enemy_base_hp)
-    else:
-        _ctrl_send_timer += delta
-        var cur_id: int = controlled_unit.net_id if is_instance_valid(controlled_unit) else -1
-        if _ctrl_send_timer >= 0.08 or cur_id != _last_ctrl_net_id:
-            _ctrl_send_timer = 0.0
-            _last_ctrl_net_id = cur_id
-            rpc_id(1, "rpc_client_control", cur_id, direct_move_x, direct_attack_held)
-
-@rpc("authority", "unreliable")
-func rpc_sync_snapshot(snap: Array, p_hp: int, e_hp: int) -> void:
-    if is_authority():
-        return
-    player_base_hp = p_hp
-    enemy_base_hp = e_hp
-    var alive_ids: Dictionary = {}
-    var by_id: Dictionary = {}
-    for u in units:
-        if is_instance_valid(u) and u.net_id > 0:
-            by_id[u.net_id] = u
-
-    for item in snap:
-        var nid: int = int(item[0])
-        var uteam: int = int(item[1])
-        var utype: String = str(item[2])
-        var ux: float = float(item[3])
-        var uy: float = float(item[4])
-        var uface: float = float(item[5])
-        var uhp: int = int(item[6])
-        var uctrl: bool = bool(item[7])
-        var uanim: String = str(item[8]) if item.size() > 8 else ""
-        alive_ids[nid] = true
-
-        var u = by_id.get(nid, null)
-        if u == null or not is_instance_valid(u):
-            for cand in units:
-                if is_instance_valid(cand) and cand.net_id <= 0 and cand.team == uteam and cand.unit_type == utype:
-                    cand.net_id = nid
-                    u = cand
-                    by_id[nid] = u
-                    break
-        if u != null and is_instance_valid(u):
-            u.position.x = lerpf(u.position.x, ux, 0.55)
-            u.position.y = lerpf(u.position.y, uy, 0.55)
-            u.facing_dir = uface
-            u.hp = uhp
-            if u != controlled_unit:
-                u.is_player_controlled = uctrl
-            if not uanim.is_empty() and u.has_method("_play_spine_anim"):
-                u._play_spine_anim(uanim, true)
-
-    for u in units.duplicate():
-        if is_instance_valid(u) and u.net_id > 0 and not alive_ids.has(u.net_id):
-            units.erase(u)
-            u.queue_free()
 
 @rpc("any_peer", "reliable")
 func rpc_client_fire_arrow(unit_net_id: int, vel: Vector2) -> void:
-    if not is_authority():
-        return
-    for u in units:
-        if is_instance_valid(u) and u.team == 1 and u.net_id == unit_net_id and u.has_method("fire_aimed_arrow"):
-            u.fire_aimed_arrow(vel)
-            break
+	if not is_authority():
+		return
+	for u in units:
+		if is_instance_valid(u) and u.team == 1 and u.net_id == unit_net_id and u.has_method("fire_aimed_arrow"):
+			u.fire_aimed_arrow(vel)
+			break
 
 @rpc("authority", "reliable")
 func rpc_finish_match(w_team: int) -> void:
-    if game_over:
-        return
-    winner_team = w_team
-    _finish_match(w_team == Net.local_team)
+	if game_over:
+		return
+	winner_team = w_team
+	_finish_match(w_team == Net.local_team)
+
+func _lan_tick_sync(delta: float) -> void:
+	if not Net.is_lan():
+		return
+	if is_authority():
+		_sync_timer += delta
+		if _sync_timer >= 0.03:
+			_sync_timer = 0.0
+			var snap: Array = []
+			for u in units:
+				if not is_instance_valid(u):
+					continue
+				if u.net_id <= 0:
+					u.net_id = _next_net_id
+					_next_net_id += 1
+				var anim0: String = str(u._current_spine_anim) if "_current_spine_anim" in u else ""
+				var anim1: String = str(u._current_spine_upper_anim) if "_current_spine_upper_anim" in u else ""
+				snap.append([
+					u.net_id,
+					u.team,
+					u.unit_type,
+					u.position.x,
+					u.position.y,
+					u.facing_dir,
+					u.hp,
+					u.is_player_controlled,
+					anim0,
+					anim1
+				])
+			rpc("rpc_sync_snapshot", snap, player_base_hp, enemy_base_hp)
+	else:
+		_ctrl_send_timer += delta
+		var cur_id: int = controlled_unit.net_id if is_instance_valid(controlled_unit) else -1
+		if _ctrl_send_timer >= 0.03 or cur_id != _last_ctrl_net_id:
+			_ctrl_send_timer = 0.0
+			_last_ctrl_net_id = cur_id
+			rpc_id(1, "rpc_client_control", cur_id, direct_move_x, direct_attack_held)
+
+@rpc("authority", "unreliable")
+func rpc_sync_snapshot(snap: Array, p_hp: int, e_hp: int) -> void:
+	if is_authority():
+		return
+	player_base_hp = p_hp
+	enemy_base_hp = e_hp
+	var alive_ids: Dictionary = {}
+	var by_id: Dictionary = {}
+	for u in units:
+		if is_instance_valid(u) and u.net_id > 0:
+			by_id[u.net_id] = u
+
+	for item in snap:
+		var nid: int = int(item[0])
+		var uteam: int = int(item[1])
+		var utype: String = str(item[2])
+		var ux: float = float(item[3])
+		var uy: float = float(item[4])
+		var uface: float = float(item[5])
+		var uhp: int = int(item[6])
+		var uctrl: bool = bool(item[7])
+		var anim0: String = str(item[8]) if item.size() > 8 else ""
+		var anim1: String = str(item[9]) if item.size() > 9 else ""
+		alive_ids[nid] = true
+
+		var u = by_id.get(nid, null)
+		if u == null or not is_instance_valid(u):
+			for cand in units:
+				if is_instance_valid(cand) and cand.net_id <= 0 and cand.team == uteam and cand.unit_type == utype:
+					cand.net_id = nid
+					u = cand
+					by_id[nid] = u
+					break
+		if u != null and is_instance_valid(u):
+			u.net_target_pos = Vector2(ux, uy)
+			if not u.net_has_target or u.position.distance_to(u.net_target_pos) > 600.0:
+				u.position = u.net_target_pos
+			u.net_has_target = true
+			if "is_moving" in u:
+				u.is_moving = anim0.contains("Run") or anim0.contains("Walk")
+			u.facing_dir = uface
+			u.hp = uhp
+			if u != controlled_unit:
+				u.is_player_controlled = uctrl
+			if not anim0.is_empty() and u.has_method("_play_spine_anim"):
+				var is_oneshot: bool = anim0.contains("Attack") or anim0.contains("Jump") or anim0.contains("Spell") or anim0.contains("Throw") or anim0.contains("Stomp") or anim0.contains("Death") or anim0.contains("Overhead")
+				u._play_spine_anim(anim0, not is_oneshot, 1.0)
+			if not anim1.is_empty() and u.has_method("_play_spine_upper"):
+				u._play_spine_upper(anim1, anim1.contains("Draw") or anim1.contains("Hold") or anim1.contains("Mine"), 1.0)
+			elif anim1.is_empty() and u.has_method("_clear_spine_upper"):
+				u._clear_spine_upper()
+
+	for u in units.duplicate():
+		if is_instance_valid(u) and u.net_id > 0 and not u.is_dying and not alive_ids.has(u.net_id):
+			units.erase(u)
+			u.queue_free()
+
+
+@rpc("authority", "reliable")
+func rpc_unit_attack(unit_net_id: int, anim_name: String, is_upper: bool = false) -> void:
+	if is_authority():
+		return
+	for u in units:
+		if is_instance_valid(u) and u.net_id == unit_net_id and "_spine" in u and u._spine != null:
+			var st = u._spine.get_animation_state()
+			if st != null:
+				if is_upper:
+					u._current_spine_upper_anim = anim_name
+					st.set_animation(anim_name, false, 1)
+				else:
+					u._current_spine_anim = anim_name
+					st.set_animation(anim_name, false, 0)
+			break
+
+
+@rpc("authority", "reliable")
+func rpc_unit_hit(unit_net_id: int, amount: int, hit_dir: float) -> void:
+	if is_authority():
+		return
+	for u in units:
+		if is_instance_valid(u) and u.net_id == unit_net_id and not u.is_dying:
+			u.hit_flash = 0.10
+			if u.has_method("_spawn_sparks"):
+				u._spawn_sparks(hit_dir)
+			if u.has_method("_spawn_blood"):
+				u._spawn_blood(hit_dir, 3, false)
+			spawn_float_text(u.position + Vector2(randf_range(-10.0, 10.0), -64.0 * u.unit_scale), "-%d" % amount, Color(0.95, 0.20, 0.20))
+			break
+
+@rpc("authority", "reliable")
+func rpc_unit_died(unit_net_id: int, hit_dir: float) -> void:
+	if is_authority():
+		return
+	for u in units:
+		if is_instance_valid(u) and u.net_id == unit_net_id and not u.is_dying:
+			u.is_dying = true
+			u.death_timer = 4.0
+			u.death_elapsed = 0.0
+			u.hp = 0
+			u.is_moving = false
+			if u.has_method("_spawn_blood"):
+				u._spawn_blood(hit_dir, 10, true)
+			if u.has_method("_clear_spine_upper"):
+				u._clear_spine_upper()
+			if "_spine" in u and u._spine != null and u.has_method("_play_spine_anim"):
+				var anims: Dictionary = u._spine_cfg.get("anims", {})
+				u._play_spine_anim(anims.get("death", "Death1"), false, 1.0)
+			if u.is_player_controlled:
+				release_direct_control()
+			units.erase(u)
+			_sync_hud()
+			break
+
+@rpc("authority", "reliable")
+func rpc_spawn_projectile(p_team: int, start_pos: Vector2, end_pos: Vector2, p_damage: int, p_type: String, p_custom_vel: Vector2, p_ground_y: float) -> void:
+	if is_authority():
+		return
+	_ensure_scripts()
+	var p: Node2D = Node2D.new()
+	p.set_script(projectile_script)
+	add_child(p)
+	p.setup(p_team, start_pos, end_pos, p_damage, self, p_type, p_custom_vel, p_ground_y)
+	if p_type == "magic":
+		play_sfx_at("magic", start_pos.x)
+	elif p_type == "thrown_spear":
+		play_sfx_at("sword", start_pos.x)
+	else:
+		play_sfx_at("arrow", start_pos.x)
+
+@rpc("authority", "reliable")
+func rpc_world_fx(fx_type: String, pos: Vector2, strength: float = 0.0) -> void:
+	if is_authority():
+		return
+	match fx_type:
+		"giant_slam":
+			spawn_ground_crack(pos)
+			spawn_dust(pos, 7, true)
+			shake_camera(strength if strength > 0.0 else 9.0)
+			play_sfx_at("giant", pos.x)
+		"magic_summon":
+			spawn_dust(pos, 4, false)
+			shake_camera(strength if strength > 0.0 else 3.5)
+			play_sfx_at("magic", pos.x)
+		"sfx_sword":
+			play_sfx_at("sword", pos.x)
+
+@rpc("authority", "reliable")
+func rpc_unit_knockdown(unit_net_id: int, force_x: float, lift_z: float) -> void:
+	if is_authority():
+		return
+	for u in units:
+		if is_instance_valid(u) and u.net_id == unit_net_id and not u.is_dying:
+			u.apply_knockdown(force_x, lift_z)
+			break

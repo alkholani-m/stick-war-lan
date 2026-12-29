@@ -301,8 +301,7 @@ func _ready() -> void:
 			get_tree().reload_current_scene()
 		)
 		skin_grid.add_child(item_btn)
-	add_child(skin_btn)
-	add_child(skin_panel)
+
 	_statue_textures.clear()
 	for spath in STATUE_TEX_PATHS:
 		if ResourceLoader.exists(spath):
@@ -349,6 +348,8 @@ func _ready() -> void:
 	panel_content = Control.new()
 	panel_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root_ctrl.add_child(panel_content)
+	root_ctrl.add_child(skin_btn)
+	root_ctrl.add_child(skin_panel)
 
 	_build_info_panel()
 

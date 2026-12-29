@@ -26,6 +26,8 @@ var btn_atk: Button = null
 var btn_shield_up: Button = null
 var btn_shield_fwd: Button = null
 var btn_throw: Button = null
+var btn_leap: Button = null
+var btn_block_atk: Button = null
 var btn_summon: Button = null
 var btn_follow_arrow: Button = null
 var archer_hint_lbl: Label = null
@@ -209,6 +211,15 @@ class VectorUnitIcon extends Control:
 				]), col)
 			"throw":
 				draw_line(c + Vector2(-13, 8) * s, c + Vector2(11, -8) * s, col, 3.8 * s, true)
+			"leap":
+				draw_line(c + Vector2(-12, 10) * s, c + Vector2(8, -10) * s, col, 4.2 * s, true)
+				draw_arc(c + Vector2(-2, 4) * s, 11.0 * s, -2.5, -0.4, 12, col, 3.0 * s, true)
+			"block_atk":
+				draw_colored_polygon(PackedVector2Array([
+					c + Vector2(-11, -9) * s, c + Vector2(4, -9) * s,
+					c + Vector2(4, 2) * s, c + Vector2(-3.5, 11) * s, c + Vector2(-11, 2) * s
+				]), col)
+				draw_line(c + Vector2(2, 6) * s, c + Vector2(14, -10) * s, col, 3.8 * s, true)
 
 class MoveJoystick extends Control:
 	var battlefield: Node2D = null
@@ -316,7 +327,12 @@ func setup(p_bf: Node2D, p_local_team: int = 0) -> void:
 	home_btn.add_theme_stylebox_override("normal", hsb)
 	home_btn.add_theme_stylebox_override("hover", hsb)
 	home_btn.add_theme_stylebox_override("pressed", hsb)
-	home_btn.pressed.connect(func(): _set_paused(true))
+	home_btn.pressed.connect(func():
+		if Net.is_lan(): return
+		_set_paused(true))
+	if Net.is_lan():
+		home_btn.disabled = true
+		home_btn.modulate.a = 0.35
 	root_ctrl.add_child(home_btn)
 
 	_build_direct_control_pad()
@@ -418,6 +434,10 @@ func _layout_hud() -> void:
 		btn_follow_arrow.offset_left = w - 218.0; btn_follow_arrow.offset_right = w - 120.0
 	if btn_throw:
 		btn_throw.offset_left = w - 210.0; btn_throw.offset_right = w - 124.0
+	if btn_leap:
+		btn_leap.offset_left = w - 210.0; btn_leap.offset_right = w - 124.0
+	if btn_block_atk:
+		btn_block_atk.offset_left = w - 332.0; btn_block_atk.offset_right = w - 244.0
 	if btn_mine:
 		btn_mine.offset_left = w - 332.0; btn_mine.offset_right = w - 236.0
 	if btn_summon:
@@ -505,7 +525,7 @@ func _build_direct_control_pad() -> void:
 	var sf_ic = VectorUnitIcon.new("shield_fwd", Color(0.98, 0.84, 0.24))
 	sf_ic.offset_left = 14; sf_ic.offset_top = 14; sf_ic.offset_right = 74; sf_ic.offset_bottom = 74
 	btn_shield_fwd.add_child(sf_ic)
-	btn_shield_fwd.button_down.connect(func(): battlefield.direct_shield_mode = "front")
+	btn_shield_fwd.button_down.connect(func(): battlefield.direct_shield_mode = "shield_wall")
 	btn_shield_fwd.button_up.connect(func(): battlefield.direct_shield_mode = "none")
 	direct_pad.add_child(btn_shield_fwd)
 
@@ -518,6 +538,26 @@ func _build_direct_control_pad() -> void:
 			battlefield.controlled_unit.trigger_spear_throw()
 	)
 	direct_pad.add_child(btn_throw)
+
+	btn_leap = _make_round_pad_btn(942, 4, 86, "", 14)
+	var lp_ic = VectorUnitIcon.new("leap", Color(0.98, 0.84, 0.24))
+	lp_ic.offset_left = 14; lp_ic.offset_top = 14; lp_ic.offset_right = 72; lp_ic.offset_bottom = 72
+	btn_leap.add_child(lp_ic)
+	btn_leap.pressed.connect(func():
+		if is_instance_valid(battlefield.controlled_unit):
+			battlefield.controlled_unit.trigger_leap_attack_manual()
+	)
+	direct_pad.add_child(btn_leap)
+
+	btn_block_atk = _make_round_pad_btn(820, 4, 88, "", 14)
+	var ba_ic = VectorUnitIcon.new("block_atk", Color(0.98, 0.84, 0.24))
+	ba_ic.offset_left = 14; ba_ic.offset_top = 14; ba_ic.offset_right = 74; ba_ic.offset_bottom = 74
+	btn_block_atk.add_child(ba_ic)
+	btn_block_atk.pressed.connect(func():
+		if is_instance_valid(battlefield.controlled_unit):
+			battlefield.controlled_unit.trigger_block_attack_manual()
+	)
+	direct_pad.add_child(btn_block_atk)
 
 	btn_summon = _make_round_pad_btn(820, 100, 92, "", 13)
 	var sm_ic = VectorUnitIcon.new("magikill", Color(0.98, 0.84, 0.24))
@@ -556,6 +596,8 @@ func set_direct_control_visible(vis: bool, unit_type: String = "") -> void:
 	btn_shield_up.visible = (unit_type == "spear")
 	btn_shield_fwd.visible = (unit_type == "spear")
 	btn_throw.visible = (unit_type == "spear")
+	btn_block_atk.visible = (unit_type == "spear")
+	btn_leap.visible = (unit_type == "sword")
 	btn_summon.visible = (unit_type == "magikill")
 	btn_follow_arrow.visible = (unit_type == "archer")
 	archer_hint_lbl.visible = false
@@ -571,6 +613,11 @@ func update_unit_cooldowns(u: Node2D) -> void:
 		var s_frac: float = 1.0 if u.has_spear else clampf(1.0 - (u.spear_regen_timer / 5.0), 0.0, 1.0)
 		btn_throw.modulate.a = 0.38 + s_frac * 0.62
 		btn_throw.disabled = (not u.has_spear)
+	if u.unit_type == "sword" and btn_leap:
+		var max_cd: float = 5.0 if u.is_player_controlled else 10.0
+		var l_frac: float = clampf(1.0 - (u.leap_cooldown / max_cd), 0.0, 1.0)
+		btn_leap.modulate.a = 0.38 + l_frac * 0.62
+		btn_leap.disabled = (u.leap_cooldown > 0.0)
 
 func hide_loading_overlay() -> void:
 	if loading_overlay: loading_overlay.visible = false

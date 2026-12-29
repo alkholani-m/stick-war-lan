@@ -29,6 +29,8 @@ var team: int = 0
 var net_id: int = -1
 var net_move_x: float = 0.0
 var net_attack_held: bool = false
+var net_target_pos: Vector2 = Vector2.ZERO
+var net_has_target: bool = false
 var unit_type: String = "sword"
 var is_player_controlled: bool = false
 var facing_dir: float = 1.0
@@ -177,6 +179,30 @@ func setup(p_team: int, p_type: String, p_bf: Node2D, p_lane_y: float = 528.0, p
 			"giant":
 				weapon_lvl = Net.get_part_level("giant_club")
 				armor_lvl = Net.get_part_level("giant_helm")
+			_:
+				weapon_lvl = int(p_upgrades.get("weapon", 0))
+				armor_lvl = int(p_upgrades.get("armor", 0))
+	elif Net.is_lan():
+		miner_bag_lvl = Net.get_remote_part_level("miner_bag")
+		miner_pick_lvl = Net.get_remote_part_level("miner_pickaxe")
+		miner_lvl = maxi(miner_bag_lvl, miner_pick_lvl)
+		match p_type:
+			"sword":
+				weapon_lvl = Net.get_remote_part_level("sword_blade")
+				armor_lvl = Net.get_remote_part_level("sword_helm")
+			"archer":
+				weapon_lvl = Net.get_remote_part_level("archer_bow")
+				armor_lvl = Net.get_remote_part_level("archer_quiver")
+			"spear":
+				weapon_lvl = Net.get_remote_part_level("spear_spear")
+				shield_lvl = Net.get_remote_part_level("spear_shield")
+				armor_lvl = maxi(Net.get_remote_part_level("spear_helm"), shield_lvl)
+			"magikill":
+				weapon_lvl = Net.get_remote_part_level("magikill_staff")
+				armor_lvl = Net.get_remote_part_level("magikill_hat")
+			"giant":
+				weapon_lvl = Net.get_remote_part_level("giant_club")
+				armor_lvl = Net.get_remote_part_level("giant_helm")
 			_:
 				weapon_lvl = int(p_upgrades.get("weapon", 0))
 				armor_lvl = int(p_upgrades.get("armor", 0))
@@ -355,6 +381,7 @@ func fire_aimed_arrow(vel: Vector2) -> void:
 	p.set_script(_get_projectile_script())
 	battlefield.add_child(p)
 	p.setup(team, _get_arrow_spawn_pos(), position + vel, final_dmg, battlefield, "arrow", vel, position.y)
+	if Net.is_lan() and battlefield.is_authority(): battlefield.rpc("rpc_spawn_projectile", team, _get_arrow_spawn_pos(), position + vel, final_dmg, "arrow", vel, position.y)
 	battlefield.last_player_arrow = p
 	battlefield.play_sfx_at("arrow", position.x)
 
@@ -392,7 +419,14 @@ func _play_attack(is_opening_leap: bool = false) -> void:
 		"archer":   ArcherBehavior.play_attack(self)
 		"magikill": MagikillBehavior.play_attack(self)
 		"minion":   MinionBehavior.play_attack(self)
-
+	if Net.is_lan() and battlefield.is_authority() and net_id > 0:
+		var _an: String = _atk_anim_type
+		if unit_type == "sword": _an = "Swordwrath-Jump2" if _atk_anim_type == "leap2" else ("Swordwrath-Jump" if _atk_anim_type == "leap" else ("Swordwrath-Attack2" if _atk_anim_type == "thrust" else "Swordwrath-Attack1"))
+		elif unit_type == "archer": _an = "Archidon-Draw"
+		elif unit_type == "giant": _an = "Giant-Stomp" if _atk_anim_type == "giant_stomp" else ("Giant-Attack2" if _atk_anim_type == "corpse_slam" else "Giant-Attack")
+		elif unit_type == "magikill": _an = "Magikill-Spell2" if _atk_anim_type == "summon" else "Magikill-Spell1"
+		elif unit_type == "spear": _an = "Spearton-Throw" if _atk_anim_type == "spear_throw" else ("Spearton-Overhead" if _atk_anim_type == "overhead" else ("Spearton-Attack2" if _atk_anim_type == "attack2" else ("Spearton-Attack3" if _atk_anim_type == "attack3" else "Spearton-Attack1")))
+		battlefield.rpc("rpc_unit_attack", net_id, _an, unit_type == "archer")
 func _execute_attack_hit() -> void:
 	if _atk_hit_fired or is_dying:
 		return
@@ -408,6 +442,7 @@ func _execute_attack_hit() -> void:
 		var start_pos := position + Vector2(facing_dir * 22.0, -48.0 * unit_scale)
 		var target_pos := position + Vector2(facing_dir * 420.0, -48.0 * unit_scale)
 		p.setup(team, start_pos, target_pos, 200, battlefield, "thrown_spear", Vector2(facing_dir * 780.0, 0.0), position.y)
+		if Net.is_lan() and battlefield.is_authority(): battlefield.rpc("rpc_spawn_projectile", team, start_pos, target_pos, 200, "thrown_spear", Vector2(facing_dir * 780.0, 0.0), position.y)
 		battlefield.play_sfx_at("sword", position.x)
 		return
 
@@ -416,6 +451,7 @@ func _execute_attack_hit() -> void:
 			battlefield.try_summon_minion(self)
 		battlefield.play_sfx_at("magic", position.x)
 		battlefield.shake_camera(3.5)
+		if Net.is_lan() and battlefield.is_authority(): battlefield.rpc("rpc_world_fx", "magic_summon", position, 3.5)
 		return
 
 	if unit_type == "archer":
@@ -444,6 +480,7 @@ func _execute_attack_hit() -> void:
 		battlefield.spawn_dust(impact_pos, 7, true)
 		battlefield.shake_camera(9.0)
 		battlefield.play_sfx_at("giant", impact_x)
+		if Net.is_lan() and battlefield.is_authority(): battlefield.rpc("rpc_world_fx", "giant_slam", impact_pos, 9.0)
 		var aoe_r: float = 108.0
 		for u in battlefield.units:
 			if not is_instance_valid(u) or u.team == team or u.is_inside_fort or u.is_dying:
@@ -453,6 +490,7 @@ func _execute_attack_hit() -> void:
 				if absf(pdir) < 0.1: pdir = facing_dir
 				u.take_damage(dmg, pdir)
 				u.apply_knockdown(pdir * 240.0, 210.0)
+				if Net.is_lan() and battlefield.is_authority() and u.net_id > 0: battlefield.rpc("rpc_unit_knockdown", u.net_id, pdir * 240.0, 210.0)
 				if u.hp <= 0:
 					hit_stop_timer = 0.045
 		var enemy_base_x: float = battlefield.ENEMY_BASE_X if team == 0 else battlefield.PLAYER_BASE_X
@@ -631,7 +669,8 @@ func _process(delta: float) -> void:
 	leap_cooldown = maxf(0.0, leap_cooldown - delta)
 	hit_flash = maxf(0.0, hit_flash - delta)
 	slow_timer = maxf(0.0, slow_timer - delta)
-	is_moving = false
+	if not (Net.is_lan() and not battlefield.is_authority()):
+		is_moving = false
 
 	if swing_timer > 0.0:
 		swing_timer = maxf(0.0, swing_timer - delta)
@@ -673,7 +712,7 @@ func _process(delta: float) -> void:
 	if is_player_controlled:
 		_process_direct_control(delta)
 	else:
-		if unit_type != "miner" and swing_timer <= 0.0:
+		if not (Net.is_lan() and not battlefield.is_authority()) and unit_type != "miner" and swing_timer <= 0.0:
 			_crowd_timer -= delta
 			if _crowd_timer <= 0.0:
 				_crowd_timer = 0.20
@@ -698,7 +737,8 @@ func _process(delta: float) -> void:
 		elif unit_type == "magikill" and swing_timer > 0.0:
 			is_moving = false
 		elif unit_type == "miner":
-			MinerBehavior.process_miner(self, delta)
+			if not Net.is_lan() or battlefield.is_authority():
+				MinerBehavior.process_miner(self, delta)
 		else:
 			_process_combat(delta, current_cmd)
 
@@ -713,7 +753,15 @@ func _process(delta: float) -> void:
 	var target_run: float = 1.0 if (is_moving and swing_timer <= 0.0) else 0.0
 	run_blend = move_toward(run_blend, target_run, delta * 9.0)
 
-	if _spine != null:
+	if Net.is_lan() and not battlefield.is_authority():
+		if net_has_target:
+			position = position.lerp(net_target_pos, clampf(delta * 18.0, 0.0, 1.0))
+		if _spine != null:
+			_spine.scale = Vector2(_spine_scale * facing_dir, _spine_scale)
+			_spine.position.y = -z_height
+			_spine.rotation = knock_rot
+			_spine.modulate = Color(1.0, 1.0, 1.0, modulate.a) if hit_flash <= 0.0 else Color(2.5, 2.5, 2.5, modulate.a)
+	elif _spine != null:
 		_update_unit_spine()
 
 	if not is_inside_fort:
@@ -910,6 +958,7 @@ func _fire_projectile(target_pos: Vector2, p_type: String, bonus: bool = false, 
 	var uc_mult: float = ARCHER_UC_DAMAGE_MULT if (unit_type == "archer" and is_player_controlled) else 1.0
 	var final_dmg: int = int(float(damage) * uc_mult * (1.35 if bonus else 1.0))
 	p.setup(team, _get_arrow_spawn_pos(), target_pos, final_dmg, battlefield, p_type, Vector2.ZERO, p_ground_y)
+	if Net.is_lan() and battlefield.is_authority(): battlefield.rpc("rpc_spawn_projectile", team, _get_arrow_spawn_pos(), target_pos, final_dmg, p_type, Vector2.ZERO, p_ground_y)
 
 func take_damage(amount: int, hit_dir: float = 0.0) -> void:
 	if is_inside_fort or is_dying:
@@ -945,9 +994,13 @@ func take_damage(amount: int, hit_dir: float = 0.0) -> void:
 		death_elapsed = 0.0
 		if is_player_controlled:
 			battlefield.release_direct_control()
+		if Net.is_lan() and battlefield.is_authority() and net_id > 0:
+			battlefield.rpc("rpc_unit_died", net_id, d)
 		battlefield.on_unit_died(self)
 	else:
 		_spawn_blood(d, 3, false)
+		if Net.is_lan() and battlefield.is_authority() and net_id > 0:
+			battlefield.rpc("rpc_unit_hit", net_id, amount, d)
 
 var _bow_tex: Texture2D = null
 func _draw_archer_bow_fallback() -> void:
@@ -979,6 +1032,15 @@ func _draw() -> void:
 	if not is_dying:
 		draw_set_transform(Vector2(0, 1.0), 0.0, Vector2(1.0, 0.28))
 		draw_circle(Vector2.ZERO, 17.5 * unit_scale, Color(0, 0, 0, 0.34))
+		if is_player_controlled:
+			var star_pts := PackedVector2Array()
+			var outer_r: float = 28.0 * unit_scale
+			var inner_r: float = 12.0 * unit_scale
+			for si in range(11):
+				var ang: float = -PI * 0.5 + float(si % 10) * PI / 5.0
+				var rr: float = outer_r if ((si % 10) % 2 == 0) else inner_r
+				star_pts.append(Vector2(cos(ang) * rr, sin(ang) * rr))
+			draw_polyline(star_pts, Color(1.0, 0.14, 0.14, 0.95), 3.0, true)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	if _spine == null:
@@ -1040,6 +1102,8 @@ func _apply_upgrade_attachments() -> void:
 			"spear_shield": shield_lvl,
 			"magikill_staff": weapon_lvl,
 			"magikill_hat": armor_lvl,
+			"giant_club": weapon_lvl,
+			"giant_helm": armor_lvl,
 		}
 		SkinDb.apply_unit(skel, unit_type, active_skin, lvls)
 		return
@@ -1087,3 +1151,38 @@ func _apply_upgrade_attachments() -> void:
 				skel.set_attachment("weapon", "upgrades/magikillstaff%d" % st_lvl)
 			if mh_lvl > 0:
 				skel.set_attachment("helm", "upgrades/magikillhat%d" % mh_lvl)
+
+
+func trigger_leap_attack_manual() -> void:
+	if unit_type != "sword" or is_dying or is_knocked_down or swing_timer > 0.0 or leap_cooldown > 0.0:
+		return
+	leap_cooldown = SWORD_JUMP_COOLDOWN_UC if is_player_controlled else SWORD_JUMP_COOLDOWN
+	var t = _find_nearest_enemy_unit()
+	if t != null and absf(t.position.x - position.x) <= 220.0:
+		facing_dir = 1.0 if t.position.x >= position.x else -1.0
+		var gap: float = clampf(absf(t.position.x - position.x) - 24.0, 65.0, 120.0)
+		leap_timer = 0.85
+		leap_vx = facing_dir * (gap / leap_timer)
+		_try_attack_unit(t, true, true)
+	else:
+		leap_timer = 0.85
+		leap_vx = facing_dir * (105.0 / leap_timer)
+		var base_x: float = battlefield.ENEMY_BASE_X if team == 0 else battlefield.PLAYER_BASE_X
+		_atk_target_unit = null
+		_atk_target_base_x = base_x
+		_atk_bonus = true
+		_play_attack(true)
+		swing_timer = _atk_duration
+		attack_timer = maxf(attack_cooldown, _atk_duration) * 0.8
+
+func trigger_block_attack_manual() -> void:
+	if unit_type != "spear" or is_dying or is_knocked_down or swing_timer > 0.0:
+		return
+	shield_mode = "shield_wall"
+	last_block_time = anim_time
+	var t = _find_nearest_enemy_unit()
+	if t != null and absf(t.position.x - position.x) <= attack_range + 40.0:
+		facing_dir = 1.0 if t.position.x >= position.x else -1.0
+		_try_attack_unit(t, false, false)
+	else:
+		_try_attack_base(battlefield.ENEMY_BASE_X if team == 0 else battlefield.PLAYER_BASE_X, false)
