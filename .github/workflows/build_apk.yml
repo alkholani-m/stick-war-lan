@@ -9,7 +9,7 @@ jobs:
   build-android:
     runs-on: ubuntu-latest
     env:
-      GODOT_VERSION: "4.5-stable"
+      GODOT_VERSION: "4.7-stable"
 
     steps:
       - name: Checkout repository
@@ -21,7 +21,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Download Godot 4.5 & Export Templates
+      - name: Download Godot 4.7 & Export Templates
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip
           unzip -q Godot_v${GODOT_VERSION}_linux.x86_64.zip
@@ -29,9 +29,9 @@ jobs:
           chmod +x /usr/local/bin/godot
 
           wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz
-          mkdir -p ~/.local/share/godot/export_templates/4.5.stable
+          mkdir -p ~/.local/share/godot/export_templates/4.7.stable
           unzip -q Godot_v${GODOT_VERSION}_export_templates.tpz -d ~/.local/share/godot/export_templates/
-          mv ~/.local/share/godot/export_templates/templates/* ~/.local/share/godot/export_templates/4.5.stable/
+          mv ~/.local/share/godot/export_templates/templates/* ~/.local/share/godot/export_templates/4.7.stable/
           rmdir ~/.local/share/godot/export_templates/templates
 
       - name: Create Debug Keystore
