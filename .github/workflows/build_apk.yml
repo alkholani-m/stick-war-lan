@@ -9,7 +9,7 @@ jobs:
   build-android:
     runs-on: ubuntu-latest
     env:
-      GODOT_VERSION: "4.8-stable"
+      GODOT_VERSION: "4.5-stable"
 
     steps:
       - name: Checkout repository
@@ -21,7 +21,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Download Godot & Export Templates
+      - name: Download Godot 4.5 & Export Templates
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip
           unzip -q Godot_v${GODOT_VERSION}_linux.x86_64.zip
@@ -29,9 +29,9 @@ jobs:
           chmod +x /usr/local/bin/godot
 
           wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz
-          mkdir -p ~/.local/share/godot/export_templates/4.8.stable
+          mkdir -p ~/.local/share/godot/export_templates/4.5.stable
           unzip -q Godot_v${GODOT_VERSION}_export_templates.tpz -d ~/.local/share/godot/export_templates/
-          mv ~/.local/share/godot/export_templates/templates/* ~/.local/share/godot/export_templates/4.8.stable/
+          mv ~/.local/share/godot/export_templates/templates/* ~/.local/share/godot/export_templates/4.5.stable/
           rmdir ~/.local/share/godot/export_templates/templates
 
       - name: Create Debug Keystore
@@ -59,13 +59,31 @@ jobs:
           rm -rf .godot
           godot --headless --editor --quit --import-only || true
 
-      - name: Export APK
+      - name: Export Standard APK
         run: |
-          godot --headless --export-debug "Android" StickWarLAN.apk
+          godot --headless --export-debug "Android" StickWarLAN-Standard.apk
 
-      - name: Upload APK
+      - name: Export Lite APK (Low-End Devices)
+        run: |
+          python3 - <<'EOF'
+          from pathlib import Path
+          p = Path("project.godot")
+          txt = p.read_text(encoding="utf-8")
+          if "run/max_fps=" not in txt:
+              if "[application]" in txt:
+                  txt = txt.replace("[application]", "[application]\nrun/max_fps=30", 1)
+          p.write_text(txt, encoding="utf-8")
+          EOF
+          godot --headless --export-debug "Android" StickWarLAN-Lite.apk
+
+      - name: Upload Standard APK
         uses: actions/upload-artifact@v4
         with:
-          name: StickWarLAN-APK
-          path: StickWarLAN.apk
+          name: StickWarLAN-Standard-APK
+          path: StickWarLAN-Standard.apk
 
+      - name: Upload Lite APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: StickWarLAN-Lite-APK
+          path: StickWarLAN-Lite.apk
