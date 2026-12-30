@@ -210,7 +210,7 @@ jobs:
 
       - name: Export Standard APK (with Spine 4.1 arm64 template)
         run: |
-          godot --headless --export-debug "Android" StickWarLAN-Standard.apk
+          godot --headless --verbose --export-debug "Android" StickWarLAN-Standard.apk
 
       - name: Verify APK has NO 0-byte imported files & contains valid Spine files
         run: |
