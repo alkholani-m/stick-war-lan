@@ -48,7 +48,10 @@ jobs:
         run: |
           # تصحيح مسار editor_node.h في ملفات spine_godot
           grep -rl 'godot/editor/editor_node.h' /tmp/godot/modules/spine_godot/ | xargs -r sed -i 's|godot/editor/editor_node.h|editor/editor_node.h|g'
+
+          # معالجة نقص <cstdint> في thorvg مع مترجم GCC الحديث
           sed -i '1i #include <cstdint>' /tmp/godot/thirdparty/thorvg/inc/thorvg.h
+
           cd /tmp/godot
           scons platform=linuxbsd target=editor arch=x86_64 \
             module_lightmapper_rd_enabled=no \
@@ -96,6 +99,8 @@ jobs:
           export/android/debug_keystore = "$HOME/.android/debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
+          export/android/android_sdk_path = "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          export/android/java_sdk_path = "${JAVA_HOME}"
           EOF
 
       - name: Disable old 4.3 GDExtension & Reimport
