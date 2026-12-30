@@ -282,10 +282,12 @@ func _go_to_battlefield(host_statue: int, client_statue: int, host_upg: Dictiona
 		local_upgrades = client_upg.duplicate(); remote_upgrades = host_upg.duplicate()
 	match_ready.emit(); get_tree().change_scene_to_file("res://scenes/battlefield.tscn")
 
+const _SkinDb = preload("res://scripts/utils/skin_db.gd")
+
 func cycle_skin() -> String:
-	var idx: int = SkinDb.SKIN_ORDER.find(selected_skin)
+	var idx: int = _SkinDb.SKIN_ORDER.find(selected_skin)
 	if idx == -1:
 		idx = 0
-	idx = (idx + 1) % SkinDb.SKIN_ORDER.size()
-	selected_skin = SkinDb.SKIN_ORDER[idx]
+	idx = (idx + 1) % _SkinDb.SKIN_ORDER.size()
+	selected_skin = _SkinDb.SKIN_ORDER[idx]
 	return selected_skin

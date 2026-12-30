@@ -18,7 +18,7 @@ config/icon="res://assets/statue_sword.png"
 
 Net="*res://scripts/core/network_manager.gd"
 Sfx="*res://scripts/core/sound_manager.gd"
-Campaign="*uid://me84b63h0uvy"
+Campaign="*res://scripts/autoload/campaign_manager.gd"
 
 [display]
 
@@ -26,6 +26,7 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
 [rendering]
+textures/vram_compression/import_etc2_astc=true
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
