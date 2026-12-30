@@ -210,6 +210,11 @@ jobs:
 
       - name: Export Standard APK (with Spine 4.1 arm64 template)
         run: |
+          if grep -q "\[editor\]" project.godot; then
+            sed -i '/\[editor\]/a export/convert_text_resources_to_binary=false' project.godot
+          else
+            printf '\n[editor]\nexport/convert_text_resources_to_binary=false\n' >> project.godot
+          fi
           godot --headless --verbose --export-debug "Android" StickWarLAN-Standard.apk
 
       - name: Verify APK has NO 0-byte imported files & contains valid Spine files
