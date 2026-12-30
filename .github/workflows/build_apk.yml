@@ -27,7 +27,9 @@ jobs:
           cd /tmp/spine-runtimes/spine-godot
           mkdir -p /tmp/godot/modules/spine_godot
           cp -r spine_godot/* /tmp/godot/modules/spine_godot/
-          cp -r ../spine-cpp/spine-cpp /tmp/godot/modules/spine_godot/spine-cpp
+          mkdir -p /tmp/godot/modules/spine_godot/spine-cpp
+          cp -r ../spine-cpp/spine-cpp/src /tmp/godot/modules/spine_godot/spine-cpp/
+          cp -r ../spine-cpp/spine-cpp/include /tmp/godot/modules/spine_godot/spine-cpp/
 
           cd /tmp/godot
           sed -i '1i #include <cstdint>' thirdparty/glslang/SPIRV/SpvBuilder.h
