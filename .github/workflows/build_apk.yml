@@ -1,4 +1,4 @@
-name: Build StickWarLAN APK (Spine 4.1)
+name: Build StickWarLAN APK (Spine 4.1 Module)
 
 on:
   push:
@@ -9,7 +9,7 @@ jobs:
   build-android:
     runs-on: ubuntu-latest
     env:
-      GODOT_VERSION: "4.2.2-stable"
+      GODOT_VERSION: "4.0.4-stable"
       SPINE_BRANCH: "4.1"
 
     steps:
@@ -22,52 +22,55 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Python & SCons
+      - name: Setup Build Dependencies (SCons & Android NDK)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq scons pkg-config libx11-dev libxcursor-dev libxinerama-dev libgl1-mesa-dev libglu1-mesa-dev libasound2-dev libpulse-dev libudev-dev libxi-dev libxrandr-dev
+          sudo apt-get install -y -qq build-essential scons pkg-config libx11-dev libxcursor-dev \
+            libxinerama-dev libgl1-mesa-dev libglu1-mesa-dev libasound2-dev libpulse-dev \
+            libudev-dev libxi-dev libxrandr-dev libwayland-dev
 
-      - name: Download Godot 4.2.2 & Export Templates
+      - name: Clone spine-runtimes 4.1 & Godot 4.0.4 Source
         run: |
-          wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip
-          unzip -q Godot_v${GODOT_VERSION}_linux.x86_64.zip
-          mv Godot_v${GODOT_VERSION}_linux.x86_64 /usr/local/bin/godot
+          git clone --depth 1 --branch ${SPINE_BRANCH} https://github.com/EsotericSoftware/spine-runtimes.git /tmp/spine-runtimes
+          git clone --depth 1 --branch ${GODOT_VERSION} https://github.com/godotengine/godot.git /tmp/godot
+          cd /tmp/spine-runtimes/spine-godot
+          mkdir -p /tmp/godot/modules/spine_godot
+          cp -r spine_godot/* /tmp/godot/modules/spine_godot/
+          cp -r ../spine-cpp/spine-cpp /tmp/godot/modules/spine_godot/spine-cpp
+
+      - name: Build Godot Editor with spine-godot 4.1 (Linux x86_64)
+        run: |
+          cd /tmp/godot
+          scons platform=linuxbsd target=editor arch=x86_64 -j$(nproc)
+          cp bin/godot.linuxbsd.editor.x86_64 /usr/local/bin/godot
           chmod +x /usr/local/bin/godot
 
+      - name: Download Official Godot 4.0.4 Export Templates
+        run: |
           wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz
-          mkdir -p ~/.local/share/godot/export_templates/4.2.2.stable
+          mkdir -p ~/.local/share/godot/export_templates/4.0.4.stable
           unzip -q Godot_v${GODOT_VERSION}_export_templates.tpz -d ~/.local/share/godot/export_templates/
-          mv ~/.local/share/godot/export_templates/templates/* ~/.local/share/godot/export_templates/4.2.2.stable/
+          mv ~/.local/share/godot/export_templates/templates/* ~/.local/share/godot/export_templates/4.0.4.stable/
           rmdir ~/.local/share/godot/export_templates/templates
 
-      - name: Fetch & Check spine-godot 4.1
+      - name: Create Debug Keystore & Configure Godot Editor Settings
         run: |
-          echo "=== Cloning spine-runtimes branch ${SPINE_BRANCH} ==="
-          git clone --depth 1 --branch ${SPINE_BRANCH} https://github.com/EsotericSoftware/spine-runtimes.git /tmp/spine-runtimes
-          ls -la /tmp/spine-runtimes/spine-godot/
-
-      - name: Create Debug Keystore
-        run: |
-          mkdir -p ~/.android
+          mkdir -p ~/.android ~/.config/godot
           keytool -genkey -v -keystore ~/.android/debug.keystore \
             -storepass android -alias androiddebugkey -keypass android \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
-
-      - name: Ensure ETC2/ASTC & Reimport
-        run: |
-          python3 - <<'EOF'
-          from pathlib import Path
-          p = Path("project.godot")
-          txt = p.read_text(encoding="utf-8")
-          line = "textures/vram_compression/import_etc2_astc=true"
-          if line not in txt:
-              if "[rendering]" in txt:
-                  txt = txt.replace("[rendering]", "[rendering]\n" + line, 1)
-              else:
-                  txt += "\n[rendering]\n" + line + "\n"
-              p.write_text(txt, encoding="utf-8")
+          cat <<EOF > ~/.config/godot/editor_settings-4.tres
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
           EOF
+
+      - name: Disable old 4.3 GDExtension & Reimport
+        run: |
+          rm -rf bin/spine_godot_extension.gdextension
           rm -rf .godot
           godot --headless --editor --quit --import-only || true
 
