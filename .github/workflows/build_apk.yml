@@ -189,7 +189,7 @@ jobs:
           export/android/java_sdk_path = "${JAVA_HOME}"
           EOF
 
-      - name: Clean stale 4.5 .import files & Force Full Reimport (4.0.4)
+      - name: Clean stale 4.5 .import files & Force 2-Pass Reimport (4.0.4)
         run: |
           rm -rf bin/spine_godot_extension.gdextension
           rm -rf .godot
@@ -199,9 +199,14 @@ jobs:
           else
             printf '\n[rendering]\ntextures/vram_compression/import_etc2_astc=true\n' >> project.godot
           fi
+          # الجولة 1: استيراد الصور والأصوات أولاً
+          timeout 180 godot --headless --editor --quit || true
+          # إجبار إعادة استيراد ملفات Spine atlas/skel بعد جاهزية الصور
+          find . \( -name "*.atlas.import" -o -name "*.skel.import" \) -type f -delete
+          # الجولة 2: استيراد Spine بخامات PNG جاهزة
           timeout 180 godot --headless --editor --quit || true
           echo "=== Sample imported .ctex files ==="
-          ls -lh .godot/imported/*.ctex | head -n 15 || true
+          ls -lh .godot/imported/*.ctex | head -n 10 || true
 
       - name: Export Standard APK (with Spine 4.1 arm64 template)
         run: |
