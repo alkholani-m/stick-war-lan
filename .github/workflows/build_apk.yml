@@ -1,4 +1,4 @@
-name: Build StickWarLAN APK (Spine 4.1 Module - Fast Export)
+name: Build StickWarLAN APK (Spine 4.1 Engine + Custom Android Template)
 
 on:
   push:
@@ -9,6 +9,7 @@ env:
   GODOT_VERSION: "4.0.4-stable"
   SPINE_BRANCH: "4.1"
   GODOT_BIN_CACHE_KEY: "godot-4.0.4-spine-4.1-bin-v1"
+  ANDROID_TEMPLATE_CACHE_KEY: "godot-4.0.4-spine-4.1-android-debug-arm64-v1"
 
 jobs:
   build-godot-engine:
@@ -63,8 +64,66 @@ jobs:
           path: /tmp/godot-bin
           key: ${{ env.GODOT_BIN_CACHE_KEY }}
 
+  build-android-template:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check if custom Android template is already cached
+        id: check-android-tpl
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/godot-android-tpl
+          key: ${{ env.ANDROID_TEMPLATE_CACHE_KEY }}
+
+      - name: Setup Java 17 & Android Build Dependencies
+        if: steps.check-android-tpl.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install SCons & Android NDK r23c
+        if: steps.check-android-tpl.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential scons pkg-config
+          yes | "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" "ndk;23.2.8568313" "build-tools;33.0.2" "platforms;android-33" > /dev/null
+          echo "ANDROID_NDK_ROOT=${ANDROID_HOME:-$ANDROID_SDK_ROOT}/ndk/23.2.8568313" >> $GITHUB_ENV
+
+      - name: Clone, Patch & Build Android Debug Template (arm64-v8a + Spine 4.1)
+        if: steps.check-android-tpl.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch ${SPINE_BRANCH} https://github.com/EsotericSoftware/spine-runtimes.git /tmp/spine-runtimes
+          git clone --depth 1 --branch ${GODOT_VERSION} https://github.com/godotengine/godot.git /tmp/godot
+
+          cd /tmp/spine-runtimes/spine-godot
+          mkdir -p /tmp/godot/modules/spine_godot/spine-cpp
+          cp -r spine_godot/* /tmp/godot/modules/spine_godot/
+          cp -r ../spine-cpp/spine-cpp/src /tmp/godot/modules/spine_godot/spine-cpp/
+          cp -r ../spine-cpp/spine-cpp/include /tmp/godot/modules/spine_godot/spine-cpp/
+
+          sed -i '1i Import("env")\nenv.Append(CPPPATH=["#/modules/spine_godot/spine-cpp/include"])' /tmp/godot/modules/spine_godot/SCsub
+          grep -rl 'godot/editor/editor_node.h' /tmp/godot/modules/spine_godot/ | xargs -r sed -i 's|godot/editor/editor_node.h|editor/editor_node.h|g'
+          sed -i '1i #include <cstdint>' /tmp/godot/thirdparty/glslang/SPIRV/SpvBuilder.h
+          sed -i '1i #include <cstdint>' /tmp/godot/thirdparty/thorvg/inc/thorvg.h
+
+          cd /tmp/godot
+          scons platform=android target=template_debug arch=arm64 generate_apk=yes \
+            module_lightmapper_rd_enabled=no \
+            module_raycast_enabled=no \
+            -j$(nproc)
+
+          mkdir -p /tmp/godot-android-tpl
+          cp bin/android_debug.apk /tmp/godot-android-tpl/android_debug.apk
+
+      - name: Save Android Template to cache immediately
+        if: steps.check-android-tpl.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/godot-android-tpl
+          key: ${{ env.ANDROID_TEMPLATE_CACHE_KEY }}
+
   export-android-apk:
-    needs: build-godot-engine
+    needs: [build-godot-engine, build-android-template]
     runs-on: ubuntu-latest
     steps:
       - name: Restore prebuilt Godot binary
@@ -74,10 +133,19 @@ jobs:
           key: ${{ env.GODOT_BIN_CACHE_KEY }}
           fail-on-cache-miss: true
 
-      - name: Install Godot binary
+      - name: Restore custom Android template (with Spine 4.1)
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/godot-android-tpl
+          key: ${{ env.ANDROID_TEMPLATE_CACHE_KEY }}
+          fail-on-cache-miss: true
+
+      - name: Install Godot binary & custom Android template
         run: |
           sudo cp /tmp/godot-bin/godot /usr/local/bin/godot
           sudo chmod +x /usr/local/bin/godot
+          mkdir -p ~/.local/share/godot/export_templates/4.0.4.stable
+          cp /tmp/godot-android-tpl/android_debug.apk ~/.local/share/godot/export_templates/4.0.4.stable/android_debug.apk
 
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -87,22 +155,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-
-      - name: Cache Godot Export Templates
-        id: cache-templates
-        uses: actions/cache@v4
-        with:
-          path: ~/.local/share/godot/export_templates/4.0.4.stable
-          key: godot-templates-${{ env.GODOT_VERSION }}
-
-      - name: Download Official Godot 4.0.4 Export Templates
-        if: steps.cache-templates.outputs.cache-hit != 'true'
-        run: |
-          wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz
-          mkdir -p ~/.local/share/godot/export_templates/4.0.4.stable
-          unzip -q Godot_v${GODOT_VERSION}_export_templates.tpz -d ~/.local/share/godot/export_templates/
-          mv ~/.local/share/godot/export_templates/templates/* ~/.local/share/godot/export_templates/4.0.4.stable/
-          rmdir ~/.local/share/godot/export_templates/templates
 
       - name: Create Debug Keystore & Configure Godot Editor Settings
         run: |
@@ -121,29 +173,39 @@ jobs:
           export/android/java_sdk_path = "${JAVA_HOME}"
           EOF
 
-      - name: Disable old 4.3 GDExtension, Enable ETC2/ASTC & Reimport
+      - name: Fix texture compression & Force Full Reimport
         run: |
           rm -rf bin/spine_godot_extension.gdextension
           rm -rf .godot
+          find assets -name "*.import" -exec sed -i 's/compress\/mode=2/compress\/mode=0/g; s/compress\/mode=1/compress\/mode=0/g' {} +
           if grep -q "\[rendering\]" project.godot; then
             grep -q "import_etc2_astc" project.godot || sed -i '/\[rendering\]/a textures/vram_compression/import_etc2_astc=true' project.godot
           else
             printf '\n[rendering]\ntextures/vram_compression/import_etc2_astc=true\n' >> project.godot
           fi
-          godot --headless --editor --quit --import-only || true
+          godot --headless --editor --quit-after 2
 
-      - name: Export Standard APK
+      - name: Export Standard APK (with Spine 4.1 arm64 template)
         run: |
           godot --headless --export-debug "Android" StickWarLAN-Standard.apk
 
-      - name: Verify APK contains .spskel & .spatlas
+      - name: Verify APK has NO 0-byte imported files & contains valid Spine files
         run: |
-          echo "=== Spine files inside assets/.godot/imported/ in APK ==="
-          unzip -l StickWarLAN-Standard.apk | grep -E "assets/\.godot/imported/.*\.(spskel|spatlas)" || true
-          if ! unzip -l StickWarLAN-Standard.apk | grep -q "assets/\.godot/imported/.*\.spskel"; then
-            echo "ERROR: No .spskel files inside assets/.godot/imported/! Stopping before upload."
-            exit 1
-          fi
+          echo "=== Checking for 0-byte imported files inside APK ==="
+          python3 -c "
+          import zipfile, sys
+          z = zipfile.ZipFile('StickWarLAN-Standard.apk')
+          zeros = [i.filename for i in z.infolist() if i.file_size == 0 and (i.filename.endswith('.ctex') or i.filename.endswith('.sample') or i.filename.endswith('.spatlas'))]
+          spine = [i.filename for i in z.infolist() if i.file_size > 0 and (i.filename.endswith('.spskel') or i.filename.endswith('.spatlas'))]
+          print(f'Valid Spine files (>0 bytes): {len(spine)}')
+          print(f'Empty imported files (0 bytes): {len(zeros)}')
+          if zeros:
+              print('FIRST 10 EMPTY:', zeros[:10])
+              sys.exit(1)
+          if not spine:
+              print('ERROR: No valid Spine files > 0 bytes!')
+              sys.exit(1)
+          "
 
       - name: Upload Standard APK
         uses: actions/upload-artifact@v4
