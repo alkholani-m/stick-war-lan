@@ -48,7 +48,7 @@ jobs:
         run: |
           # تصحيح مسار editor_node.h في ملفات spine_godot
           grep -rl 'godot/editor/editor_node.h' /tmp/godot/modules/spine_godot/ | xargs -r sed -i 's|godot/editor/editor_node.h|editor/editor_node.h|g'
-
+          sed -i '1i #include <cstdint>' /tmp/godot/thirdparty/thorvg/inc/thorvg.h
           cd /tmp/godot
           scons platform=linuxbsd target=editor arch=x86_64 \
             module_lightmapper_rd_enabled=no \
