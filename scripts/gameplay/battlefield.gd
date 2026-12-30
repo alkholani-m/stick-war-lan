@@ -63,7 +63,7 @@ var p1_upgrades: Dictionary = {}
 var player_base_hp: int = 1000
 var enemy_base_hp: int = 1000
 var enemy_max_hp: int = 1000
-var player_gold: int = 10000
+var player_gold: int = 500
 var enemy_gold: int = 500
 var player_cmd: String = "defend"
 var enemy_cmd: String = "defend"
@@ -250,7 +250,7 @@ func _ready() -> void:
 	p0_upgrades = Net.get_team_upgrades(0); p1_upgrades = Net.get_team_upgrades(1)
 	player_base_hp = p0_statue["hp"] + int(p0_upgrades.get("castle", 0)) * 220
 	enemy_base_hp = p1_statue["hp"] + int(p1_upgrades.get("castle", 0)) * 220
-	player_gold = 10000; enemy_gold = p1_statue["gold"]
+	player_gold = p0_statue["gold"]; enemy_gold = p1_statue["gold"]
 
 	if not Net.is_lan():
 		var sdata: Dictionary = Campaign.get_stage_data()
@@ -754,7 +754,10 @@ func request_queue_unit(team: int, unit_type: String) -> void:
 	var data: Dictionary = unit_script.UNIT_DATA[unit_type]; var cost: int = data["cost"]
 	var cur_gold: int = player_gold if team == 0 else enemy_gold; var queued_pop: int = 0
 	for qt in train_queue: queued_pop += int(unit_script.UNIT_DATA[qt]["pop"])
-	if get_team_pop(team) + queued_pop + int(data["pop"]) > MAX_POP or cur_gold < cost: return
+	if cur_gold < cost:
+		if hud and team == local_team: hud.shake_gold_insufficient()
+		return
+	if get_team_pop(team) + queued_pop + int(data["pop"]) > MAX_POP: return
 	if train_queue.size() == 0: train_duration = float(data["train_time"]); train_timer = 0.0
 	train_queue.append(unit_type)
 	if not Net.is_lan():
@@ -1250,7 +1253,7 @@ func _lan_tick_sync(delta: float) -> void:
 		return
 	if is_authority():
 		_sync_timer += delta
-		if _sync_timer >= 0.03:
+		if _sync_timer >= 0.05:
 			_sync_timer = 0.0
 			var snap: Array = []
 			for u in units:
@@ -1282,7 +1285,7 @@ func _lan_tick_sync(delta: float) -> void:
 			_last_ctrl_net_id = cur_id
 			rpc_id(1, "rpc_client_control", cur_id, direct_move_x, direct_attack_held)
 
-@rpc("authority", "unreliable")
+@rpc("authority", "unreliable_ordered")
 func rpc_sync_snapshot(snap: Array, p_hp: int, e_hp: int) -> void:
 	if is_authority():
 		return
@@ -1326,12 +1329,12 @@ func rpc_sync_snapshot(snap: Array, p_hp: int, e_hp: int) -> void:
 			u.hp = uhp
 			if u != controlled_unit:
 				u.is_player_controlled = uctrl
-			if not anim0.is_empty() and u.has_method("_play_spine_anim"):
+			if not anim0.is_empty() and u.has_method("_play_spine_anim") and (not "_current_spine_anim" in u or str(u._current_spine_anim) != anim0):
 				var is_oneshot: bool = anim0.contains("Attack") or anim0.contains("Jump") or anim0.contains("Spell") or anim0.contains("Throw") or anim0.contains("Stomp") or anim0.contains("Death") or anim0.contains("Overhead")
 				u._play_spine_anim(anim0, not is_oneshot, 1.0)
-			if not anim1.is_empty() and u.has_method("_play_spine_upper"):
+			if not anim1.is_empty() and u.has_method("_play_spine_upper") and (not "_current_spine_upper_anim" in u or str(u._current_spine_upper_anim) != anim1):
 				u._play_spine_upper(anim1, anim1.contains("Draw") or anim1.contains("Hold") or anim1.contains("Mine"), 1.0)
-			elif anim1.is_empty() and u.has_method("_clear_spine_upper"):
+			elif anim1.is_empty() and u.has_method("_clear_spine_upper") and ("_current_spine_upper_anim" in u and not str(u._current_spine_upper_anim).is_empty()):
 				u._clear_spine_upper()
 
 	for u in units.duplicate():

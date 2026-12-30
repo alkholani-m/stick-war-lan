@@ -29,6 +29,10 @@ static func process_miner(u: Node2D, delta: float) -> void:
         else:
             u._move_towards(stand_x, u.target_mine.y, delta, 1.0)
     elif u.mining_state == "mining":
+        if absf(u.position.x - stand_x) > 28.0 or absf(u.position.y - u.target_mine.y) > 28.0:
+            u.mining_state = "to_mine"
+            u._mine_hit_triggered = false
+            return
         u.facing_dir = 1.0 if u.target_mine.x >= u.position.x else -1.0
         var cfg: Dictionary = SpineConfig.get_cfg("miner")
         var durs: Dictionary = cfg.get("durations", {})

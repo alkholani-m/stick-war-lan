@@ -728,11 +728,13 @@ func _process(delta: float) -> void:
 		if current_cmd == "garrison":
 			_process_retreat(delta)
 		elif is_inside_fort or is_garrisoned:
+			var was_inside: bool = is_inside_fort
 			is_garrisoned = false
 			is_inside_fort = false
 			visible = true
-			position.x = 35.0 if team == 0 else (battlefield.WORLD_WIDTH - 35.0)
-			position.y = lane_y
+			if was_inside:
+						position.x = 35.0 if team == 0 else (battlefield.WORLD_WIDTH - 35.0)
+						position.y = lane_y
 			queue_redraw()
 		elif unit_type == "magikill" and swing_timer > 0.0:
 			is_moving = false
@@ -755,7 +757,7 @@ func _process(delta: float) -> void:
 
 	if Net.is_lan() and not battlefield.is_authority():
 		if net_has_target:
-			position = position.lerp(net_target_pos, clampf(delta * 18.0, 0.0, 1.0))
+			if position.distance_to(net_target_pos) > 0.5: position = position.lerp(net_target_pos, clampf(delta * 10.0, 0.0, 1.0))
 		if _spine != null:
 			_spine.scale = Vector2(_spine_scale * facing_dir, _spine_scale)
 			_spine.position.y = -z_height
@@ -797,17 +799,28 @@ func _process_direct_control(delta: float) -> void:
 	var is_remote_ctrl: bool = (Net.is_lan() and battlefield.is_authority() and team == 1)
 	var input_x: float = net_move_x if is_remote_ctrl else battlefield.direct_move_x
 	var input_y: float = battlefield.direct_move_y
+	var want_atk: bool = net_attack_held if is_remote_ctrl else battlefield.direct_attack_held
+	var nearest_enemy = _find_nearest_enemy_unit()
+	var enemy_in_range: bool = (nearest_enemy != null and absf(nearest_enemy.position.x - position.x) <= attack_range + 30.0)
 	if (absf(input_x) > 0.05 or absf(input_y) > 0.05) and not (unit_type == "magikill" and swing_timer > 0.0):
 		var boost: float = user_controlled_speed_mult if has_user_control_speed_boost else 1.0
-		run_movement(input_x * speed * boost, input_y * speed * boost, delta, boost, true)
+		var move_mult: float = 1.0
+		if nearest_enemy != null and (want_atk or swing_timer > 0.0):
+			var dir_to_enemy: float = signf(nearest_enemy.position.x - position.x)
+			var pushing_toward: bool = (dir_to_enemy != 0.0 and signf(input_x) == dir_to_enemy)
+			var dist_x: float = absf(nearest_enemy.position.x - position.x)
+			if pushing_toward and dist_x <= attack_range * 0.65:
+				move_mult = 0.0
+			elif pushing_toward and dist_x <= attack_range + 30.0:
+				move_mult = 0.35
+		if move_mult > 0.0 or absf(input_y) > 0.05:
+			run_movement(input_x * speed * boost * move_mult, input_y * speed * boost, delta, boost, true)
 	if unit_type == "miner" and battlefield.direct_mine_held:
 		MinerBehavior.process_miner(self, delta)
 		return
-	var want_atk: bool = net_attack_held if is_remote_ctrl else battlefield.direct_attack_held
 	if want_atk and attack_timer <= 0.0 and swing_timer <= 0.0:
-		var t = _find_nearest_enemy_unit()
-		if t and absf(t.position.x - position.x) <= attack_range + 30.0:
-			_try_attack_unit(t)
+		if enemy_in_range:
+			_try_attack_unit(nearest_enemy)
 		else:
 			_try_attack_base(battlefield.ENEMY_BASE_X if team == 0 else battlefield.PLAYER_BASE_X)
 
@@ -817,6 +830,8 @@ func _process_retreat(delta: float) -> void:
 		visible = false
 		is_moving = false
 		return
+	if unit_type == "miner":
+		if mining_state == "mining": mining_state = "to_mine"
 	if unit_type == "miner" and carried_gold > 0:
 		var fence_x: float = battlefield.PLAYER_FORT_DOOR_X if team == 0 else battlefield.ENEMY_FORT_DOOR_X
 		if (team == 0 and position.x <= fence_x + 12.0) or (team == 1 and position.x >= fence_x - 12.0):
@@ -845,11 +860,13 @@ func _process_combat(delta: float, cmd: String) -> void:
 		_process_retreat(delta)
 		return
 	elif is_inside_fort or is_garrisoned:
+		var was_inside: bool = is_inside_fort
 		is_garrisoned = false
 		is_inside_fort = false
 		visible = true
-		position.x = 35.0 if team == 0 else (battlefield.WORLD_WIDTH - 35.0)
-		position.y = lane_y
+		if was_inside:
+				position.x = 35.0 if team == 0 else (battlefield.WORLD_WIDTH - 35.0)
+				position.y = lane_y
 		queue_redraw()
 
 	var target_unit = _find_nearest_enemy_unit()
