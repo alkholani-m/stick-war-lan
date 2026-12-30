@@ -107,13 +107,30 @@ jobs:
           sed -i '1i #include <cstdint>' /tmp/godot/thirdparty/thorvg/inc/thorvg.h
 
           cd /tmp/godot
-          scons platform=android target=template_debug arch=arm64 generate_apk=yes \
+          scons platform=android target=template_debug arch=arm64 \
             module_lightmapper_rd_enabled=no \
             module_raycast_enabled=no \
             -j$(nproc)
 
+          # تغليف مكتبات (.so) داخل android_debug.apk باستخدام Gradle
+          cd /tmp/godot/platform/android/java
+          chmod +x gradlew
+          ./gradlew generateGodotTemplates
+
           mkdir -p /tmp/godot-android-tpl
-          cp bin/android_debug.apk /tmp/godot-android-tpl/android_debug.apk
+          if [ -f /tmp/godot/bin/android_debug.apk ]; then
+            cp /tmp/godot/bin/android_debug.apk /tmp/godot-android-tpl/android_debug.apk
+          else
+            FOUND_APK=$(find /tmp/godot -name "android_debug.apk" | head -n 1)
+            if [ -n "$FOUND_APK" ]; then
+              cp "$FOUND_APK" /tmp/godot-android-tpl/android_debug.apk
+            else
+              echo "ERROR: android_debug.apk was not generated!"
+              find /tmp/godot/bin /tmp/godot/platform/android/java/app/build/outputs -maxdepth 4 2>/dev/null || true
+              exit 1
+            fi
+          fi
+          ls -lh /tmp/godot-android-tpl/android_debug.apk
 
       - name: Save Android Template to cache immediately
         if: steps.check-android-tpl.outputs.cache-hit != 'true'
