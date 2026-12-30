@@ -58,10 +58,6 @@ jobs:
           EOF
           rm -rf .godot
           godot --headless --editor --quit --import-only || true
-          echo "=== Restoring prebuilt Windows .spskel files ==="
-          mkdir -p .godot/imported
-          cp -f spine_cache/imported/*.spskel .godot/imported/
-          git checkout -- assets/*/*.skel.import || true
 
       - name: Export Standard APK
         run: |
