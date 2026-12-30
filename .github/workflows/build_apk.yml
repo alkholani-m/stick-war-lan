@@ -1,4 +1,4 @@
-name: Build StickWarLAN APK (Spine 4.1 Module)
+name: Build StickWarLAN APK (Spine 4.1 Module + Cached)
 
 on:
   push:
@@ -20,7 +20,17 @@ jobs:
             libxinerama-dev libgl1-mesa-dev libglu1-mesa-dev libasound2-dev libpulse-dev \
             libudev-dev libxi-dev libxrandr-dev libwayland-dev
 
-      - name: Clone & Build Godot 4.0.4 with spine-godot 4.1
+      - name: Cache Godot Source & Compiled Object Files (.o)
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/godot
+            /tmp/spine-runtimes
+          key: godot-${{ env.GODOT_VERSION }}-spine-${{ env.SPINE_BRANCH }}-v1
+
+      - name: Clone & Patch Godot 4.0.4 with spine-godot 4.1
+        if: steps.cache-godot.outputs.cache-hit != 'true'
         run: |
           git clone --depth 1 --branch ${SPINE_BRANCH} https://github.com/EsotericSoftware/spine-runtimes.git /tmp/spine-runtimes
           git clone --depth 1 --branch ${GODOT_VERSION} https://github.com/godotengine/godot.git /tmp/godot
@@ -31,14 +41,15 @@ jobs:
           cp -r ../spine-cpp/spine-cpp/src /tmp/godot/modules/spine_godot/spine-cpp/
           cp -r ../spine-cpp/spine-cpp/include /tmp/godot/modules/spine_godot/spine-cpp/
 
-          # إضافة مسار include مباشرةً داخل SCsub حتى يمرّره SCons نفسه للمترجم
           sed -i '1i Import("env")\nenv.Append(CPPPATH=["#/modules/spine_godot/spine-cpp/include"])' /tmp/godot/modules/spine_godot/SCsub
+          sed -i '1i #include <cstdint>' /tmp/godot/thirdparty/glslang/SPIRV/SpvBuilder.h
 
-          # معالجة نقص <cstdint> في glslang مع مترجم GCC الحديث
+      - name: Apply Latest Spine Path Fixes & Incremental Build
+        run: |
+          # تصحيح مسار editor_node.h في ملفات spine_godot
+          grep -rl 'godot/editor/editor_node.h' /tmp/godot/modules/spine_godot/ | xargs -r sed -i 's|godot/editor/editor_node.h|editor/editor_node.h|g'
+
           cd /tmp/godot
-          sed -i '1i #include <cstdint>' thirdparty/glslang/SPIRV/SpvBuilder.h
-
-          # البناء مع تعطيل وحدات 3D غير المطلوبة لتجاوز أخطاء embree وتسريع التجميع
           scons platform=linuxbsd target=editor arch=x86_64 \
             module_lightmapper_rd_enabled=no \
             module_raycast_enabled=no \
@@ -56,7 +67,15 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Cache Godot Export Templates
+        id: cache-templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/4.0.4.stable
+          key: godot-templates-${{ env.GODOT_VERSION }}
+
       - name: Download Official Godot 4.0.4 Export Templates
+        if: steps.cache-templates.outputs.cache-hit != 'true'
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz
           mkdir -p ~/.local/share/godot/export_templates/4.0.4.stable
