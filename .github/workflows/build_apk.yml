@@ -1,36 +1,36 @@
-name: Build StickWarLAN APK (Spine 4.1 Module + Cached)
+name: Build StickWarLAN APK (Spine 4.1 Module - Fast Export)
 
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
 
-jobs:
-  build-android:
-    runs-on: ubuntu-latest
-    env:
-      GODOT_VERSION: "4.0.4-stable"
-      SPINE_BRANCH: "4.1"
+env:
+  GODOT_VERSION: "4.0.4-stable"
+  SPINE_BRANCH: "4.1"
+  GODOT_BIN_CACHE_KEY: "godot-4.0.4-spine-4.1-bin-v1"
 
+jobs:
+  build-godot-engine:
+    runs-on: ubuntu-latest
     steps:
+      - name: Check if prebuilt Godot binary is already cached
+        id: check-godot-bin
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/godot-bin
+          key: ${{ env.GODOT_BIN_CACHE_KEY }}
+
       - name: Setup Build Dependencies (SCons)
+        if: steps.check-godot-bin.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq build-essential scons pkg-config libx11-dev libxcursor-dev \
             libxinerama-dev libgl1-mesa-dev libglu1-mesa-dev libasound2-dev libpulse-dev \
             libudev-dev libxi-dev libxrandr-dev libwayland-dev
 
-      - name: Cache Godot Source & Compiled Object Files (.o)
-        id: cache-godot
-        uses: actions/cache@v4
-        with:
-          path: |
-            /tmp/godot
-            /tmp/spine-runtimes
-          key: godot-${{ env.GODOT_VERSION }}-spine-${{ env.SPINE_BRANCH }}-v1
-
-      - name: Clone & Patch Godot 4.0.4 with spine-godot 4.1
-        if: steps.cache-godot.outputs.cache-hit != 'true'
+      - name: Clone, Patch & Build Godot 4.0.4 with spine-godot 4.1
+        if: steps.check-godot-bin.outputs.cache-hit != 'true'
         run: |
           git clone --depth 1 --branch ${SPINE_BRANCH} https://github.com/EsotericSoftware/spine-runtimes.git /tmp/spine-runtimes
           git clone --depth 1 --branch ${GODOT_VERSION} https://github.com/godotengine/godot.git /tmp/godot
@@ -42,14 +42,8 @@ jobs:
           cp -r ../spine-cpp/spine-cpp/include /tmp/godot/modules/spine_godot/spine-cpp/
 
           sed -i '1i Import("env")\nenv.Append(CPPPATH=["#/modules/spine_godot/spine-cpp/include"])' /tmp/godot/modules/spine_godot/SCsub
-          sed -i '1i #include <cstdint>' /tmp/godot/thirdparty/glslang/SPIRV/SpvBuilder.h
-
-      - name: Apply Latest Spine Path Fixes & Incremental Build
-        run: |
-          # تصحيح مسار editor_node.h في ملفات spine_godot
           grep -rl 'godot/editor/editor_node.h' /tmp/godot/modules/spine_godot/ | xargs -r sed -i 's|godot/editor/editor_node.h|editor/editor_node.h|g'
-
-          # معالجة نقص <cstdint> في thorvg مع مترجم GCC الحديث
+          sed -i '1i #include <cstdint>' /tmp/godot/thirdparty/glslang/SPIRV/SpvBuilder.h
           sed -i '1i #include <cstdint>' /tmp/godot/thirdparty/thorvg/inc/thorvg.h
 
           cd /tmp/godot
@@ -58,8 +52,32 @@ jobs:
             module_raycast_enabled=no \
             -j$(nproc)
 
-          cp bin/godot.linuxbsd.editor.x86_64 /usr/local/bin/godot
-          chmod +x /usr/local/bin/godot
+          mkdir -p /tmp/godot-bin
+          cp bin/godot.linuxbsd.editor.x86_64 /tmp/godot-bin/godot
+          chmod +x /tmp/godot-bin/godot
+
+      - name: Save Godot binary to cache immediately
+        if: steps.check-godot-bin.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/godot-bin
+          key: ${{ env.GODOT_BIN_CACHE_KEY }}
+
+  export-android-apk:
+    needs: build-godot-engine
+    runs-on: ubuntu-latest
+    steps:
+      - name: Restore prebuilt Godot binary
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/godot-bin
+          key: ${{ env.GODOT_BIN_CACHE_KEY }}
+          fail-on-cache-miss: true
+
+      - name: Install Godot binary
+        run: |
+          sudo cp /tmp/godot-bin/godot /usr/local/bin/godot
+          sudo chmod +x /usr/local/bin/godot
 
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -103,10 +121,15 @@ jobs:
           export/android/java_sdk_path = "${JAVA_HOME}"
           EOF
 
-      - name: Disable old 4.3 GDExtension & Reimport
+      - name: Disable old 4.3 GDExtension, Enable ETC2/ASTC & Reimport
         run: |
           rm -rf bin/spine_godot_extension.gdextension
           rm -rf .godot
+          if grep -q "\[rendering\]" project.godot; then
+            grep -q "import_etc2_astc" project.godot || sed -i '/\[rendering\]/a textures/vram_compression/import_etc2_astc=true' project.godot
+          else
+            printf '\n[rendering]\ntextures/vram_compression/import_etc2_astc=true\n' >> project.godot
+          fi
           godot --headless --editor --quit --import-only || true
 
       - name: Export Standard APK
