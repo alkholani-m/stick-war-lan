@@ -41,7 +41,7 @@ jobs:
       - name: Build Godot Editor with spine-godot 4.1 (Linux x86_64)
         run: |
           cd /tmp/godot
-          scons platform=linuxbsd target=editor arch=x86_64 -j$(nproc)
+          scons platform=linuxbsd target=editor arch=x86_64 cxxflags="-include cstdint" -j$(nproc)
           cp bin/godot.linuxbsd.editor.x86_64 /usr/local/bin/godot
           chmod +x /usr/local/bin/godot
 
