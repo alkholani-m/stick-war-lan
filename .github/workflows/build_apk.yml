@@ -20,25 +20,30 @@ jobs:
             libxinerama-dev libgl1-mesa-dev libglu1-mesa-dev libasound2-dev libpulse-dev \
             libudev-dev libxi-dev libxrandr-dev libwayland-dev
 
-      - name: Clone & Build Godot 4.0.4 with spine-godot 4.1 (Fail Fast)
+      - name: Quick Test spine-cpp & Build Godot 4.0.4 (Fail in First Minute)
         run: |
           git clone --depth 1 --branch ${SPINE_BRANCH} https://github.com/EsotericSoftware/spine-runtimes.git /tmp/spine-runtimes
           git clone --depth 1 --branch ${GODOT_VERSION} https://github.com/godotengine/godot.git /tmp/godot
+
           cd /tmp/spine-runtimes/spine-godot
           mkdir -p /tmp/godot/modules/spine_godot/spine-cpp
           cp -r spine_godot/* /tmp/godot/modules/spine_godot/
           cp -r ../spine-cpp/spine-cpp/src /tmp/godot/modules/spine_godot/spine-cpp/
           cp -r ../spine-cpp/spine-cpp/include /tmp/godot/modules/spine_godot/spine-cpp/
 
-          # فحص فوري قبل بدء التجميع (يفشل خلال ثانية إذا كان الملف غير موجود)
-          ls -la /tmp/godot/modules/spine_godot/spine-cpp/include/spine/Animation.h
+          export CPLUS_INCLUDE_PATH="/tmp/godot/modules/spine_godot/spine-cpp/include:${CPLUS_INCLUDE_PATH:-}"
+          export CPATH="/tmp/godot/modules/spine_godot/spine-cpp/include:${CPATH:-}"
+
+          # اختبار فوري لملف Animation.cpp وحده (يفصل خلال ثوانٍ إذا فشل)
+          g++ -c /tmp/godot/modules/spine_godot/spine-cpp/src/spine/Animation.cpp -o /tmp/Animation.o
+          rm -f /tmp/Animation.o
+          echo "=== spine-cpp Animation.cpp test PASSED ==="
 
           cd /tmp/godot
           sed -i '1i #include <cstdint>' thirdparty/glslang/SPIRV/SpvBuilder.h
           scons platform=linuxbsd target=editor arch=x86_64 \
             module_lightmapper_rd_enabled=no \
             module_raycast_enabled=no \
-            cxxflags="-I/tmp/godot/modules/spine_godot/spine-cpp/include" \
             -j$(nproc)
           cp bin/godot.linuxbsd.editor.x86_64 /usr/local/bin/godot
           chmod +x /usr/local/bin/godot
