@@ -31,7 +31,10 @@ jobs:
 
           cd /tmp/godot
           sed -i '1i #include <cstdint>' thirdparty/glslang/SPIRV/SpvBuilder.h
-          scons platform=linuxbsd target=editor arch=x86_64 -j$(nproc)
+          scons platform=linuxbsd target=editor arch=x86_64 \
+            module_lightmapper_rd_enabled=no \
+            module_raycast_enabled=no \
+            -j$(nproc)
           cp bin/godot.linuxbsd.editor.x86_64 /usr/local/bin/godot
           chmod +x /usr/local/bin/godot
 
